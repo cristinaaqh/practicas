@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prácticas IPS y Wazuh · Cristina Qian Huang</title>
+<meta name="description" content="Resúmenes de las prácticas IPS (pfSense, Squid, OpenVPN, Suricata, WireGuard) y Wazuh de Cristina Qian Huang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mismo sistema visual que cristinaqian.es: estudio morado 3D */
+:root{
+  --bg:#1a0b33; --bg2:#2a1252; --surface:#24123f; --surface2:#2e1a50; --fg:#f3edfd; --muted:#b4a6d2; --line:#3b2763;
+  --accent:#b197fc; --accent-2:#c084fc; --accent-soft:#33205c; --ok:#c084fc;
+  --orb1:#7c3aed; --orb2:#7e22ce; --orb3:#5b21b6; --shadow:rgba(0,0,0,.55);
+  --term-bg:#12082a; --term-fg:#e2d9f5; --term-dim:#8577a3;
+  --ext:#3b1a6e; --ext2:#24104a;
+  --c:#8b5cf6;
+  --display:"Sora","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  color-scheme:dark;
+}
+[data-c="violeta"]{--c:#8b5cf6}[data-c="indigo"]{--c:#6d28d9}[data-c="fucsia"]{--c:#a855f7}[data-c="rosa"]{--c:#9333ea}
+[data-c="azul"]{--c:#7c3aed}[data-c="naranja"]{--c:#9d4edd}[data-c="cian"]{--c:#5b21b6}[data-c="esmeralda"]{--c:#7e22ce}[data-c="purpura"]{--c:#a855f7}
+[data-c]{--c-ink:color-mix(in oklab,var(--c) 72%,var(--fg));--c-soft:color-mix(in oklab,var(--c) 15%,transparent);--c-line:color-mix(in oklab,var(--c) 35%,var(--line))}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:clip;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg) 70%)}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:var(--orb1)}
+.bg i:nth-child(2){width:38vw;height:38vw;right:-12vw;top:22vh;background:var(--orb2);animation-duration:32s;animation-delay:-8s}
+.bg i:nth-child(3){width:34vw;height:34vw;left:30vw;bottom:-18vw;background:var(--orb3);animation-duration:38s;animation-delay:-16s}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,4vh,0) scale(1.12)}100%{transform:translate3d(-4vw,8vh,0) scale(.94)}}
+
+.wrap{max-width:1120px;margin:0 auto;padding-block:24px 72px;display:flex;flex-direction:column;gap:88px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:6px}
+
+/* nav */
+nav{position:sticky;top:max(10px,env(safe-area-inset-top,0px));z-index:20;display:flex;flex-direction:column;gap:8px;
+  font-family:var(--mono);font-size:13px;color:var(--muted);padding:10px 16px;border:1px solid var(--line);border-radius:14px;
+  background:color-mix(in oklab,var(--surface) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -18px var(--shadow)}
+.nav-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav .host{display:flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none}
+.led{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ok) 0%,transparent)}}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:color-mix(in oklab,var(--term-bg) 70%,transparent)}
+.search span{color:#c4b5fd}
+.search input{background:none;border:0;outline:0;color:var(--fg);font:inherit;width:210px;caret-color:#d8b4fe}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;flex-wrap:wrap}
+nav ul a{display:block;color:var(--muted);text-decoration:none;padding:3px 9px;border-radius:8px;transition:color .25s,background .25s;white-space:nowrap}
+nav ul a:hover,nav ul a.on{color:var(--fg);background:var(--accent-soft)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center;padding-top:20px}
+.hero>*{min-width:0;animation:enter 1s cubic-bezier(.2,.8,.2,1) both}
+.hero>.stage{animation-delay:.15s}
+@keyframes enter{from{opacity:.4;translate:0 24px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border:1px solid color-mix(in oklab,var(--accent) 40%,transparent);border-radius:999px;background:var(--accent-soft)}
+.name3d{perspective:900px;margin-top:18px}
+.hero h1{font-size:clamp(42px,6.6vw,82px);font-weight:800;letter-spacing:-.035em;transform-style:preserve-3d;
+  transform:rotateX(var(--hx,0deg)) rotateY(var(--hy,0deg));transition:transform .8s cubic-bezier(.2,.8,.2,1);animation:sway 9s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:x 6deg}25%{rotate:y -7deg}50%{rotate:x -3deg}75%{rotate:y 6deg}}
+.hero h1 .ln{display:block;white-space:nowrap}
+.hero h1 .l{display:inline-block;color:var(--fg);
+  text-shadow:1px 1px 0 var(--ext),2px 2px 0 var(--ext),3px 3px 0 var(--ext),4px 4px 0 var(--ext2),5px 5px 0 var(--ext2),6px 6px 0 var(--ext2),10px 16px 24px var(--shadow);
+  animation:wave 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*90ms);transition:color .3s,translate .3s}
+.hero h1 .grad .l{color:color-mix(in oklab,var(--accent) calc(100% - var(--x)*100%),var(--accent-2))}
+@keyframes wave{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
+.hero h1 .l:hover{color:var(--accent-2);animation-play-state:paused;translate:0 -14px}
+.hero h1 .sp{display:inline-block;width:.28em}
+.lede{margin:20px 0 0;font-size:18px;color:var(--muted);max-width:52ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{font-family:var(--mono);font-size:12px;padding:6px 12px;border:1px solid var(--c-line);border-radius:999px;color:var(--fg);text-decoration:none;
+  background:color-mix(in oklab,var(--surface) 80%,transparent);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .35s,border-color .3s}
+.chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.chip:hover{transform:translateY(-4px) perspective(400px) rotateX(10deg) scale(1.06);background:linear-gradient(135deg,var(--c),color-mix(in oklab,var(--c) 60%,var(--accent-2)));color:#fff;border-color:transparent;box-shadow:0 12px 22px -10px var(--c)}
+.chip:hover::before{background:#fff}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{font-family:var(--body);font-weight:600;font-size:15px;padding:12px 20px;border-radius:12px;text-decoration:none;border:1px solid transparent;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.btn.primary{background:linear-gradient(120deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 12px 28px -12px var(--accent-2),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.primary:hover{transform:translateY(-3px)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{transform:translateY(-3px);border-color:var(--accent)}
+
+/* cubo + terminal */
+.stage{position:relative;perspective:1200px;padding-top:64px}
+.cube-wrap{position:absolute;top:0;right:4%;width:140px;height:140px;perspective:900px;z-index:3;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 22s linear infinite}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;
+  font-family:var(--mono);font-size:12px;color:#fff;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 0 30px rgba(255,255,255,.12)}
+.face b{font-family:var(--display);font-size:30px;letter-spacing:-.02em;line-height:1}
+.face:nth-child(1){transform:translateZ(70px);background:linear-gradient(135deg,#6d28d9cc,#7c3aedcc)}
+.face:nth-child(2){transform:rotateY(90deg) translateZ(70px);background:linear-gradient(135deg,#c084fccc,#9333eacc)}
+.face:nth-child(3){transform:rotateY(180deg) translateZ(70px);background:linear-gradient(135deg,#6d28d9cc,#6d28d9cc)}
+.face:nth-child(4){transform:rotateY(-90deg) translateZ(70px);background:linear-gradient(135deg,#a855f7cc,#9333eacc)}
+.face:nth-child(5){transform:rotateX(90deg) translateZ(70px);background:linear-gradient(135deg,#8b5cf6cc,#a855f7cc)}
+.face:nth-child(6){transform:rotateX(-90deg) translateZ(70px);background:linear-gradient(135deg,#a78bfacc,#6d28d9cc)}
+.term{position:relative;z-index:2;background:var(--term-bg);color:var(--term-fg);border-radius:16px;font-family:var(--mono);font-size:13px;overflow:hidden;
+  border:1px solid color-mix(in oklab,var(--accent) 35%,transparent);transform:rotateY(-10deg) rotateX(5deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);
+  box-shadow:30px 40px 70px -30px var(--shadow),0 0 60px -20px var(--accent)}
+.stage:hover .term{transform:rotateY(-3deg) rotateX(2deg)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #251a3d;color:var(--term-dim);font-size:12px}
+.term-bar i{width:10px;height:10px;border-radius:50%;display:inline-block;background:#c084fc}.term-bar i:nth-child(3){background:#a78bfa}
+.term-out{padding:14px 16px;white-space:pre;overflow-x:auto;line-height:1.7}
+.term-out .p{color:#c4b5fd}.term-out .d{color:var(--term-dim)}.term-out .k{color:#d8b4fe}
+
+/* secciones */
+.sec{position:relative}
+.sec::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-60px -16px;
+  background:radial-gradient(ellipse 46% 46% at 40% 50%,color-mix(in oklab,var(--c) 14%,transparent),transparent)}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.port{font-family:var(--mono);font-size:12px;color:var(--c-ink);background:var(--c-soft);border:1px solid var(--c-line);padding:4px 10px;border-radius:8px}
+.pcode{font-family:var(--mono);font-size:12px;color:#fff;background:var(--c);padding:4px 10px;border-radius:8px;align-self:center}
+.sec-head h2{font-size:clamp(28px,4.2vw,44px);font-weight:700;letter-spacing:-.025em;position:relative;padding-bottom:6px}
+.sec-head h2::after{content:"";position:absolute;left:0;bottom:-4px;height:4px;width:56px;border-radius:4px;background:linear-gradient(90deg,var(--c),color-mix(in oklab,var(--c) 30%,var(--accent-2)))}
+
+.doc{background:color-mix(in oklab,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:16px;padding:8px clamp(18px,3vw,30px) 24px;
+  box-shadow:0 14px 34px -24px var(--shadow);transition:border-color .4s,box-shadow .5s}
+.doc:hover{border-color:var(--c-line);box-shadow:0 28px 50px -26px var(--shadow),0 18px 40px -30px var(--c)}
+.doc p{margin:16px 0;max-width:80ch}
+.doc>p:first-child{font-size:17px;color:var(--fg)}
+.doc p>strong.lbl{font-family:var(--display);font-size:18px;font-weight:600;color:var(--fg);display:inline-flex;align-items:center;gap:10px;margin-top:10px}
+.doc p>strong.lbl::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);transform:rotate(45deg);flex:none}
+.doc strong{color:var(--fg);font-weight:600}
+.doc ul,.doc ol{padding-left:22px;margin:10px 0;color:var(--muted)}
+.doc li{margin:8px 0;max-width:85ch} .doc li::marker{color:var(--c-ink)}
+.doc li strong{color:var(--fg)}
+.doc code{font-family:var(--mono);font-size:.86em;background:var(--term-bg);color:#d8b4fe;border:1px solid #2f2350;border-radius:6px;padding:1px 6px;word-break:break-word}
+.doc hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:14px;background:color-mix(in oklab,var(--term-bg) 55%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--c-ink);background:var(--c-soft);white-space:nowrap}
+td{color:var(--muted)} td:first-child{color:var(--fg)}
+tr:last-child td{border-bottom:0} tbody tr{transition:background .2s} tbody tr:hover td{background:color-mix(in oklab,var(--c) 8%,transparent)}
+mark{background:var(--accent-2);color:#1a0b33;border-radius:3px;padding:0 2px}
+.empty{display:none;font-family:var(--mono);color:var(--muted);text-align:center}
+
+footer{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--muted)}
+.top{position:fixed;right:18px;bottom:18px;z-index:30;font-family:var(--mono);font-size:12px;color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;
+  background:linear-gradient(120deg,var(--accent),var(--accent-2));box-shadow:0 12px 28px -12px var(--accent-2);opacity:0;pointer-events:none;transition:opacity .3s}
+.top.show{opacity:1;pointer-events:auto}
+
+@supports (animation-timeline: view()){
+  .sec-head,.doc{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+@keyframes rise{from{opacity:0;translate:0 40px;rotate:x 10deg}to{opacity:1;translate:0 0;rotate:x 0deg}}
+
+@media (max-width:900px){.hero{grid-template-columns:1fr}.term{transform:none}}
+@media (max-width:560px){
+  html{scroll-padding-top:175px}
+  nav ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}
+  nav ul::-webkit-scrollbar{display:none}
+  .search{width:100%} .search input{width:100%}
+  .wrap{gap:64px}
+  .cube-wrap{width:100px;height:100px;right:0}
+  .face{font-size:10px}.face b{font-size:22px}
+  .face:nth-child(1){transform:translateZ(50px)}.face:nth-child(2){transform:rotateY(90deg) translateZ(50px)}
+  .face:nth-child(3){transform:rotateY(180deg) translateZ(50px)}.face:nth-child(4){transform:rotateY(-90deg) translateZ(50px)}
+  .face:nth-child(5){transform:rotateX(90deg) translateZ(50px)}.face:nth-child(6){transform:rotateX(-90deg) translateZ(50px)}
+  .doc{padding:4px 16px 18px} table{font-size:13px} th,td{padding:8px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .cube{transform:rotateX(-22deg) rotateY(-30deg)}
+}
+@media print{nav,.bg,.top,.stage,.cta{display:none}body{background:#fff;color:#000}.doc{break-inside:auto}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <nav aria-label="Secciones">
+    <div class="nav-top">
+      <a class="host" href="https://cristinaqian.es"><span class="led" aria-hidden="true"></span>cristina@practicas:~$</a>
+      <label class="search"><span>grep</span><input id="q" type="search" placeholder="buscar: 1194, NAT, Squid…" autocomplete="off" aria-label="Buscar en los resúmenes"></label>
+    </div>
+    <ul id="nav">
+      <li><a href="#mapa-de-la-red">mapa</a></li>
+      <li><a href="#ips01">ips.01</a></li>
+      <li><a href="#ips02">ips.02</a></li>
+      <li><a href="#ips03">ips.03</a></li>
+      <li><a href="#ips04">ips.04</a></li>
+      <li><a href="#ips05">ips.05</a></li>
+      <li><a href="#ips06">ips.06</a></li>
+      <li><a href="#ips07">ips.07</a></li>
+      <li><a href="#ips08">ips.08</a></li>
+      <li><a href="#ips09">ips.09</a></li>
+      <li><a href="#wz01">wz.01</a></li>
+      <li><a href="#resumen-de-puertos-y-comparativas">puertos</a></li>
+      <li><a href="#resumen-rapido">resumen</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" data-c="violeta">
+    <div>
+      <div class="eyebrow">ASIR 2.º · Seguridad perimetral</div>
+      <div class="name3d"><h1 aria-label="Prácticas IPS y Wazuh"><span class="ln" aria-hidden="true">Prácticas IPS</span><span class="ln grad" aria-hidden="true">y Wazuh</span></h1></div>
+      <p class="lede">Resúmenes de las prácticas de pfSense: qué se configuró, por qué se hizo así y cómo se comprobó. Firewall, DMZ, NAT, proxy, VPN, IDS y SIEM.</p>
+      <div class="chips" aria-label="Tecnologías">
+        <a class="chip" data-c="violeta" href="#ips01">pfSense</a><a class="chip" data-c="indigo" href="#ips03">NAT</a><a class="chip" data-c="fucsia" href="#ips04">Squid</a><a class="chip" data-c="azul" href="#ips06">OpenVPN</a><a class="chip" data-c="rosa" href="#ips07">RADIUS</a><a class="chip" data-c="purpura" href="#ips08">Suricata</a><a class="chip" data-c="naranja" href="#ips09">WireGuard</a><a class="chip" data-c="esmeralda" href="#wz01">Wazuh</a>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#ips01">Empezar por IPS.01</a>
+        <a class="btn ghost" href="#resumen-rapido">Resumen rápido</a>
+        <a class="btn ghost" href="https://cristinaqian.es">← Portfolio</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="cube-wrap" aria-hidden="true"><div class="cube">
+        <div class="face"><b>10</b>Prácticas</div>
+        <div class="face"><b>4</b>Redes</div>
+        <div class="face"><b>3</b>Túneles</div>
+        <div class="face"><b>6</b>Reglas IDS</div>
+        <div class="face"><b>20</b>Puertos</div>
+        <div class="face"><b>1</b>SIEM</div>
+      </div></div>
+      <div class="term" aria-label="Mapa de la red">
+        <div class="term-bar"><i></i><i></i><i></i><span>ssh cristina@pfsense.qian.lan</span></div>
+<div class="term-out"><span class="p">$</span> show interfaces
+<span class="k">WAN </span> em0  172.16.19.112/22   <span class="d">puente</span>
+<span class="k">LAN </span> em1  192.168.10.1/24    <span class="d">DC01 .2</span>
+<span class="k">DMZ </span> em2  192.168.20.1/24    <span class="d">serverdmz .2</span>
+<span class="k">SIEM</span> em3  192.168.30.1/24    <span class="d">wazuh .2</span>
+<span class="p">$</span> show vpn
+<span class="k">openvpn</span>   1.1.1.0/24   udp/1194
+<span class="k">radius </span>   1.1.2.0/24   udp/1195
+<span class="k">wg0    </span>   10.100.0.0/24 udp/51820
+<span class="d">status: 200 OK · dominio qian.lan</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="mapa-de-la-red" data-c="violeta" class="sec">
+    <div class="sec-head"><span class="port">PORT 01</span><h2>Mapa de la red</h2></div>
+    <div class="doc"><p>pfSense está en el centro y separa cuatro redes. En cada una, pfSense es la IP <code>.1</code> y hace de puerta de enlace, DNS y DHCP. Cada red interna es una "Red interna" de VirtualBox, porque así las máquinas solo se ven a través de pfSense.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Red</th>
+<th>Interfaz pfSense</th>
+<th>Rango</th>
+<th>Adaptador VirtualBox</th>
+<th>Máquina y IP fija</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WAN</td>
+<td>em0 · 172.16.19.112/22 (gw 172.16.19.253)</td>
+<td>Red de clase</td>
+<td>Adaptador puente</td>
+<td>Equipo anfitrión</td>
+<td>Simula internet / el exterior</td>
+</tr>
+<tr>
+<td>LAN</td>
+<td>em1 · 192.168.10.1/24</td>
+<td>DHCP .10–.50</td>
+<td>Red interna LAN</td>
+<td>DC01, Windows Server 2025 · 192.168.10.2</td>
+<td>Red interna de confianza: dominio, usuarios</td>
+</tr>
+<tr>
+<td>DMZ (OPT1)</td>
+<td>em2 · 192.168.20.1/24</td>
+<td>DHCP .10–.50</td>
+<td>Red interna DMZ</td>
+<td>serverdmz, Debian 13 · 192.168.20.2</td>
+<td>Servicios publicados hacia fuera</td>
+</tr>
+<tr>
+<td>SIEM (OPT2)</td>
+<td>em3 · 192.168.30.1/24</td>
+<td>DHCP .10–.20</td>
+<td>Red interna SIEM</td>
+<td>siem, Ubuntu · 192.168.30.2</td>
+<td>Servidor de seguridad (Wazuh), solo por VPN</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Dominio:</strong> <code>qian.lan</code>, con NetBIOS <code>QIAN</code>. Registro A <code>pfsense.qian.lan</code> → 192.168.10.1.</li>
+<li><strong>Usuarios:</strong> <code>cristina</code> (admin de pfSense, Samba, MariaDB), <code>clockworker</code> (OpenVPN local), <code>alice</code> (dominio, grupo VPNUsers), <code>cqian</code> (SSH al SIEM). Contraseña <code>Cursos1</code>.</li>
+<li><strong>Túneles VPN:</strong> OpenVPN local 1.1.1.0/24, OpenVPN RADIUS 1.1.2.0/24, WireGuard 10.100.0.0/24.</li>
+<li>En IPS.08 e IPS.09 la WAN de pfSense aparece como 192.168.1.12, porque cambió la red del anfitrión. La lógica es la misma.</li>
+</ul></div>
+  </section>
+
+  <section id="ips01" data-c="indigo" class="sec">
+    <div class="sec-head"><span class="port">PORT 02</span><h2>pfSense</h2><span class="pcode">IPS.01</span></div>
+    <div class="doc"><p>pfSense es el cortafuegos y router que separa todas las redes. Es software libre basado en FreeBSD y lo mantiene Netgate. El profe lo elige porque es gratis, se gestiona desde una web y con paquetes añade todo lo que usamos después: Squid, SquidGuard, OpenVPN, WireGuard, Suricata. Con eso sustituye a equipos caros de Cisco o Fortinet.</p>
+<p><strong class="lbl">Conceptos de firewall que entran</strong></p>
+<ul>
+<li><strong>Firewall:</strong> filtra el tráfico entre redes de confianza (LAN) y no confiables (internet) según reglas.</li>
+<li><strong>Funciones:</strong> filtrado de paquetes, control de acceso, monitorización, prevención de intrusiones, NAT y VPN.</li>
+<li><strong>Según el nivel en que trabaja:</strong> de filtrado de paquetes (capa de red: mira IP, puerto y protocolo; rápido pero limitado), de inspección con estado (<em>stateful</em>: sigue las conexiones abiertas y sabe si un paquete pertenece a una conexión autorizada) y de capa de aplicación (entiende HTTP, FTP...).</li>
+<li><strong>Según cómo se implementa:</strong> de hardware (aparato dedicado), de software (pfSense, iptables, el de Windows) o en la nube (AWS, Azure).</li>
+<li><strong>pfSense es stateful:</strong> si dejas entrar una conexión, la respuesta sale sola sin otra regla.</li>
+<li><strong>Cómo evalúa:</strong> las reglas van por interfaz, se miran de arriba abajo y gana la primera que coincide. Lo que no coincide con ninguna se bloquea.</li>
+<li><strong>Requisitos:</strong> CPU de 64 bits, 1 GB de RAM como mínimo (mejor 2 GB), 4 GB de disco y dos tarjetas de red (WAN y LAN).</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Tipo FreeBSD (64-bit) en VirtualBox:</strong> porque pfSense está basado en FreeBSD.</li>
+<li><strong>2 GB de RAM, 2 CPU, disco de 50 GB y sin EFI:</strong> cumple los requisitos con margen para los paquetes que vienen después.</li>
+<li><strong>Adaptador 1 en puente (WAN) y adaptador 2 en red interna (LAN):</strong> el puente pone pfSense en la red de clase como si fuera un equipo más. La red interna aísla la LAN, así que la única salida es pfSense.</li>
+<li><strong>Particionado ZFS en modo <em>stripe</em>:</strong> ZFS es el sistema de archivos que recomienda el instalador. Stripe porque solo hay un disco y no hay redundancia posible.</li>
+<li><strong>Elegir Shell y <code>poweroff</code> al acabar:</strong> para apagar y quitar la ISO. Si no, vuelve a arrancar el instalador.</li>
+<li><strong>LAN en 192.168.10.1/24 en vez de la 192.168.1.1 por defecto:</strong> la WAN y la LAN tienen que estar en redes distintas, porque si se solapan pfSense no sabe enrutar y no puedes entrar a la web.</li>
+<li><strong>WAN estática 172.16.19.112/22 con gateway 172.16.19.253:</strong> una IP fija para que el panel y los port forwards de después no cambien de dirección.</li>
+<li><strong><code>pfctl -d</code>:</strong> desactiva el firewall un momento. Por defecto pfSense bloquea todo lo que entra por la WAN, incluido el panel, así que es la única forma de entrar la primera vez. <code>pfctl -e</code> lo vuelve a activar.</li>
+<li><strong>Desmarcar <em>Block RFC1918</em> y <em>Block bogon networks</em>:</strong> RFC1918 son las redes privadas (10.x, 172.16–31.x, 192.168.x). La red de clase es 172.16.x, así que con esa opción pfSense bloquearía a todo el aula. Las <em>bogon</em> son rangos que no deberían existir en internet.</li>
+<li><strong>Hostname, dominio <code>qian.lan</code> y DNS 8.8.8.8 y 8.8.4.4:</strong> pfSense necesita DNS para resolver nombres y actualizar paquetes. Son los servidores de Google.</li>
+<li><strong>Crear <code>cristina</code> en el grupo <em>admins</em> y deshabilitar <code>admin</code>:</strong> <code>admin</code>/<code>pfsense</code> es lo primero que prueba un atacante. Deshabilitarlo, en vez de borrarlo, deja la opción de reactivarlo.</li>
+<li><strong>El grupo <em>admins</em> tiene el privilegio <em>WebCfg – All pages</em>:</strong> acceso a todo el panel.</li>
+</ul>
+<p><strong class="lbl">Reglas en la WAN</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Protocolo y puerto</th>
+<th>Origen → destino</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACCESS HTTPS</td>
+<td>TCP 443</td>
+<td>WAN subnets → This Firewall</td>
+<td>Entrar al panel web con el firewall activo</td>
+</tr>
+<tr>
+<td>ICMP</td>
+<td>ICMP, cualquier subtipo</td>
+<td>WAN subnets → This Firewall</td>
+<td>Que pfSense responda al ping</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Origen <em>WAN subnets</em> en vez de <em>any</em>:</strong> solo deja entrar a la red de clase, no a cualquiera.</li>
+<li><strong>ICMP no usa puertos:</strong> por eso se elige protocolo y subtipo, no un puerto.</li>
+<li><strong>La columna <em>States</em>:</strong> muestra las conexiones vivas que han pasado por la regla. Sirve para comprobar que la regla funciona.</li>
+</ul>
+<p><strong class="lbl">Comprobaciones:</strong> entrar a <code>https://172.16.19.112</code> con el firewall activo, ping antes de la regla (sin respuesta) y después (con respuesta), y login como <code>cristina</code>.</p>
+<p><strong class="lbl">Extras del dashboard:</strong> tres columnas y los widgets <em>Traffic Graphs</em> y <em>Services Status</em> (dpinger, ntpd, syslogd, unbound).</p></div>
+  </section>
+
+  <section id="ips02" data-c="fucsia" class="sec">
+    <div class="sec-head"><span class="port">PORT 03</span><h2>LAN &amp; DMZ</h2><span class="pcode">IPS.02</span></div>
+    <div class="doc"><p>La idea es segmentar la red: lo interno va a la LAN y lo que se publica hacia fuera va a una DMZ aislada. Así, si atacan el servidor público, el atacante no llega a la red interna.</p>
+<p><strong class="lbl">LAN y DMZ</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>LAN</th>
+<th>DMZ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué hay</td>
+<td>Equipos y servidores internos (DC01)</td>
+<td>Servidores públicos: web, FTP, DNS público, proxy inverso (serverdmz)</td>
+</tr>
+<tr>
+<td>Confianza</td>
+<td>Alta (<em>trusted</em>)</td>
+<td>Baja (<em>untrusted</em>)</td>
+</tr>
+<tr>
+<td>Hacia la WAN</td>
+<td>Sale libremente (NAT)</td>
+<td>Solo entran los servicios publicados</td>
+</tr>
+<tr>
+<td>Hacia la otra red</td>
+<td>La LAN puede entrar a la DMZ</td>
+<td>La DMZ <strong>no</strong> puede entrar a la LAN</td>
+</tr>
+<tr>
+<td>Reglas por defecto en pfSense</td>
+<td><em>Default allow LAN to any</em> (todo permitido)</td>
+<td>Ninguna: todo bloqueado hasta que crees reglas</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Tipos de DMZ:</strong> con un solo firewall (la nuestra: un pfSense con interfaces LAN, WAN y DMZ; barata, pero es un único punto de fallo), con doble firewall (uno externo WAN↔DMZ y otro interno DMZ↔LAN; hay que romper los dos para llegar a la LAN) y virtual (con VLANs).</li>
+<li><strong>Por qué una DMZ:</strong> si comprometen un servidor expuesto, el aislamiento protege la LAN. Además, normas como PCI DSS la recomiendan.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Un tercer adaptador en pfSense (em2 → OPT1, renombrada DMZ) con 192.168.20.1/24:</strong> cada zona necesita su propia interfaz y una subred distinta para que pfSense pueda enrutar y filtrar entre ellas.</li>
+<li><strong>Windows Server en la LAN y Debian en la DMZ:</strong> el DC guarda el dominio, que es lo valioso, así que va protegido. El Linux da los servicios públicos.</li>
+<li><strong>DHCP de pfSense en cada red</strong> (LAN .10–.50, DMZ .10–.50): reparte automáticamente IP, máscara, puerta de enlace (pfSense) y DNS. Antes de activarlo, Windows tenía una 169.254.x.x (APIPA), que es lo que sale cuando nadie responde por DHCP.</li>
+<li><strong>DNS de la LAN = 192.168.10.1 y 192.168.10.2:</strong> pfSense resuelve internet y el DC resuelve el dominio <code>qian.lan</code>.</li>
+<li><strong>Backend Kea en vez de ISC DHCP:</strong> pfSense avisa de que ISC está obsoleto y se va a eliminar. Kea es su sustituto.</li>
+<li><strong>IP fija por reserva DHCP (<em>static mapping</em>)</strong> en vez de configurarla a mano en el servidor: la configuración sigue centralizada en pfSense y se asocia a la MAC. La IP elegida (.2) queda <strong>fuera del rango</strong> para que no se la den a otro equipo.</li>
+<li><strong><code>ipconfig /release</code> + <code>/renew</code> y <code>sudo dhclient -v</code>:</strong> obligan a pedir la IP de nuevo. <code>dhclient -v</code> muestra las cuatro fases de DHCP: DISCOVER, OFFER, REQUEST y ACK.</li>
+<li><strong><code>hostnamectl set-hostname serverdmz</code>:</strong> el nombre del servidor Linux.</li>
+</ul>
+<p><strong class="lbl">Active Directory y DNS</strong></p>
+<ul>
+<li><strong>Rol AD DS y promoción a DC con un bosque nuevo <code>qian.lan</code>:</strong> a partir de aquí el servidor es el DNS del dominio y gestiona usuarios y grupos. Se usa después para RADIUS (IPS.07).</li>
+<li><strong>Opciones de la promoción:</strong> nivel funcional Windows Server 2025, DNS y Catálogo global marcados, contraseña DSRM <code>Cursos1</code> (es el modo de restauración de servicios de directorio). El NetBIOS queda en <code>QIAN</code>.</li>
+<li><strong>Registro A <code>pfsense</code> → 192.168.10.1:</strong> el DNS del dominio no conoce a pfSense hasta que lo creas. Ese nombre es imprescindible en IPS.04, porque con el proxy solo se entra a pfSense por nombre.</li>
+</ul>
+<p><strong class="lbl">Comprobaciones:</strong> <code>ipconfig /all</code>, <code>ping google.es</code>, <code>nslookup google.es</code> y <code>nslookup pfsense.qian.lan</code>. Ping de la LAN a la DMZ (responde). Ping de la DMZ a la LAN (<strong>no responde</strong>, porque la DMZ no tiene reglas). Entrar a <code>https://pfsense.qian.lan</code> desde el DC.</p></div>
+  </section>
+
+  <section id="ips03" data-c="azul" class="sec">
+    <div class="sec-head"><span class="port">PORT 04</span><h2>SNAT &amp; DNAT</h2><span class="pcode">IPS.03</span></div>
+    <div class="doc"><p>Con NAT se publican los servicios de la DMZ hacia fuera (DNAT) y se deja a la DMZ salir a internet (SNAT), sin que pueda llegar a la LAN. Desde fuera solo se ve una IP, la WAN de pfSense, y los puertos deciden a qué servicio interno va cada conexión.</p>
+<p><strong class="lbl">SNAT y DNAT</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>SNAT (Source NAT)</th>
+<th>DNAT (Destination NAT)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué cambia</td>
+<td>La IP de <strong>origen</strong> del paquete que sale</td>
+<td>La IP (y el puerto) de <strong>destino</strong> del paquete que entra</td>
+</tr>
+<tr>
+<td>Para qué</td>
+<td>Que redes privadas salgan a internet con la IP de la WAN</td>
+<td>Publicar un servicio interno en la IP pública</td>
+</tr>
+<tr>
+<td>En pfSense</td>
+<td>Automático: <em>Firewall → NAT → Outbound</em> (modo manual si quieres reglas propias)</td>
+<td><em>Firewall → NAT → Port Forward</em></td>
+</tr>
+<tr>
+<td>Ejemplo de la práctica</td>
+<td>La DMZ hace <code>ping 8.8.8.8</code></td>
+<td><code>172.16.19.112:2222</code> → <code>192.168.20.2:22</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Cómo funciona SNAT:</strong> pfSense cambia la IP privada por la de la WAN y lo apunta en la <em>state table</em>. Cuando llega la respuesta, consulta esa tabla y se la devuelve al equipo interno. Así varios equipos comparten una IP y las direcciones internas no se ven desde fuera.</li>
+<li><strong>Las IPs privadas</strong> (192.168.x, 10.x, 172.16–31.x) no se enrutan en internet. Por eso hace falta SNAT.</li>
+<li><strong>Cómo funciona DNAT:</strong> el paquete llega a la WAN, pfSense cambia el destino por la IP interna y lo reenvía. En la respuesta hace el proceso inverso.</li>
+<li><strong>Seguridad en DNAT:</strong> abrir solo los puertos necesarios, restringir los orígenes cuando se pueda, mantener los servicios actualizados y usar IPs fijas en los servidores (por eso hicimos las reservas en IPS.02).</li>
+</ul>
+<p><strong class="lbl">Redirecciones de la práctica</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Puerto en pfSense (WAN)</th>
+<th>Destino</th>
+<th>Para qué sirve el servicio</th>
+<th>Por qué ese puerto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH</td>
+<td>2222/TCP</td>
+<td>192.168.20.2:22</td>
+<td>Administrar Linux por terminal cifrada</td>
+<td>El 22 de la WAN se deja libre para pfSense y no se anuncia el puerto estándar</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>8080/TCP</td>
+<td>192.168.20.2:80</td>
+<td>Web (Apache)</td>
+<td>8080 es el puerto HTTP alternativo típico. El 80 de la WAN lo dejamos para pfSense</td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>445/TCP</td>
+<td>192.168.20.2:445</td>
+<td>Compartir carpetas (Samba)</td>
+<td>El Explorador de Windows solo usa el 445 y no deja elegir otro puerto</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>3306/TCP</td>
+<td>192.168.20.2:3306</td>
+<td>Base de datos MariaDB</td>
+<td>Puerto estándar, MySQL Shell lo usa por defecto</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>2121/TCP</td>
+<td>192.168.20.2:21</td>
+<td>Transferir ficheros (vsftpd)</td>
+<td>Igual que SSH: un puerto distinto del estándar</td>
+</tr>
+<tr>
+<td>SMB desde la LAN</td>
+<td>445 (interfaz LAN)</td>
+<td>192.168.20.2:445</td>
+<td>El DC entra a la carpeta con <code>\\192.168.10.1</code></td>
+<td>Port forward en la interfaz LAN</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Puerto externo distinto del interno:</strong> se llama traducción de puertos. Permite publicar varios servicios en una sola IP y no usar los puertos estándar en la WAN.</li>
+<li><strong>Add associated filter rule:</strong> al crear el port forward, pfSense crea también la regla de firewall que deja pasar ese tráfico. Sin ella el NAT no sirve, porque el firewall lo bloquearía.</li>
+<li><strong>Lo que escucha el servidor</strong> (<code>nmap localhost</code>): 21 FTP, 22 SSH, 80 HTTP, 139 y 445 SMB, 3306 MySQL. El 139 es SMB sobre NetBIOS, el antiguo.</li>
+</ul>
+<p><strong class="lbl">Configuración de los servicios en el servidor</strong></p>
+<ul>
+<li><strong>Samba:</strong> <code>smbpasswd -a cristina</code>, porque Samba tiene sus propias contraseñas, distintas de las de Linux. La carpeta <code>/srv/compartida</code> se crea con <code>chown cristina</code>. En <code>smb.conf</code> el recurso <code>[compartida]</code> se configura con <code>browseable = yes</code>, <code>read only = no</code> y <code>valid users = cristina</code>. <code>testparm -s</code> valida la sintaxis.</li>
+<li><strong>MariaDB:</strong> por defecto solo escucha en 127.0.0.1. Con <code>bind-address = 0.0.0.0</code> en <code>50-server.cnf</code> acepta conexiones remotas. El usuario <code>'cristina'@'%'</code> puede conectar desde cualquier host (<code>%</code>). Se completa con <code>GRANT ALL PRIVILEGES</code> y <code>FLUSH PRIVILEGES</code>.</li>
+<li><strong>vsftpd:</strong> <code>anonymous_enable=YES</code> para entrar como <code>anonymous</code> (respuesta <code>230 Login successful</code>).</li>
+</ul>
+<p><strong class="lbl">Reglas de la interfaz DMZ (el orden importa)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Orden</th>
+<th>Regla</th>
+<th>Acción</th>
+<th>Destino</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>BLOCK DMZ TO LAN</td>
+<td>Block</td>
+<td>LAN subnets</td>
+<td>Que la DMZ nunca llegue a la LAN</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ALLOW DMZ</td>
+<td>Pass</td>
+<td>any</td>
+<td>Que la DMZ salga a internet (con SNAT)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Sin reglas, la DMZ lo tenía todo bloqueado. Con solo <code>ALLOW DMZ</code> también llegaba a la LAN (el ping a 192.168.10.2 respondía). El bloqueo va <strong>encima</strong> porque pfSense aplica la primera regla que coincide.</li>
+<li>Deshabilitar <code>ALLOW DMZ</code> un momento sirve para demostrar que la salida a internet depende de esa regla.</li>
+</ul>
+<p><strong class="lbl">Comprobaciones:</strong> <code>ssh cristina@172.16.19.112 -p 2222</code> (sin <code>-p</code> no conecta), <code>http://172.16.19.112:8080</code> (página de Apache), <code>\\172.16.19.112</code> (carpeta compartida), <code>\connect cristina@172.16.19.112</code> y <code>SELECT USER(), @@hostname;</code>, <code>ftp</code> + <code>open 172.16.19.112 2121</code>, y desde la DMZ <code>ping 8.8.8.8</code> (sí) y <code>ping 192.168.10.2</code> (no).</p></div>
+  </section>
+
+  <section id="ips04" data-c="rosa" class="sec">
+    <div class="sec-head"><span class="port">PORT 05</span><h2>Squid Proxy Transparente</h2><span class="pcode">IPS.04</span></div>
+    <div class="doc"><p>Squid es un proxy y caché web. En modo <strong>transparente</strong> intercepta la navegación de la LAN sin configurar nada en los clientes, y con <strong>SSL Bump</strong> también puede leer el HTTPS para filtrarlo. Sirve para controlar y registrar el acceso a internet; aquí, para bloquear Amazon, Netflix y YouTube.</p>
+<p><strong class="lbl">Qué hace Squid</strong></p>
+<ul>
+<li><strong>Caché:</strong> guarda copias de páginas e imágenes para ahorrar ancho de banda. Funciona mejor con contenido estático; las redes sociales o el streaming apenas se benefician.</li>
+<li><strong>Filtrado y control de acceso:</strong> bloquea webs o categorías y limita el ancho de banda.</li>
+<li><strong>Registro:</strong> apunta cada petición. Se ve en <em>Real Time</em> / <em>Access log</em>.</li>
+<li><strong>Proxy normal frente a transparente:</strong> con uno normal hay que poner la IP y el puerto del proxy en cada navegador. Con el transparente, una regla de pfSense desvía el tráfico al proxy y el cliente ni se entera.</li>
+<li><strong>Limitaciones:</strong> para HTTPS hay que instalar la CA en los clientes, algunas apps (sobre todo móviles) no aceptan certificados propios, hay un tema de privacidad (se descifran contraseñas y datos) y es complejo de configurar.</li>
+</ul>
+<p><strong class="lbl">Certificados: por qué una CA raíz y otra intermedia</strong></p>
+<ul>
+<li><strong>CA raíz <code>CA_Proxy</code>:</strong> autofirmada, es la base de la confianza. Clave RSA de 2048 bits, SHA256, 3650 días (10 años). Common Name <code>pfsense.qian.lan</code>.</li>
+<li><strong>CA intermedia <code>CA_Proxy_Firma</code>:</strong> firmada por la raíz. Es la que usa Squid para firmar los certificados "falsos" que genera al vuelo para cada web.</li>
+<li><strong>Por qué dos:</strong> la raíz no se expone. Si comprometen la intermedia, se revoca sin tocar la raíz. Además permite crear una intermedia por servicio (proxy, VPN...). No es obligatorio, pero es buena práctica de PKI.</li>
+<li><strong>Cadena:</strong> CA raíz → firma la CA intermedia → firma los certificados que Squid presenta al cliente.</li>
+</ul>
+<p><strong class="lbl">Splice All y Bump Otherwise</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Splice All</th>
+<th>Splice Whitelist, Bump Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué hace con el HTTPS</td>
+<td>Lo deja pasar sin descifrar; solo lee el nombre del dominio (SNI) del <em>Client Hello</em></td>
+<td>Descifra todo menos los dominios de la whitelist</td>
+</tr>
+<tr>
+<td>Con quién hace el <em>handshake</em> el cliente</td>
+<td>Con la web real</td>
+<td>Con Squid (certificado firmado por nuestra CA)</td>
+</tr>
+<tr>
+<td>Certificado que ve el navegador</td>
+<td>El de la web (por ejemplo, Microsoft)</td>
+<td>Uno emitido por <code>pfsense.qian.lan</code> (CRISTINA QIAN)</td>
+</tr>
+<tr>
+<td>En el log</td>
+<td><code>TCP_TUNNEL/200</code></td>
+<td>Las URLs completas</td>
+</tr>
+<tr>
+<td>Necesita la CA en el cliente</td>
+<td>No</td>
+<td>Sí, si no salen errores de certificado</td>
+</tr>
+<tr>
+<td>Para qué</td>
+<td>Registrar dominios sin tocar el cifrado</td>
+<td>Filtrar y analizar el contenido</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Por qué primero Splice All:</strong> para ver el funcionamiento normal (el handshake directo con la web) antes de interceptar. Luego se pasa a Bump para poder filtrar.</li>
+<li><strong>MITM (<em>man in the middle</em>):</strong> con Bump hay dos conexiones cifradas, cliente↔Squid y Squid↔web. El cliente cree que habla con la web; el servidor nunca sabe que el tráfico se ha inspeccionado.</li>
+<li><strong>Whitelist <code>pfsense.qian.lan</code> y <code>qian.lan</code>:</strong> si Squid intercepta el panel de pfSense, deja de funcionar. Por eso, después de activar Bump, se entra siempre por el nombre y nunca por la IP 192.168.10.1 (que da error). Si algo falla, se puede entrar por la WAN desde el anfitrión.</li>
+<li><strong>Instalar la CA en el cliente:</strong> se exporta <code>CA_Proxy_Firma.crt</code> y se importa en <strong>Entidades de certificación raíz de confianza</strong>. Al ser autofirmada, Windows no confía en ella si no se le dice explícitamente.</li>
+</ul>
+<p><strong class="lbl">Configuración de Squid y por qué</strong></p>
+<ul>
+<li><strong>Disable caching completely:</strong> con fibra no hace falta caché. Hay que guardar esta pestaña <strong>antes</strong> de activar Squid; si no, el servicio no arranca.</li>
+<li><strong>Proxy interface LAN + loopback:</strong> Squid escucha en la LAN y en 127.0.0.1, que es a donde apuntan las redirecciones.</li>
+<li><strong>Allow Users on Interface:</strong> permite usar el proxy a los equipos de la LAN.</li>
+<li><strong>Logs con rotación de 15 días:</strong> para comprobar el funcionamiento sin llenar el disco.</li>
+<li><strong>Ocultar la versión de Squid en las páginas de error:</strong> no dar pistas a un atacante.</li>
+<li><strong>DNS: se añade 1.1.1.1 (Cloudflare) y <em>Forwarding Mode</em> en el DNS Resolver:</strong> pfSense reenvía las consultas a 8.8.8.8, 8.8.4.4 y 1.1.1.1 en vez de resolverlas él solo desde los servidores raíz.</li>
+</ul>
+<p><strong class="lbl">Puertos y reglas de la LAN (orden de arriba abajo)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Qué hace</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anti-Lockout</td>
+<td>Siempre deja entrar al panel desde la LAN</td>
+<td>Viene por defecto, para no quedarte fuera</td>
+</tr>
+<tr>
+<td>DNS: TCP/UDP 53 → This Firewall</td>
+<td>Los clientes preguntan el DNS a pfSense</td>
+<td>Al desactivar la regla por defecto, el DNS se cortó (error en msn.com)</td>
+</tr>
+<tr>
+<td>NAT SQUID PROXY HTTP: 80 → 127.0.0.1:3128</td>
+<td>Desvía la web sin cifrar a Squid</td>
+<td>3128 es el puerto clásico de Squid</td>
+</tr>
+<tr>
+<td>NAT SQUID PROXY HTTPS: 443 → 127.0.0.1:3129</td>
+<td>Desvía el HTTPS a Squid</td>
+<td>3129 es el puerto de la intercepción SSL</td>
+</tr>
+<tr>
+<td>ICMP, LAN subnets → any</td>
+<td>Deja hacer ping</td>
+<td>El ICMP no pasa por el proxy</td>
+</tr>
+<tr>
+<td><em>Default allow LAN to any</em> (deshabilitada)</td>
+<td>Antes lo dejaba pasar todo</td>
+<td>Se deshabilita para que la web tenga que pasar sí o sí por Squid</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Las reglas de Squid se arrastran arriba, justo debajo de Anti-Lockout. Si estaban debajo de <em>Default allow</em>, el tráfico salía por esa regla y no pasaba por el proxy.</li>
+<li>La regla HTTPS se crea duplicando la HTTP (<em>Add a new NAT based on this one</em>) y cambiando 80 por 443 y 3128 por 3129.</li>
+</ul>
+<p><strong class="lbl">Bloqueo:</strong> en <em>ACLs → Blacklist</em> se pone <code>amazon</code>, <code>netflix</code> y <code>youtube</code>, uno por línea. Al entrar sale la página de Squid <em>Access Denied</em> (en español, porque cambiamos el idioma).</p>
+<p><strong class="lbl">Comprobaciones:</strong> en las reglas, <em>States</em> con tráfico. En Real Time, <code>TCP_TUNNEL</code> con Splice. El certificado de microsoft.com (emitido por Microsoft) frente al de temu.com (emitido por pfsense.qian.lan). Las tres webs bloqueadas.</p></div>
+  </section>
+
+  <section id="ips05" data-c="purpura" class="sec">
+    <div class="sec-head"><span class="port">PORT 06</span><h2>SquidGuard</h2><span class="pcode">IPS.05</span></div>
+    <div class="doc"><p>SquidGuard es un complemento de Squid que bloquea webs <strong>por categorías</strong>, usando una lista negra descargada con miles de dominios ya clasificados. Así no hay que escribir las webs a mano como en IPS.04. Aquí bloquea redes sociales y acortadores de URL.</p>
+<p><strong class="lbl">Cómo funciona</strong></p>
+<ul>
+<li><strong>Es un redirector de Squid:</strong> Squid le pasa cada URL, SquidGuard la compara con sus reglas y la deja pasar o la bloquea. Por eso depende de Squid y no funciona solo.</li>
+<li><strong>Listas negras y blancas:</strong> la negra bloquea y la blanca hace excepciones, aunque el dominio sea de una categoría bloqueada.</li>
+<li><strong>Más opciones:</strong> página de bloqueo personalizada, reglas distintas por grupo de usuarios o rango de IP (con AD o LDAP), filtrado por palabras clave y logs.</li>
+<li><strong>Componentes:</strong> la base de datos de listas, las políticas (<em>Rulesets</em>: qué hacer; <em>Targets</em>: a quién se aplica), la página de redirección y los logs.</li>
+<li><strong>Limitaciones:</strong> las listas hay que actualizarlas, configurarlo en redes grandes es complejo y con HTTPS el filtrado es más limitado.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Requisito previo, el Squid de IPS.04:</strong> sin proxy transparente no le llega ninguna petición a SquidGuard.</li>
+<li><strong>Blacklist de la Universidad de Toulouse</strong> (<code>blacklists.tar.gz</code>): es gratuita, se actualiza y tiene unas 69 categorías (adult, social_networks, shortener, malware, ads...).</li>
+<li><strong>Common ACL con <em>Default access [all]</em> en allow:</strong> todo lo que no está en una categoría bloqueada se permite. Si estuviera en deny, se bloquearía toda la navegación.</li>
+<li><strong>Categorías en deny: <code>blk_blacklists_social_networks</code> y <code>blk_blacklists_shortener</code>:</strong> son las que pide el enunciado. Los acortadores (bit.ly, tinyurl) se bloquean porque sirven para saltarse el filtro escondiendo la URL real.</li>
+<li><strong>Pulsar <em>Apply</em> después de cada cambio:</strong> SquidGuard no carga la configuración nueva hasta entonces.</li>
+<li><strong>Con HTTPS no sale la página de bloqueo, solo un error:</strong> SquidGuard corta la conexión cifrada y el navegador no puede mostrar una página de aviso en su lugar.</li>
+</ul>
+<p><strong class="lbl">Puertos:</strong> ninguno nuevo. Usa los de Squid (3128 y 3129).</p>
+<p><strong class="lbl">Comprobaciones:</strong> Instagram carga antes del bloqueo. Después, facebook.com e instagram.com no cargan y wikipedia.org sí. En el log de descarga sale <em>Blacklist update complete</em>.</p></div>
+  </section>
+
+  <section id="ips06" data-c="naranja" class="sec">
+    <div class="sec-head"><span class="port">PORT 07</span><h2>OpenVPN</h2><span class="pcode">IPS.06</span></div>
+    <div class="doc"><p>Una VPN de acceso remoto crea un túnel cifrado por internet hasta la LAN. Así, desde fuera se puede administrar el DC por RDP como si estuvieras dentro, sin publicar el 3389 en la WAN (que sería muy peligroso). Se usa OpenVPN porque viene integrado en pfSense, es gratis, va con certificados y tiene cliente para cualquier sistema.</p>
+<p><strong class="lbl">Conceptos de VPN</strong></p>
+<ul>
+<li><strong>Qué es el túnel:</strong> el paquete original se encapsula dentro de otro y se cifra. Viaja por la red pública y al llegar se desencapsula. Garantiza confidencialidad, integridad y autenticidad.</li>
+<li><strong>Tipos de VPN:</strong> de acceso remoto (un usuario contra la red; la nuestra) y sitio a sitio (une dos redes enteras, como una oficina y una sucursal).</li>
+<li><strong>Full tunnel y split tunnel:</strong> en el full tunnel todo el tráfico, internet incluido, pasa por la VPN; es más seguro pero más lento. En el split tunnel solo pasa lo que va a la red privada. El nuestro es split, porque solo se envía 192.168.10.0/24 (<em>Local network</em>).</li>
+<li><strong>Protocolos:</strong> OpenVPN (SSL/TLS, muy configurable), IPsec (capa de red, típico sitio a sitio), L2TP (se combina con IPsec para cifrar) y WireGuard (moderno, rápido, simple).</li>
+<li><strong>Autenticación:</strong> con usuario y contraseña, certificados, claves precompartidas o MFA. El cifrado típico es AES-256.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>CA propia <code>CA_OPENVPN</code> y certificado <code>CERT_OPENVPN</code> de tipo <em>Server Certificate</em>:</strong> el cliente comprueba que el servidor es el auténtico porque su certificado lo firma una CA en la que confía. Se hace una CA separada de la del proxy para que cada servicio tenga su propia confianza.</li>
+<li><strong>Modo <em>Remote Access (SSL/TLS + User Auth)</em>:</strong> pide dos cosas a la vez, el certificado del usuario y su usuario y contraseña (base de datos local de pfSense). Es más seguro que usar solo una.</li>
+<li><strong>Usuario <code>clockworker</code> con certificado propio (<em>Clockworker VPN</em>):</strong> el certificado lo firma <code>CA_OPENVPN</code> y va dentro del perfil <code>.ovpn</code>.</li>
+<li><strong>Clave TLS generada automáticamente:</strong> añade una capa más (<em>tls-auth/crypt</em>) para descartar paquetes que no vengan de clientes válidos.</li>
+<li><strong>Red del túnel <code>1.1.1.0/24</code>:</strong> es la red virtual de la VPN, distinta de todas las demás. El servidor es la .1 y el cliente recibe la <code>1.1.1.2</code>.</li>
+<li><strong>Local network <code>192.168.10.0/24</code>:</strong> es la ruta que se envía al cliente, la red a la que deja llegar.</li>
+<li><strong>DNS <code>192.168.10.2</code> y dominio <code>qian.lan</code> para el cliente:</strong> para que por VPN resuelva el dominio (por eso funciona <code>ping qian.lan</code>).</li>
+<li><strong>Paquete <code>openvpn-client-export</code>:</strong> genera el <code>.ovpn</code> con los certificados dentro (<em>Inline Configurations → Most Clients</em>). Ese fichero se importa en OpenVPN Connect.</li>
+<li><strong>Escritorio remoto activado en el DC y regla del Firewall de Windows para el ping:</strong> Windows no responde por defecto a pings que llegan desde otra red.</li>
+</ul>
+<p><strong class="lbl">Puertos y reglas</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Interfaz</th>
+<th>Protocolo y puerto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ALLOW OPENVPN 1194 UDP</td>
+<td>WAN</td>
+<td>UDP 1194, WAN subnets → WAN address, con <em>Log</em></td>
+<td>Dejar entrar las conexiones VPN a pfSense</td>
+</tr>
+<tr>
+<td>ALLOW OPENVPN ANY</td>
+<td>OpenVPN</td>
+<td>Any → any</td>
+<td>Dejar pasar lo que viene por dentro del túnel hacia la LAN</td>
+</tr>
+<tr>
+<td>(en el DC) RDP</td>
+<td>—</td>
+<td>TCP 3389</td>
+<td>Escritorio remoto, siempre por dentro del túnel</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>1194</strong> es el puerto oficial de OpenVPN.</li>
+<li><strong>UDP en vez de TCP:</strong> es más rápido. Además, TCP dentro de TCP da problemas de retransmisiones dobles.</li>
+<li><strong>Dos reglas:</strong> la de la WAN deja abrir el túnel y la de la pestaña OpenVPN controla qué se puede hacer una vez dentro.</li>
+</ul>
+<p><strong class="lbl">Comprobaciones:</strong> <em>Securely Connected</em> en OpenVPN Connect. <code>ipconfig</code> muestra un adaptador nuevo con la 1.1.1.2. <code>ping 192.168.10.2</code> y <code>ping qian.lan</code>. <code>mstsc</code> a 192.168.10.2 con el administrador del dominio.</p></div>
+  </section>
+
+  <section id="ips07" data-c="esmeralda" class="sec">
+    <div class="sec-head"><span class="port">PORT 08</span><h2>RADIUS + OpenVPN</h2><span class="pcode">IPS.07</span></div>
+    <div class="doc"><p>En vez de crear usuarios locales en pfSense, la VPN pregunta a Active Directory si el usuario existe y si está en el grupo <strong>VPNUsers</strong>. pfSense se lo pregunta a NPS mediante el protocolo RADIUS. Así la autenticación está centralizada: si das de baja a alguien en AD, pierde la VPN al momento.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>RADIUS:</strong> protocolo cliente-servidor para <strong>AAA</strong>: autenticación (quién eres), autorización (qué puedes hacer) y contabilización o <em>accounting</em> (qué has hecho: duración, tráfico). Nació para conexiones telefónicas; hoy se usa en VPN, Wi-Fi (802.1X), switches...</li>
+<li><strong>NPS (Network Policy Server):</strong> es la implementación de RADIUS en Windows Server. Comprueba las credenciales contra AD y aplica directivas, por ejemplo la pertenencia a un grupo, la hora o el tipo de conexión.</li>
+<li><strong>Piezas:</strong> el <strong>cliente RADIUS</strong> es quien pregunta (pfSense). El <strong>servidor RADIUS</strong> es quien responde (NPS en el DC). Las <strong>directivas de red</strong> deciden quién entra. Las <strong>directivas de solicitud de conexión</strong> deciden cómo se procesan las peticiones.</li>
+<li><strong>Ventajas:</strong> gestión centralizada, se reutilizan los usuarios y grupos de AD sin duplicar nada, escala a muchos clientes y es compatible con casi cualquier equipo de red.</li>
+</ul>
+<p><strong class="lbl">El flujo</strong></p>
+<ol>
+<li>El usuario se conecta a OpenVPN con usuario y contraseña del dominio.</li>
+<li>pfSense (cliente RADIUS) envía la petición a NPS, en 192.168.10.2 por el 1812/UDP, protegida con el secreto compartido.</li>
+<li>NPS comprueba la contraseña en AD y que el usuario está en VPNUsers.</li>
+<li>NPS responde <em>Access-Accept</em> o <em>Access-Reject</em>, y la VPN se abre o no.</li>
+</ol>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Rol <em>Servicios de acceso y directivas de redes</em>:</strong> es el que instala NPS.</li>
+<li><strong>Usuario <code>alice</code> con <em>la contraseña nunca expira</em> y <em>no puede cambiarla</em>:</strong> para que no caduque durante las pruebas ni pida cambio al primer inicio.</li>
+<li><strong>Grupo <code>VPNUsers</code>:</strong> controla el acceso por grupo, no usuario por usuario. Basta con meter o sacar a alguien del grupo.</li>
+<li><strong>Registrar NPS en Active Directory:</strong> sin esto, NPS no puede leer las propiedades de los usuarios del dominio.</li>
+<li><strong>Cliente RADIUS <code>pfsense.qian.lan</code> con secreto <code>Cursos123456</code>:</strong> NPS solo acepta preguntas de clientes dados de alta. El secreto compartido autentica a pfSense frente a NPS y tiene que ser igual en los dos lados.</li>
+<li><strong>Directiva <em>ALLOW FROM FIREWALL</em>:</strong> condición <em>Grupo de Windows = VPNUsers</em> y <em>Acceso concedido</em>.</li>
+<li><strong>Métodos de autenticación:</strong> MS-CHAPv2 / EAP-MSCHAP v2, porque es lo que habla pfSense. CHAP se marca también en la directiva de Enrutamiento y acceso remoto. PAP manda la contraseña sin cifrar y por eso no se usa.</li>
+<li><strong>Servidor RADIUS AD en pfSense:</strong> protocolo MS-CHAPv2, IP 192.168.10.2, puertos 1812 y 1813, <em>NAS IP</em> = LAN 192.168.10.1. El NAS IP es la IP con la que pfSense se presenta a NPS; tiene que coincidir con el cliente RADIUS dado de alta.</li>
+<li><strong><em>Diagnostics → Authentication</em>:</strong> prueba alice contra RADIUS antes de montar la VPN, para separar los problemas de RADIUS de los de OpenVPN.</li>
+<li><strong>Asistente de OpenVPN:</strong> pide el tipo de autenticación (RADIUS), la CA y el certificado de servidor nuevos (<code>CA_RADIUSOPENVPN</code>, <code>CERT_RADIUSOPENVPN</code>) y crea las reglas automáticamente.</li>
+<li><strong>Puerto 1195 y túnel 1.1.2.0/24:</strong> no pueden coincidir con el servidor OpenVPN de IPS.06 (1194 y 1.1.1.0/24), porque los dos funcionan a la vez.</li>
+<li><strong>Exportación <em>Authentication Only (No Cert)</em>:</strong> aquí el usuario no tiene certificado propio; se autentica solo con usuario y contraseña de AD.</li>
+</ul>
+<p><strong class="lbl">Puertos</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Protocolo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1195</td>
+<td>UDP</td>
+<td>OpenVPN con RADIUS (WAN)</td>
+</tr>
+<tr>
+<td>1812</td>
+<td>UDP</td>
+<td>RADIUS, autenticación (pfSense → NPS)</td>
+</tr>
+<tr>
+<td>1813</td>
+<td>UDP</td>
+<td>RADIUS, accounting</td>
+</tr>
+<tr>
+<td>3389</td>
+<td>TCP</td>
+<td>RDP al DC por el túnel</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> antes de la VPN, <code>ping 192.168.10.2</code> no responde. <em>Diagnostics → Authentication</em> da OK con alice. La conexión con alice/Cursos1 funciona, la IP del túnel es 1.1.2.2 y responden <code>ping 192.168.10.2</code> y <code>ping qian.lan</code>. RDP a <code>qian.lan</code>. En el Visor de eventos: <strong>6272</strong> = acceso concedido (alice, que es de VPNUsers) y <strong>6273</strong> = acceso denegado (bob, que no lo es).</p></div>
+  </section>
+
+  <section id="ips08" data-c="cian" class="sec">
+    <div class="sec-head"><span class="port">PORT 09</span><h2>Suricata</h2><span class="pcode">IPS.08</span></div>
+    <div class="doc"><p>Suricata es un IDS/IPS: inspecciona el tráfico en profundidad (DPI) y lo compara con reglas o firmas para avisar de ataques. Aquí funciona como <strong>IDS</strong>, es decir, solo genera alertas, sobre la WAN y la LAN. El firewall decide por puertos e IPs; Suricata mira además el contenido. Lo desarrolla la OISF y entiende las reglas de Snort.</p>
+<p><strong class="lbl">Modos de Suricata</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Qué hace</th>
+<th>Ventaja / inconveniente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDS (el nuestro)</td>
+<td>Analiza y alerta, sin tocar el tráfico</td>
+<td>No corta nada legítimo; no para el ataque</td>
+</tr>
+<tr>
+<td>IPS</td>
+<td>Además bloquea el tráfico malicioso en tiempo real</td>
+<td>Para el ataque; un falso positivo corta tráfico bueno</td>
+</tr>
+<tr>
+<td>PCAP</td>
+<td>Analiza capturas <code>.pcap</code></td>
+<td>Para análisis forense después de un incidente</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Desactivar el <em>offloading</em> de la tarjeta</strong> (checksum, TCP segmentation y large receive): con él activado, la tarjeta de red hace parte del trabajo de la CPU y junta o modifica paquetes antes de que Suricata los vea. Entonces la detección falla. Hay que reiniciar pfSense.</li>
+<li><strong>Instancia en la WAN:</strong> es por donde entran los ataques de fuera y los accesos a los servicios de la DMZ (port forwards).</li>
+<li><strong>Instancia en la LAN:</strong> el enunciado pide también vigilar el tráfico LAN → DMZ.</li>
+<li><strong>Opciones de log:</strong> alerts.log (alertas), http.log (HTTP decodificado), suricata.log (arranque y reglas cargadas). block.log no aparece porque no se bloquea nada. tls.log, packet log y file-store se dejan desactivados porque llenan el disco.</li>
+<li><strong>Block Offenders desactivado:</strong> bloquear de forma automática puede cortar tráfico legítimo por falsos positivos. Primero se revisan las alertas a mano.</li>
+<li><strong>Promiscuous mode:</strong> captura todo lo que pasa por la interfaz, no solo lo que va dirigido al firewall.</li>
+<li><strong>Ajustes del motor por defecto:</strong> AutoFP con scheduler Hash, 1024 paquetes pendientes, perfil Medium. Son un equilibrio entre rendimiento y memoria.</li>
+</ul>
+<p><strong class="lbl">Anatomía de una regla</strong></p>
+<p><code>alert icmp any any -&gt; 172.16.19.112 any (msg:"..."; sid:100001; rev:3; classtype:icmp-event; itype:8; threshold: type limit, track by_src, count 1, seconds 10; priority:2;)</code></p>
+<ul>
+<li><strong>Acción:</strong> <code>alert</code> solo avisa. <code>drop</code> bloquea y avisa (modo IPS). <code>reject</code> bloquea y responde al origen. <code>pass</code> deja pasar sin avisar.</li>
+<li><strong>Protocolo:</strong> <code>icmp</code>, <code>tcp</code>, <code>udp</code> o <code>ip</code> (cualquiera).</li>
+<li><strong>Origen → destino:</strong> <code>any any -&gt; IP puerto</code>, es decir, IP y puerto de origen, la flecha de dirección, e IP y puerto de destino.</li>
+<li><strong><code>msg</code>:</strong> el texto que sale en la alerta.</li>
+<li><strong><code>sid</code> y <code>rev</code>:</strong> identificador único (las reglas propias van por encima de 100000) y versión de la regla.</li>
+<li><strong><code>classtype</code>:</strong> categoría de la alerta. Las principales: <code>attempted-admin</code> (intento de acceso de administrador), <code>attempted-recon</code> (reconocimiento), <code>network-scan</code> (escaneo), <code>web-application-attack</code> (ataque web), <code>icmp-event</code>, <code>trojan-activity</code>, <code>denial-of-service</code>, <code>policy-violation</code>, <code>malware-cnc</code> (comunicación con un servidor de control).</li>
+<li><strong><code>itype:8</code>:</strong> ICMP Echo Request, el ping. (0 = respuesta, 3 = destino inalcanzable, 11 = TTL agotado, el que usa traceroute).</li>
+<li><strong><code>flow:to_server,established</code>:</strong> solo conexiones ya establecidas hacia el servidor. Evita falsos positivos con paquetes sueltos.</li>
+<li><strong><code>content:"..."</code>:</strong> busca un texto en el paquete. <code>GET</code> + <code>http_method</code> para HTTP; <code>SSH-</code> + <code>depth:4</code> para el banner SSH al principio de la conexión.</li>
+<li><strong><code>flags:S</code>:</strong> paquetes SYN, los que manda <code>nmap -sS</code>.</li>
+<li><strong><code>threshold</code>:</strong> <code>type limit, count 1, seconds 10</code> = como mucho una alerta cada 10 segundos por IP de origen (<code>track by_src</code>); evita llenar el log. <code>type both, count 5</code> = solo avisa a partir de 5 coincidencias en 10 segundos, y una vez.</li>
+<li><strong><code>priority</code>:</strong> de 1 (crítico) a 4 (informativo).</li>
+</ul>
+<p><strong class="lbl">Reglas propias de la práctica</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>sid</th>
+<th>Interfaz</th>
+<th>Qué detecta</th>
+<th>Puerto</th>
+<th>classtype</th>
+<th>Claves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100001</td>
+<td>WAN</td>
+<td>Ping a pfSense</td>
+<td>ICMP</td>
+<td>icmp-event</td>
+<td><code>itype:8</code>, límite 1 cada 10 s</td>
+</tr>
+<tr>
+<td>100002</td>
+<td>WAN</td>
+<td>HTTP a la DMZ</td>
+<td>8080</td>
+<td>web-application-attack</td>
+<td><code>content:"GET"</code>, límite 3 cada 10 s</td>
+</tr>
+<tr>
+<td>100003</td>
+<td>WAN</td>
+<td>SSH a la DMZ</td>
+<td>2222</td>
+<td>attempted-admin</td>
+<td><code>content:"SSH-"; depth:4</code></td>
+</tr>
+<tr>
+<td>100004</td>
+<td>WAN</td>
+<td>MySQL a la DMZ</td>
+<td>3306</td>
+<td>attempted-admin</td>
+<td>Sin <code>flow</code>: el enunciado recomienda añadirlo</td>
+</tr>
+<tr>
+<td>100005</td>
+<td>WAN</td>
+<td>Escaneo Nmap</td>
+<td>any</td>
+<td>network-scan</td>
+<td><code>flags:S</code>, 5 en 10 s</td>
+</tr>
+<tr>
+<td>100006</td>
+<td>LAN</td>
+<td>LAN → DMZ</td>
+<td>any hacia 192.168.20.2</td>
+<td>attempted-admin</td>
+<td><code>flow:to_server,established</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Las reglas van en <strong><em>WAN Rules → custom.rules</em></strong> (o <em>LAN Rules</em>).</li>
+<li><strong>Supresión:</strong> con el <strong>+</strong> de una alerta, Suricata la ignora para esa IP. Sirve para quitar falsos positivos sin desactivar la regla. La lista de supresión no se puede borrar mientras esté asignada a una interfaz; antes hay que poner <em>default</em> en la interfaz.</li>
+</ul>
+<p><strong class="lbl">Reglas descargadas</strong></p>
+<ul>
+<li><strong>ETOpen (Emerging Threats Open):</strong> reglas gratuitas, una buena base.</li>
+<li><strong>Snort Subscriber:</strong> reglas más refinadas. Necesitan registrarse en snort.org y el <strong>Oinkcode</strong> (la clave para descargarlas) junto con el nombre del fichero <code>snortrules-snapshot-29200.tar.gz</code>.</li>
+<li><strong>Otras opciones del enunciado:</strong> Snort GPLv2 Community (más limitadas), Feodo Tracker (IPs de botnets como Emotet) y ABUSE.ch SSL Blacklist.</li>
+<li><strong>Actualización cada 12 h y <em>Live Rule Swap</em>:</strong> las reglas se actualizan solas y se cargan sin reiniciar Suricata.</li>
+<li><strong><em>Remove Blocked Hosts</em> cada 1 hora:</strong> si algún día se bloquea una IP (IPS), no se queda bloqueada para siempre.</li>
+<li><strong>Después de descargarlas:</strong> <em>WAN Categories → Select All</em> para activarlas.</li>
+</ul>
+<p><strong class="lbl">Service Watchdog:</strong> vigila el servicio de Suricata y lo vuelve a arrancar si se cae. Un IDS parado no avisa de nada.</p>
+<p><strong class="lbl">Comprobaciones:</strong> ping, <code>http://IP_WAN:8080</code>, <code>ssh -p 2222</code>, <code>\connect</code> a MySQL y Nmap generan sus alertas en <em>alerts.log</em> y <em>Alerts</em>. La supresión hace que el ping deje de avisar. El acceso LAN → DMZ aparece en la instancia LAN. Las reglas ETOpen y Snort salen descargadas en <em>Updates</em>.</p>
+<p><strong class="lbl">Ojo con las IPs:</strong> las reglas apuntan a la IP de la WAN de pfSense. En tu documentación hay reglas con 172.16.19.112 y otras con 192.168.1.235, mientras que las pruebas van a 192.168.1.12. Revisa que coincidan.</p></div>
+  </section>
+
+  <section id="ips09" data-c="violeta" class="sec">
+    <div class="sec-head"><span class="port">PORT 10</span><h2>WireGuard</h2><span class="pcode">IPS.09</span></div>
+    <div class="doc"><p>Se crea una red nueva y aislada para el SIEM (192.168.30.0/24) a la que solo se llega por una VPN WireGuard. Un SIEM guarda los logs y alertas de toda la infraestructura, así que no se publica nunca. Se elige WireGuard porque es más rápido, ligero y sencillo que OpenVPN o IPsec.</p>
+<p><strong class="lbl">WireGuard frente a otras VPN</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>WireGuard</th>
+<th>OpenVPN</th>
+<th>IPsec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cifrado</td>
+<td>Moderno: ChaCha20 y Curve25519</td>
+<td>AES-256 (TLS)</td>
+<td>AES-256, 3DES</td>
+</tr>
+<tr>
+<td>Velocidad</td>
+<td>Muy rápida</td>
+<td>Media</td>
+<td>Media</td>
+</tr>
+<tr>
+<td>Consumo de recursos</td>
+<td>Bajo</td>
+<td>Alto</td>
+<td>Medio</td>
+</tr>
+<tr>
+<td>Configuración y mantenimiento</td>
+<td>Sencillos</td>
+<td>Complejos</td>
+<td>Complejos</td>
+</tr>
+<tr>
+<td>Autenticación</td>
+<td>Pares de claves, como SSH</td>
+<td>Certificados, usuario y contraseña</td>
+<td>Certificados o PSK</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Cómo autentica:</strong> cada extremo tiene una clave privada (secreta) y una pública (la que comparte). El servidor solo acepta a los clientes cuya clave pública conoce. No hay usuarios, contraseñas ni CA.</li>
+<li><strong>Peer:</strong> cada extremo del túnel. En pfSense, cada cliente se da de alta como un peer.</li>
+<li><strong>Solo transmite cuando hace falta:</strong> si no hay tráfico está callado, y eso reduce la exposición. Usa UDP.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Cuarto adaptador (em3 → OPT2 = SIEM) con 192.168.30.1/24, DHCP .10–.20 y reserva .2 (<code>siem</code>):</strong> es el mismo patrón que la DMZ: interfaz propia, subred propia e IP fija para el servidor.</li>
+<li><strong>Máquina SIEM con 4 GB de RAM y disco de 80 GB:</strong> Wazuh (indexer, manager y dashboard) necesita bastantes recursos.</li>
+<li><strong>Regla <em>SIEM TO WAN</em> (Pass any):</strong> sin reglas el SIEM no saldría a internet, y lo necesita para descargar e instalar Wazuh.</li>
+<li><strong>Túnel <code>tun_wg0</code> en el puerto 51820 con IP 10.100.0.1/24:</strong> el 51820 es el puerto estándar de WireGuard. 10.100.0.0/24 es la red del túnel, distinta de todas las demás.</li>
+<li><strong><em>Generate</em> claves en pfSense:</strong> genera el par del servidor. La pública se copia al cliente.</li>
+<li><strong>Peer <em>PC</em>:</strong> la clave pública del cliente, una <em>pre-shared key</em> (una capa extra de cifrado simétrico) y <em>Allowed IPs</em> <code>10.100.0.10/32</code>. El /32 deja solo esa IP, no toda la red: así el servidor solo acepta tráfico de ese cliente con esa dirección.</li>
+<li><strong>Activar WireGuard en <em>Settings</em>:</strong> crear el túnel no basta, el servicio se enciende aparte.</li>
+</ul>
+<p><strong class="lbl">Configuración del cliente</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PrivateKey</td>
+<td>La del cliente</td>
+<td>Su clave secreta; no sale del equipo</td>
+</tr>
+<tr>
+<td>Address</td>
+<td>10.100.0.10/24</td>
+<td>IP del cliente dentro del túnel</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>1.1.1.1, 8.8.8.8</td>
+<td>Para resolver nombres con el túnel activo</td>
+</tr>
+<tr>
+<td>PublicKey (peer)</td>
+<td>La de pfSense</td>
+<td>Identifica al servidor</td>
+</tr>
+<tr>
+<td>PresharedKey</td>
+<td>La generada en pfSense</td>
+<td>Capa extra de seguridad</td>
+</tr>
+<tr>
+<td>AllowedIPs</td>
+<td>10.100.0.0/24, 192.168.30.0/24</td>
+<td>Las redes que van por el túnel (split tunnel)</td>
+</tr>
+<tr>
+<td>Endpoint</td>
+<td>IP_WAN:51820</td>
+<td>A dónde conectarse</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Puertos y reglas</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Interfaz</th>
+<th>Protocolo y puerto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WAN PASS RULE WIREGUARD</td>
+<td>WAN</td>
+<td>UDP 51820 → WAN address</td>
+<td>Dejar entrar el túnel</td>
+</tr>
+<tr>
+<td>WIREGUARD PASS ANY TRAFFIC</td>
+<td>WireGuard</td>
+<td>Any</td>
+<td>Dejar pasar el tráfico de dentro del túnel hacia el SIEM</td>
+</tr>
+<tr>
+<td>SIEM TO WAN</td>
+<td>SIEM</td>
+<td>Any</td>
+<td>Salida del SIEM a internet</td>
+</tr>
+<tr>
+<td>(en el SIEM) SSH</td>
+<td>—</td>
+<td>TCP 22</td>
+<td>Administrar el servidor por el túnel</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> ping de pfSense al SIEM (<em>Diagnostics → Ping</em>). El servicio wireguard en marcha y el grupo WireGuard en <em>Interface Groups</em>. Con el túnel apagado, <code>ping 192.168.30.2</code> no responde; al activarlo, responde. <code>ssh cqian@192.168.30.2</code> funciona y el último acceso aparece desde la IP del túnel. El enunciado pide además que el SIEM tenga internet y DNS y que tu equipo resuelva nombres con el túnel activo; esas dos pruebas no salen en tu documentación.</p></div>
+  </section>
+
+  <section id="wz01" data-c="indigo" class="sec">
+    <div class="sec-head"><span class="port">PORT 11</span><h2>Wazuh Manager</h2><span class="pcode">WZ.01</span></div>
+    <div class="doc"><p>Wazuh es un SIEM + XDR de código abierto: recoge los eventos de toda la infraestructura, los correlaciona con reglas y genera alertas. Se instala en el servidor de la red SIEM, al que se entra por WireGuard. El profe lo elige por ser gratuito y flexible, frente a SIEM comerciales como Splunk.</p>
+<p><strong class="lbl">Qué es un SIEM</strong></p>
+<ul>
+<li><strong>SIEM = SIM + SEM.</strong> SIM (Security Information Management) guarda y analiza logs a largo plazo para investigar y cumplir normativas. SEM (Security Event Management) vigila y correlaciona en tiempo real.</li>
+<li><strong>Cómo funciona:</strong> recopilación (firewalls, servidores, aplicaciones, endpoints) → normalización (todo al mismo formato) → correlación (eventos que por separado no dicen nada, juntos son un ataque) → alertas → almacenamiento histórico (forense y normativas como RGPD, PCI DSS o HIPAA) → paneles e informes.</li>
+<li><strong>Ejemplos:</strong> Splunk, Sumo Logic, Elastic SIEM, SolarWinds, Datadog y Wazuh.</li>
+<li><strong>IDS y SIEM no son lo mismo:</strong> Suricata mira el tráfico de red; el SIEM junta los logs de todo, incluidas las alertas de Suricata.</li>
+</ul>
+<p><strong class="lbl">Componentes de Wazuh</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agentes</td>
+<td>Se instalan en los equipos vigilados y envían los logs cifrados al manager</td>
+</tr>
+<tr>
+<td>Manager</td>
+<td>El núcleo: decodifica, aplica miles de reglas, genera alertas, gestiona los agentes y ejecuta respuestas activas (bloquear una IP, cerrar una sesión)</td>
+</tr>
+<tr>
+<td>Indexer</td>
+<td>Guarda e indexa las alertas para buscarlas (basado en Elasticsearch/OpenSearch)</td>
+</tr>
+<tr>
+<td>Filebeat</td>
+<td>Envía las alertas del manager al indexer</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>El panel web</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Servicios internos del manager:</strong> <code>analysisd</code> (análisis de eventos), <code>remoted</code> (comunicación con los agentes), <code>syscheckd</code> (integridad de archivos), <code>authd</code> (registro de agentes). Puede montarse en clúster para alta disponibilidad.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Conexión por WireGuard y SSH (<code>ssh cqian@192.168.30.2</code>):</strong> el SIEM solo es accesible por la VPN.</li>
+<li><strong>Quickstart <code>wazuh-install.sh -a</code>:</strong> el <code>-a</code> (<em>all-in-one</em>) instala indexer, manager, Filebeat y dashboard en el mismo servidor. Es lo indicado para un laboratorio; en producción se separan.</li>
+<li><strong><code>wazuh-passwords.txt</code> dentro de <code>wazuh-install-files.tar</code>:</strong> guarda las contraseñas generadas en la instalación, por si se olvida la del admin.</li>
+<li><strong>Comentar el repositorio (<code>sed -i "s/^deb /#deb /" .../wazuh.list</code> + <code>apt update</code>):</strong> evita que un <code>apt upgrade</code> actualice solo una parte de Wazuh y rompa la instalación, porque los componentes tienen que ir en la misma versión.</li>
+<li><strong>Activar la detección de vulnerabilidades:</strong> <code>vulnerability-detection.disable_scan_manager=0</code> en <code>/var/ossec/etc/internal_options.conf</code> y <code>systemctl restart wazuh-manager</code>. El escáner compara los paquetes instalados con bases de datos de CVE.</li>
+</ul>
+<p><strong class="lbl">Puertos</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>443/TCP</td>
+<td>Panel web (<code>https://192.168.30.2</code>), con certificado autofirmado</td>
+</tr>
+<tr>
+<td>22/TCP</td>
+<td>SSH para administrar el servidor por el túnel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Puertos estándar de Wazuh que no salen en tu documentación, pero te los pueden preguntar: 1514 (eventos de los agentes), 1515 (registro de agentes), 55000 (API del manager) y 9200 (indexer).</p>
+<p><strong class="lbl">Comprobaciones:</strong> <em>Installation finished</em> con el usuario admin. Login en el panel. <em>Vulnerability Detection</em> muestra el resumen por gravedad, y en <em>Inventory</em> sale cada CVE con su paquete afectado.</p></div>
+  </section>
+
+  <section id="resumen-de-puertos-y-comparativas" data-c="fucsia" class="sec">
+    <div class="sec-head"><span class="port">PORT 12</span><h2>Resumen de puertos y comparativas</h2></div>
+    <div class="doc"><p><strong class="lbl">Todos los puertos</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Protocolo</th>
+<th>Servicio</th>
+<th>Dónde</th>
+<th>Práctica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22</td>
+<td>TCP</td>
+<td>SSH</td>
+<td>Servidor DMZ (tras el 2222) y SIEM</td>
+<td>03, 09</td>
+</tr>
+<tr>
+<td>21</td>
+<td>TCP</td>
+<td>FTP (vsftpd)</td>
+<td>Servidor DMZ (tras el 2121)</td>
+<td>03</td>
+</tr>
+<tr>
+<td>53</td>
+<td>TCP/UDP</td>
+<td>DNS</td>
+<td>pfSense (regla de la LAN con proxy)</td>
+<td>02, 04</td>
+</tr>
+<tr>
+<td>67/68</td>
+<td>UDP</td>
+<td>DHCP (servidor/cliente)</td>
+<td>pfSense</td>
+<td>02</td>
+</tr>
+<tr>
+<td>80</td>
+<td>TCP</td>
+<td>HTTP (Apache)</td>
+<td>Servidor DMZ; redirigido a 3128 desde la LAN</td>
+<td>03, 04</td>
+</tr>
+<tr>
+<td>139 / 445</td>
+<td>TCP</td>
+<td>SMB antiguo / SMB (Samba)</td>
+<td>Servidor DMZ</td>
+<td>03</td>
+</tr>
+<tr>
+<td>443</td>
+<td>TCP</td>
+<td>HTTPS: panel de pfSense y de Wazuh</td>
+<td>WAN de pfSense / SIEM</td>
+<td>01, WZ</td>
+</tr>
+<tr>
+<td>1194</td>
+<td>UDP</td>
+<td>OpenVPN local</td>
+<td>WAN</td>
+<td>06</td>
+</tr>
+<tr>
+<td>1195</td>
+<td>UDP</td>
+<td>OpenVPN con RADIUS</td>
+<td>WAN</td>
+<td>07</td>
+</tr>
+<tr>
+<td>1812 / 1813</td>
+<td>UDP</td>
+<td>RADIUS autenticación / accounting</td>
+<td>NPS en el DC</td>
+<td>07</td>
+</tr>
+<tr>
+<td>2121 → 21</td>
+<td>TCP</td>
+<td>FTP publicado</td>
+<td>WAN → DMZ</td>
+<td>03</td>
+</tr>
+<tr>
+<td>2222 → 22</td>
+<td>TCP</td>
+<td>SSH publicado</td>
+<td>WAN → DMZ</td>
+<td>03</td>
+</tr>
+<tr>
+<td>3128</td>
+<td>TCP</td>
+<td>Squid HTTP</td>
+<td>pfSense (loopback)</td>
+<td>04</td>
+</tr>
+<tr>
+<td>3129</td>
+<td>TCP</td>
+<td>Squid HTTPS (SSL Bump)</td>
+<td>pfSense (loopback)</td>
+<td>04</td>
+</tr>
+<tr>
+<td>3306</td>
+<td>TCP</td>
+<td>MySQL/MariaDB</td>
+<td>WAN → DMZ</td>
+<td>03</td>
+</tr>
+<tr>
+<td>3389</td>
+<td>TCP</td>
+<td>RDP</td>
+<td>DC, solo por la VPN</td>
+<td>06, 07</td>
+</tr>
+<tr>
+<td>8080 → 80</td>
+<td>TCP</td>
+<td>HTTP publicado</td>
+<td>WAN → DMZ</td>
+<td>03</td>
+</tr>
+<tr>
+<td>51820</td>
+<td>UDP</td>
+<td>WireGuard</td>
+<td>WAN</td>
+<td>09</td>
+</tr>
+<tr>
+<td>ICMP</td>
+<td>—</td>
+<td>Ping (sin puerto)</td>
+<td>WAN y LAN</td>
+<td>01, 04</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comparativas que suelen preguntar</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Comparación</th>
+<th>Diferencia clave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN y DMZ</td>
+<td>La LAN es de confianza; la DMZ expone servicios y no puede llegar a la LAN</td>
+</tr>
+<tr>
+<td>SNAT y DNAT</td>
+<td>SNAT cambia el origen (salir a internet); DNAT cambia el destino (publicar servicios)</td>
+</tr>
+<tr>
+<td>Proxy normal y transparente</td>
+<td>El normal se configura en cada navegador; el transparente desvía el tráfico con reglas</td>
+</tr>
+<tr>
+<td>Splice All y Bump Otherwise</td>
+<td>Splice deja pasar el HTTPS sin descifrar; Bump lo descifra (MITM) salvo la whitelist</td>
+</tr>
+<tr>
+<td>CA raíz y CA intermedia</td>
+<td>La raíz es autofirmada y se protege; la intermedia firma los certificados del día a día</td>
+</tr>
+<tr>
+<td>Squid (blacklist) y SquidGuard</td>
+<td>Squid bloquea webs que escribes a mano; SquidGuard bloquea categorías de una lista descargada</td>
+</tr>
+<tr>
+<td>OpenVPN local y con RADIUS</td>
+<td>Local: usuarios de pfSense con certificado propio. RADIUS: usuarios de AD validados por NPS según su grupo</td>
+</tr>
+<tr>
+<td>OpenVPN y WireGuard</td>
+<td>OpenVPN usa TLS y certificados y es más pesado; WireGuard usa pares de claves y es más rápido y simple</td>
+</tr>
+<tr>
+<td>Full tunnel y split tunnel</td>
+<td>Full: todo el tráfico por la VPN. Split: solo el de la red privada (los nuestros)</td>
+</tr>
+<tr>
+<td>IDS e IPS</td>
+<td>El IDS avisa; el IPS además bloquea</td>
+</tr>
+<tr>
+<td>IDS y SIEM</td>
+<td>El IDS analiza el tráfico de red; el SIEM centraliza y correlaciona los logs de todo</td>
+</tr>
+<tr>
+<td>UDP y TCP en VPN</td>
+<td>UDP es más rápido y evita el problema de TCP dentro de TCP</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Reglas de oro de pfSense</strong></p>
+<ol>
+<li>Las reglas se aplican por interfaz, de arriba abajo, y gana la primera que coincide.</li>
+<li>Lo que no está permitido, se bloquea. Una interfaz nueva empieza sin reglas.</li>
+<li>Es <em>stateful</em>: la respuesta a una conexión permitida vuelve sola.</li>
+<li>Un port forward necesita su regla de firewall asociada.</li>
+<li>Las IPs fijas se dan por reserva DHCP, fuera del rango dinámico.</li>
+</ol></div>
+  </section>
+
+  <section id="resumen-rapido" data-c="azul" class="sec">
+    <div class="sec-head"><span class="port">PORT 13</span><h2>Resumen rápido</h2></div>
+    <div class="doc"><p><strong class="lbl">Tu red (base de todo)</strong></p>
+<ul>
+<li>WAN <code>172.16.19.112/22</code> (gw <code>.253</code>) · LAN <code>192.168.10.0/24</code> · DMZ <code>192.168.20.0/24</code> · SIEM <code>192.168.30.0/24</code>. pfSense es la <code>.1</code> en cada una.</li>
+<li>Servidores con IP fija por reserva DHCP: DC01 (WS2025) en <code>192.168.10.2</code>, serverdmz (Debian) en <code>192.168.20.2</code> y SIEM (Ubuntu) en <code>192.168.30.2</code>.</li>
+<li>Dominio <code>qian.lan</code>. Usuarios: <code>cristina</code>, <code>clockworker</code>, <code>alice</code>, contraseña <code>Cursos1</code>.</li>
+</ul>
+<hr />
+<p><strong class="lbl">IPS.01 – pfSense.</strong> Instalas el firewall que separa tu red de fuera. Usas <code>pfctl -d</code> para entrar al panel web por primera vez y luego creas reglas WAN para no tener que dejar el firewall apagado. Desmarcas <em>Block RFC1918/bogon</em> porque la red de clase es privada y si no te bloquearía. Creas un admin propio (<code>cristina</code>) y deshabilitas <code>admin</code>, porque es el usuario que todo el mundo conoce.</p>
+<p>Puertos: <strong>443/TCP</strong> (panel web) e <strong>ICMP</strong> (ping), los dos en la WAN.</p>
+<p><strong class="lbl">IPS.02 – LAN &amp; DMZ.</strong> Separas lo interno (LAN) de lo que se expone al exterior (DMZ). Así, si comprometen un servicio público, no llegan a la red interna. El DHCP de pfSense (Kea) reparte IPs y las reservas dejan fijas las de los servidores. WS pasa a ser DC de <code>qian.lan</code> y le añades el registro A <code>pfsense.qian.lan</code> → <code>192.168.10.1</code>.</p>
+<p>Puertos: <strong>53</strong> (DNS) y <strong>67/68 UDP</strong> (DHCP).</p>
+<p><strong class="lbl">IPS.03 – SNAT &amp; DNAT.</strong> Con DNAT (port forward) publicas los servicios de la DMZ hacia fuera. Usas puertos distintos en la WAN para no chocar con los de pfSense y para ocultar los estándar. El SNAT (NAT de salida) es lo que deja a la DMZ salir a internet. La regla <code>BLOCK DMZ TO LAN</code> va <strong>encima</strong> de <code>ALLOW DMZ</code> porque pfSense aplica la primera regla que coincide.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>WAN → DMZ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH</td>
+<td>2222 → 22</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>8080 → 80</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>2121 → 21</td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>445 → 445 (Windows solo usa el 445). También LAN → DMZ</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>3306 → 3306 (<code>bind-address 0.0.0.0</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">IPS.04 – Squid proxy transparente.</strong> Interceptas la navegación de la LAN sin configurar nada en los clientes, para poder filtrarla. Creas dos CAs: <code>CA_Proxy</code> (raíz) y <code>CA_Proxy_Firma</code> (intermedia, la que usa Squid). Con <em>Splice All</em> Squid solo deja pasar el HTTPS (TCP_TUNNEL). Con <em>Splice Whitelist, Bump Otherwise</em> lo descifra, y por eso tienes que instalar la CA en el cliente como raíz de confianza. <code>pfsense.qian.lan</code> va en la whitelist para no perder el acceso al panel. Además deshabilitas <em>Default allow LAN</em> y añades reglas para DNS e ICMP. Bloqueas amazon, netflix y youtube.</p>
+<p>Puertos: <strong>80 → 3128</strong> y <strong>443 → 3129</strong>, más <strong>53</strong> TCP/UDP.</p>
+<p><strong class="lbl">IPS.05 – SquidGuard.</strong> Filtra por categorías usando una blacklist descargada (Toulouse, 69 categorías), en vez de ir web a web. Pones en deny <code>social_networks</code> y <code>shortener</code> y dejas <em>Default access</em> en allow. Con HTTPS no se ve la página de bloqueo, solo un error de conexión.</p>
+<p><strong class="lbl">IPS.06 – OpenVPN.</strong> Para acceder a la LAN desde fuera de forma cifrada y administrar el DC por RDP. Creas <code>CA_OPENVPN</code> y el certificado de servidor <code>CERT_OPENVPN</code>. El usuario <code>clockworker</code> tiene su propio certificado. El perfil <code>.ovpn</code> lo sacas con <em>openvpn-client-export</em>. Túnel <code>1.1.1.0/24</code> (el cliente recibe la <code>1.1.1.2</code>), red local <code>192.168.10.0/24</code> y DNS <code>192.168.10.2</code>.</p>
+<p>Puertos: <strong>1194/UDP</strong> en la WAN y <strong>3389</strong> (RDP).</p>
+<p><strong class="lbl">IPS.07 – RADIUS + OpenVPN.</strong> La VPN valida a los usuarios contra Active Directory, así no tienes que crear usuarios locales en pfSense. Solo entra quien está en el grupo <strong>VPNUsers</strong>. NPS hace de servidor RADIUS y pfSense es su cliente. El secreto compartido es <code>Cursos123456</code> y el método MS-CHAPv2. Usuario de prueba <code>alice</code>. En el visor de eventos, el <strong>6272</strong> es acceso concedido y el <strong>6273</strong> acceso denegado (bob). Túnel <code>1.1.2.0/24</code>.</p>
+<p>Puertos: <strong>1195/UDP</strong> (para no chocar con el 1194), <strong>1812</strong> (autenticación) y <strong>1813</strong> (accounting) RADIUS.</p>
+<p><strong class="lbl">IPS.08 – Suricata.</strong> Es un IDS: analiza el tráfico y genera alertas cuando detecta ataques. Desactivas el offloading de la tarjeta porque si no Suricata no ve bien los paquetes. Lo activas en la WAN y en la LAN con reglas propias (<code>sid</code> ≥ 100000) para ping, 8080, 2222, 3306, escaneo Nmap (<code>flags:S</code>) y LAN → DMZ. Sumas las reglas ETOpen y Snort (con Oinkcode) que se actualizan cada 12 h, y Service Watchdog, que reinicia Suricata si se cae.</p>
+<p><strong class="lbl">IPS.09 – WireGuard.</strong> Es una VPN más ligera y rápida que OpenVPN, y la usas para llegar a la nueva red SIEM. Túnel en <code>10.100.0.1/24</code> con el cliente en <code>10.100.0.10/32</code>. <em>AllowedIPs</em> = <code>10.100.0.0/24, 192.168.30.0/24</code>. La autenticación es por pares de claves pública/privada, más una pre-shared key.</p>
+<p>Puerto: <strong>51820/UDP</strong> en la WAN.</p>
+<p><strong class="lbl">WZ.01 – Wazuh.</strong> Es un SIEM: centraliza los logs, los correlaciona y genera alertas. Lo instalas con <code>wazuh-install.sh -a</code> (versión 4.14), que monta indexer, manager, Filebeat y dashboard. Desactivas el repo para que una actualización no te rompa la instalación. Para la detección de vulnerabilidades pones <code>vulnerability-detection.disable_scan_manager=0</code> en <code>internal_options.conf</code> y reinicias el manager.</p>
+<p>Puerto: <strong>443</strong> (panel web en <code>https://192.168.30.2</code>).</p></div>
+  </section>
+  <p class="empty" id="empty">grep: sin coincidencias</p>
+
+  <footer><span>© 2026 Cristina Qian Huang · <a href="https://cristinaqian.es">cristinaqian.es</a></span><span>status: 200 OK · practicas.cristinaqian.es</span></footer>
+</div>
+<a class="top" id="top" href="#">↑ cd ~</a>
+
+<script>
+/* letras del título en 3D, igual que el portfolio */
+document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
+  var t=ln.textContent,n=t.replace(/ /g,"").length,k=0,idx=ln.classList.contains("grad")?12:0;
+  ln.innerHTML=[].map.call(t,function(ch){return ch===" "?'<span class="sp"></span>':'<span class="l" style="--i:'+(idx++)+';--x:'+(k++/(n-1)).toFixed(3)+'">'+ch+'</span>';}).join("");
+});
+(function(){
+  var h=document.querySelector(".hero"),h1=document.querySelector(".hero h1");
+  if(!h||!matchMedia("(pointer:fine)").matches)return;
+  h.addEventListener("pointermove",function(e){var r=h.getBoundingClientRect();
+    h1.style.setProperty("--hy",(((e.clientX-r.left)/r.width-.5)*18).toFixed(2)+"deg");
+    h1.style.setProperty("--hx",(-((e.clientY-r.top)/r.height-.5)*14).toFixed(2)+"deg");});
+  h.addEventListener("pointerleave",function(){h1.style.removeProperty("--hx");h1.style.removeProperty("--hy");});
+})();
+
+/* buscador grep */
+(function(){
+  var secs=[].slice.call(document.querySelectorAll(".sec"));
+  var links=[].slice.call(document.querySelectorAll("#nav a"));
+  var q=document.getElementById("q"),empty=document.getElementById("empty"),hero=document.querySelector(".hero");
+  secs.forEach(function(s){s._html=s.querySelector(".doc").innerHTML;});
+  function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+  function mark(node,re){
+    if(node.nodeType===3){var t=node.nodeValue;re.lastIndex=0;if(!re.test(t))return;re.lastIndex=0;
+      var sp=document.createElement("span");sp.innerHTML=t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(re,"<mark>$&</mark>");node.parentNode.replaceChild(sp,node);}
+    else if(node.nodeType===1&&node.tagName!=="MARK"){[].slice.call(node.childNodes).forEach(function(n){mark(n,re);});}
+  }
+  var tm;
+  q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,150);});
+  function run(){
+    var v=q.value.trim(),shown=0;
+    hero.style.display=v?"none":"";
+    secs.forEach(function(s,i){
+      var d=s.querySelector(".doc");d.innerHTML=s._html;
+      var hit=!v||s.textContent.toLowerCase().indexOf(v.toLowerCase())>-1;
+      s.style.display=hit?"":"none";links[i].style.opacity=hit?"":".35";
+      if(hit){shown++;if(v.length>1)mark(d,new RegExp(esc(v),"gi"));}
+    });
+    empty.style.display=shown?"none":"block";
+  }
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+      links.forEach(function(a){var on=a.getAttribute("href")==="#"+e.target.id;a.classList.toggle("on",on);
+        if(on&&a.scrollIntoView&&innerWidth<560)a.parentNode.parentNode.scrollTo({left:a.offsetLeft-20,behavior:"smooth"});});}});},
+      {rootMargin:"-40% 0px -55% 0px"});
+    secs.forEach(function(s){io.observe(s);});
+  }
+  var top=document.getElementById("top");
+  addEventListener("scroll",function(){top.classList.toggle("show",scrollY>700);},{passive:true});
+})();
+</script>
+</body>
+</html>
