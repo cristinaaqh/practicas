@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Servicios de red e Internet · Cristina Qian Huang</title>
+<meta name="description" content="Resúmenes y tests de las prácticas de Servicios de Red e Internet (DDNS, nftables, correo, XMPP, streaming) de Cristina Qian Huang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mismo sistema visual que cristinaqian.es: estudio morado 3D */
+:root{
+  --bg:#1a0b33; --bg2:#2a1252; --surface:#24123f; --surface2:#2e1a50; --fg:#f3edfd; --muted:#b4a6d2; --line:#3b2763;
+  --accent:#b197fc; --accent-2:#c084fc; --accent-soft:#33205c; --ok:#c084fc;
+  --orb1:#7c3aed; --orb2:#7e22ce; --orb3:#5b21b6; --shadow:rgba(0,0,0,.55);
+  --term-bg:#12082a; --term-fg:#e2d9f5; --term-dim:#8577a3;
+  --ext:#3b1a6e; --ext2:#24104a;
+  --c:#8b5cf6;
+  --display:"Sora","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  color-scheme:dark;
+}
+[data-c="violeta"]{--c:#8b5cf6}[data-c="indigo"]{--c:#6d28d9}[data-c="fucsia"]{--c:#a855f7}[data-c="rosa"]{--c:#9333ea}
+[data-c="azul"]{--c:#7c3aed}[data-c="naranja"]{--c:#9d4edd}[data-c="cian"]{--c:#5b21b6}[data-c="esmeralda"]{--c:#7e22ce}[data-c="purpura"]{--c:#a855f7}
+[data-c]{--c-ink:color-mix(in oklab,var(--c) 72%,var(--fg));--c-soft:color-mix(in oklab,var(--c) 15%,transparent);--c-line:color-mix(in oklab,var(--c) 35%,var(--line))}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:clip;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg) 70%)}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:var(--orb1)}
+.bg i:nth-child(2){width:38vw;height:38vw;right:-12vw;top:22vh;background:var(--orb2);animation-duration:32s;animation-delay:-8s}
+.bg i:nth-child(3){width:34vw;height:34vw;left:30vw;bottom:-18vw;background:var(--orb3);animation-duration:38s;animation-delay:-16s}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,4vh,0) scale(1.12)}100%{transform:translate3d(-4vw,8vh,0) scale(.94)}}
+
+.wrap{max-width:1120px;margin:0 auto;padding-block:24px 72px;display:flex;flex-direction:column;gap:88px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;border-radius:6px}
+
+/* nav */
+nav{position:sticky;top:max(10px,env(safe-area-inset-top,0px));z-index:20;display:flex;flex-direction:column;gap:8px;
+  font-family:var(--mono);font-size:13px;color:var(--muted);padding:10px 16px;border:1px solid var(--line);border-radius:14px;
+  background:color-mix(in oklab,var(--surface) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -18px var(--shadow)}
+.nav-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav .host{display:flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none}
+.led{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ok) 0%,transparent)}}
+.pages{display:flex;gap:6px;margin-right:auto;margin-left:6px;flex-wrap:wrap}
+.pages a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--muted);padding:4px 10px;border-radius:999px;border:1px solid var(--line);transition:all .25s}
+.pages a:hover{color:var(--fg);border-color:var(--accent)}
+.pages a.cur{color:#fff;background:linear-gradient(120deg,var(--accent),var(--accent-2));border-color:transparent}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:color-mix(in oklab,var(--term-bg) 70%,transparent)}
+.search span{color:#c4b5fd}
+.search input{background:none;border:0;outline:0;color:var(--fg);font:inherit;width:210px;caret-color:#d8b4fe}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;flex-wrap:wrap}
+nav ul a{display:block;color:var(--muted);text-decoration:none;padding:3px 9px;border-radius:8px;transition:color .25s,background .25s;white-space:nowrap}
+nav ul a:hover,nav ul a.on{color:var(--fg);background:var(--accent-soft)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center;padding-top:20px}
+.hero>*{min-width:0;animation:enter 1s cubic-bezier(.2,.8,.2,1) both}
+.hero>.stage{animation-delay:.15s}
+@keyframes enter{from{opacity:.4;translate:0 24px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border:1px solid color-mix(in oklab,var(--accent) 40%,transparent);border-radius:999px;background:var(--accent-soft)}
+.name3d{perspective:900px;margin-top:18px}
+.hero h1{font-size:clamp(42px,6.6vw,82px);font-weight:800;letter-spacing:-.035em;transform-style:preserve-3d;
+  transform:rotateX(var(--hx,0deg)) rotateY(var(--hy,0deg));transition:transform .8s cubic-bezier(.2,.8,.2,1);animation:sway 9s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:x 6deg}25%{rotate:y -7deg}50%{rotate:x -3deg}75%{rotate:y 6deg}}
+.hero h1 .ln{display:block;white-space:nowrap}
+.hero h1 .l{display:inline-block;color:var(--fg);
+  text-shadow:1px 1px 0 var(--ext),2px 2px 0 var(--ext),3px 3px 0 var(--ext),4px 4px 0 var(--ext2),5px 5px 0 var(--ext2),6px 6px 0 var(--ext2),10px 16px 24px var(--shadow);
+  animation:wave 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*90ms);transition:color .3s,translate .3s}
+.hero h1 .grad .l{color:color-mix(in oklab,var(--accent) calc(100% - var(--x)*100%),var(--accent-2))}
+@keyframes wave{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
+.hero h1 .l:hover{color:var(--accent-2);animation-play-state:paused;translate:0 -14px}
+.hero h1 .sp{display:inline-block;width:.28em}
+.lede{margin:20px 0 0;font-size:18px;color:var(--muted);max-width:52ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{font-family:var(--mono);font-size:12px;padding:6px 12px;border:1px solid var(--c-line);border-radius:999px;color:var(--fg);text-decoration:none;
+  background:color-mix(in oklab,var(--surface) 80%,transparent);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .35s,border-color .3s}
+.chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.chip:hover{transform:translateY(-4px) perspective(400px) rotateX(10deg) scale(1.06);background:linear-gradient(135deg,var(--c),color-mix(in oklab,var(--c) 60%,var(--accent-2)));color:#fff;border-color:transparent;box-shadow:0 12px 22px -10px var(--c)}
+.chip:hover::before{background:#fff}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{font-family:var(--body);font-weight:600;font-size:15px;padding:12px 20px;border-radius:12px;text-decoration:none;border:1px solid transparent;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.btn.primary{background:linear-gradient(120deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 12px 28px -12px var(--accent-2),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.primary:hover{transform:translateY(-3px)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{transform:translateY(-3px);border-color:var(--accent)}
+
+/* cubo + terminal */
+.stage{position:relative;perspective:1200px;padding-top:64px}
+.cube-wrap{position:absolute;top:0;right:4%;width:140px;height:140px;perspective:900px;z-index:3;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 22s linear infinite}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;
+  font-family:var(--mono);font-size:12px;color:#fff;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 0 30px rgba(255,255,255,.12)}
+.face b{font-family:var(--display);font-size:30px;letter-spacing:-.02em;line-height:1}
+.face:nth-child(1){transform:translateZ(70px);background:linear-gradient(135deg,#6d28d9cc,#7c3aedcc)}
+.face:nth-child(2){transform:rotateY(90deg) translateZ(70px);background:linear-gradient(135deg,#c084fccc,#9333eacc)}
+.face:nth-child(3){transform:rotateY(180deg) translateZ(70px);background:linear-gradient(135deg,#6d28d9cc,#6d28d9cc)}
+.face:nth-child(4){transform:rotateY(-90deg) translateZ(70px);background:linear-gradient(135deg,#a855f7cc,#9333eacc)}
+.face:nth-child(5){transform:rotateX(90deg) translateZ(70px);background:linear-gradient(135deg,#8b5cf6cc,#a855f7cc)}
+.face:nth-child(6){transform:rotateX(-90deg) translateZ(70px);background:linear-gradient(135deg,#a78bfacc,#6d28d9cc)}
+.term{position:relative;z-index:2;background:var(--term-bg);color:var(--term-fg);border-radius:16px;font-family:var(--mono);font-size:13px;overflow:hidden;
+  border:1px solid color-mix(in oklab,var(--accent) 35%,transparent);transform:rotateY(-10deg) rotateX(5deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);
+  box-shadow:30px 40px 70px -30px var(--shadow),0 0 60px -20px var(--accent)}
+.stage:hover .term{transform:rotateY(-3deg) rotateX(2deg)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #251a3d;color:var(--term-dim);font-size:12px}
+.term-bar i{width:10px;height:10px;border-radius:50%;display:inline-block;background:#c084fc}.term-bar i:nth-child(3){background:#a78bfa}
+.term-out{padding:14px 16px;white-space:pre;overflow-x:auto;line-height:1.7}
+.term-out .p{color:#c4b5fd}.term-out .d{color:var(--term-dim)}.term-out .k{color:#d8b4fe}
+
+/* secciones */
+.sec{position:relative}
+.sec::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-60px -16px;
+  background:radial-gradient(ellipse 46% 46% at 40% 50%,color-mix(in oklab,var(--c) 14%,transparent),transparent)}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.port{font-family:var(--mono);font-size:12px;color:var(--c-ink);background:var(--c-soft);border:1px solid var(--c-line);padding:4px 10px;border-radius:8px}
+.pcode{font-family:var(--mono);font-size:12px;color:#fff;background:var(--c);padding:4px 10px;border-radius:8px;align-self:center}
+.sec-head h2{font-size:clamp(28px,4.2vw,44px);font-weight:700;letter-spacing:-.025em;position:relative;padding-bottom:6px}
+.sec-head h2::after{content:"";position:absolute;left:0;bottom:-4px;height:4px;width:56px;border-radius:4px;background:linear-gradient(90deg,var(--c),color-mix(in oklab,var(--c) 30%,var(--accent-2)))}
+
+.doc{background:color-mix(in oklab,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:16px;padding:8px clamp(18px,3vw,30px) 24px;
+  box-shadow:0 14px 34px -24px var(--shadow);transition:border-color .4s,box-shadow .5s}
+.doc:hover{border-color:var(--c-line);box-shadow:0 28px 50px -26px var(--shadow),0 18px 40px -30px var(--c)}
+.doc p{margin:16px 0;max-width:80ch}
+.doc>p:first-child{font-size:17px;color:var(--fg)}
+.doc p>strong.lbl{font-family:var(--display);font-size:18px;font-weight:600;color:var(--fg);display:inline-flex;align-items:center;gap:10px;margin-top:10px}
+.doc p>strong.lbl::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);transform:rotate(45deg);flex:none}
+.doc strong{color:var(--fg);font-weight:600}
+.doc ul,.doc ol{padding-left:22px;margin:10px 0;color:var(--muted)}
+.doc li{margin:8px 0;max-width:85ch} .doc li::marker{color:var(--c-ink)}
+.doc li strong{color:var(--fg)}
+.doc code{font-family:var(--mono);font-size:.86em;background:var(--term-bg);color:#d8b4fe;border:1px solid #2f2350;border-radius:6px;padding:1px 6px;word-break:break-word}
+.doc hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:14px;background:color-mix(in oklab,var(--term-bg) 55%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--c-ink);background:var(--c-soft);white-space:nowrap}
+td{color:var(--muted)} td:first-child{color:var(--fg)}
+tr:last-child td{border-bottom:0} tbody tr{transition:background .2s} tbody tr:hover td{background:color-mix(in oklab,var(--c) 8%,transparent)}
+mark{background:var(--accent-2);color:#1a0b33;border-radius:3px;padding:0 2px}
+.empty{display:none;font-family:var(--mono);color:var(--muted);text-align:center}
+
+footer{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--muted)}
+.top{position:fixed;right:18px;bottom:18px;z-index:30;font-family:var(--mono);font-size:12px;color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;
+  background:linear-gradient(120deg,var(--accent),var(--accent-2));box-shadow:0 12px 28px -12px var(--accent-2);opacity:0;pointer-events:none;transition:opacity .3s}
+.top.show{opacity:1;pointer-events:auto}
+
+/* test */
+.quiz-sec{position:relative}
+.quiz-sec::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-60px -16px;background:radial-gradient(ellipse 46% 46% at 50% 50%,color-mix(in oklab,var(--c) 16%,transparent),transparent)}
+.sec-head p.sub-l{flex:0 0 100%;color:var(--muted);margin-top:8px;max-width:66ch}
+.qz-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.qz-opt{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:18px;cursor:pointer;font:inherit;color:var(--fg);
+  background:color-mix(in oklab,var(--surface) 88%,transparent);border:1px solid var(--line);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .3s}
+.qz-opt:hover{transform:translateY(-4px);border-color:var(--c-line)}
+.qz-opt[aria-pressed="true"]{background:linear-gradient(135deg,#4c1d95,var(--c) 60%,#a855f7);color:#fff;border-color:transparent;transform:translateY(-6px) perspective(700px) rotateX(8deg);box-shadow:0 26px 46px -20px var(--c)}
+.qz-num{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px;background:var(--c-soft);color:var(--c-ink)}
+.qz-opt[aria-pressed="true"] .qz-num{background:rgba(255,255,255,.2);color:#fff}
+.qz-opt b{display:block;font-family:var(--display);font-size:19px;line-height:1.2}
+.qz-opt small{display:block;font-family:var(--mono);font-size:11.5px;opacity:.75;margin-top:3px}
+.qz-opt .best{margin-left:auto;font-family:var(--mono);font-size:11px;text-align:right;opacity:.85;white-space:nowrap}
+.qz-cfg{display:flex;gap:18px;flex-wrap:wrap;margin:16px 2px 0;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.qz-cfg label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.qz-cfg input{accent-color:var(--accent-2)}
+.qz-card{margin-top:22px;padding:clamp(18px,3vw,30px);border-radius:20px;border:1px solid var(--c-line);background:color-mix(in oklab,var(--surface) 85%,transparent);
+  box-shadow:0 28px 50px -30px var(--shadow);animation:panelIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes panelIn{from{opacity:.3;transform:perspective(900px) rotateX(8deg) translateY(12px)}}
+.qz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.qz-tag{color:#fff;background:var(--c);padding:3px 9px;border-radius:7px}
+.qz-score .g{color:#4ade80}.qz-score .r{color:#fb7185}
+.qz-bar{height:6px;border-radius:6px;background:var(--line);margin:12px 0 20px;overflow:hidden}
+.qz-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--accent-2));transition:width .4s}
+.qz-q{font-family:var(--display);font-size:clamp(19px,2.4vw,24px);font-weight:600;line-height:1.35;margin-bottom:18px}
+.qz-ans{display:grid;gap:10px}
+.qz-a{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:13px 15px;border-radius:13px;cursor:pointer;font:inherit;font-size:15.5px;color:var(--fg);
+  background:var(--surface);border:1px solid var(--line);transition:border-color .2s,transform .2s,background .2s}
+.qz-a:hover:not(:disabled){border-color:var(--c-line);transform:translateX(4px)}
+.qz-a:disabled{cursor:default}
+.qz-a .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;background:var(--c-soft);color:var(--c-ink)}
+.qz-a.ok{border-color:#4ade80;background:color-mix(in oklab,#4ade80 14%,var(--surface))}
+.qz-a.ok .k{background:#4ade80;color:#0b2015}
+.qz-a.bad{border-color:#fb7185;background:color-mix(in oklab,#fb7185 14%,var(--surface))}
+.qz-a.bad .k{background:#fb7185;color:#2a0710}
+.qz-a.dim{opacity:.55}
+.qz-fb{margin-top:16px;padding:14px 16px;border-radius:13px;border:1px solid var(--line);background:color-mix(in oklab,var(--term-bg) 60%,transparent);color:var(--muted);font-size:15px}
+.qz-fb strong{display:block;font-family:var(--display);font-size:16px;margin-bottom:4px}
+.qz-fb.g strong{color:#4ade80}.qz-fb.r strong{color:#fb7185}
+.qz-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.qz-nav .btn{cursor:pointer;font-size:14px;padding:10px 18px}
+.qz-hint{font-family:var(--mono);font-size:11px;color:var(--term-dim);align-self:center}
+.qz-res{text-align:center}
+.qz-big{font-family:var(--display);font-weight:800;font-size:clamp(64px,11vw,110px);line-height:1;letter-spacing:-.04em;
+  background:linear-gradient(100deg,#8b5cf6,#a855f7,#c084fc,#a78bfa,#8b5cf6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(2px 2px 0 var(--ext)) drop-shadow(2px 2px 0 var(--ext2));animation:rainbow 6s linear infinite}
+@keyframes rainbow{to{background-position:300% 0}}
+.qz-res p{color:var(--muted);margin:6px 0 0}
+.qz-break{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 6px}
+.qz-break div{padding:10px 14px;border-radius:12px;background:var(--c-soft);border:1px solid var(--c-line);font-family:var(--mono);font-size:12px;min-width:92px}
+.qz-break b{display:block;font-family:var(--display);font-size:20px;color:var(--fg)}
+.qz-res .qz-nav{justify-content:center}
+.qz-fail{text-align:left;margin-top:26px;display:grid;gap:10px}
+.qz-fail h3{font-size:18px;margin-bottom:4px}
+.qz-fail article{padding:13px 15px;border-radius:13px;border:1px solid var(--line);background:var(--surface);font-size:14.5px}
+.qz-fail .fq{color:var(--fg);font-weight:600}
+.qz-fail .fa{color:#4ade80;margin-top:4px}
+.qz-fail .fy{color:#fb7185;margin-top:2px}
+.qz-fail .fe{color:var(--muted);margin-top:4px;font-size:13.5px}
+@media (max-width:640px){.qz-pick{grid-template-columns:1fr}.qz-opt[aria-pressed="true"]{transform:translateY(-3px)}.qz-hint{display:none}}
+
+@supports (animation-timeline: view()){
+  .sec-head,.doc{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+@keyframes rise{from{opacity:0;translate:0 40px;rotate:x 10deg}to{opacity:1;translate:0 0;rotate:x 0deg}}
+
+@media (max-width:900px){.hero{grid-template-columns:1fr}.term{transform:none}}
+@media (max-width:560px){
+  html{scroll-padding-top:175px}
+  nav ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}
+  nav ul::-webkit-scrollbar{display:none}
+  .search{width:100%} .search input{width:100%}
+  .wrap{gap:64px}
+  .cube-wrap{width:100px;height:100px;right:0}
+  .face{font-size:10px}.face b{font-size:22px}
+  .face:nth-child(1){transform:translateZ(50px)}.face:nth-child(2){transform:rotateY(90deg) translateZ(50px)}
+  .face:nth-child(3){transform:rotateY(180deg) translateZ(50px)}.face:nth-child(4){transform:rotateY(-90deg) translateZ(50px)}
+  .face:nth-child(5){transform:rotateX(90deg) translateZ(50px)}.face:nth-child(6){transform:rotateX(-90deg) translateZ(50px)}
+  .doc{padding:4px 16px 18px} table{font-size:13px} th,td{padding:8px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .cube{transform:rotateX(-22deg) rotateY(-30deg)}
+}
+@media print{nav,.bg,.top,.stage,.cta,.quiz-sec{display:none}body{background:#fff;color:#000}.doc{break-inside:auto}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <nav aria-label="Secciones">
+    <div class="nav-top">
+      <a class="host" href="https://cristinaqian.es"><span class="led" aria-hidden="true"></span>cristina@practicas:~/servicios$</a>
+      <div class="pages"><a href="./" class="">IPS y Wazuh</a><a href="servicios.html" class="cur">Servicios de red</a></div>
+      <label class="search"><span>grep</span><input id="q" type="search" placeholder="buscar: puerto, comando, fichero…" autocomplete="off" aria-label="Buscar en los resúmenes"></label>
+    </div>
+    <ul id="nav">
+      <li><a class="tlink" href="#test">✎ test</a></li>
+      <li><a href="#mapa-de-la-red">mapa</a></li>
+      <li><a href="#lp01">lp.01</a></li>
+      <li><a href="#lp02">lp.02</a></li>
+      <li><a href="#lp03">lp.03</a></li>
+      <li><a href="#lp04">lp.04</a></li>
+      <li><a href="#lp05">lp.05</a></li>
+      <li><a href="#lp06">lp.06</a></li>
+      <li><a href="#resumen-de-puertos-y-comparativas">puertos</a></li>
+      <li><a href="#resumen-rapido">resumen</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" data-c="violeta">
+    <div>
+      <div class="eyebrow">ASIR 2.º · Servicios de red e Internet</div>
+      <div class="name3d"><h1 aria-label="Servicios de red"><span class="ln" aria-hidden="true">Servicios</span><span class="ln grad" aria-hidden="true">de red</span></h1></div>
+      <p class="lede">Resúmenes de las prácticas sobre Ubuntu Server: DHCP con DNS dinámico, gateway con nftables, correo, mensajería y streaming de audio y vídeo.</p>
+      <div class="chips" aria-label="Tecnologías">
+        <a class="chip" data-c="violeta" href="#lp01">DDNS</a><a class="chip" data-c="indigo" href="#lp01">BIND9</a><a class="chip" data-c="fucsia" href="#lp02">nftables</a><a class="chip" data-c="azul" href="#lp03">Postfix</a><a class="chip" data-c="rosa" href="#lp03">Dovecot</a><a class="chip" data-c="purpura" href="#lp04">Ejabberd</a><a class="chip" data-c="naranja" href="#lp05">Icecast2</a><a class="chip" data-c="esmeralda" href="#lp06">NGINX-RTMP</a>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#lp01">Empezar por LP.01</a>
+        <a class="btn ghost" href="#test">Hacer el test</a>
+        <a class="btn ghost" href="#resumen-rapido">Resumen rápido</a>
+        <a class="btn ghost" href="https://cristinaqian.es">← Portfolio</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="cube-wrap" aria-hidden="true"><div class="cube">
+        <div class="face"><b>6</b>Prácticas</div>
+        <div class="face"><b>2</b>Semanas</div>
+        <div class="face"><b>80</b>Preguntas</div>
+        <div class="face"><b>1</b>Servidor</div>
+        <div class="face"><b>12</b>Puertos</div>
+        <div class="face"><b>2</b>Clientes</div>
+      </div></div>
+      <div class="term" aria-label="Mapa de la red">
+        <div class="term-bar"><i></i><i></i><i></i><span>ssh cristina@server.qian.local</span></div>
+<div class="term-out"><span class="p">$</span> ss -tlnp | servicios
+<span class="k">bind9    </span> 53     <span class="d">DNS + DDNS</span>
+<span class="k">dhcpd    </span> 67/udp <span class="d">.50 – .60</span>
+<span class="k">postfix  </span> 25     <span class="d">SMTP</span>
+<span class="k">dovecot  </span> 143    <span class="d">IMAP · 110 POP3</span>
+<span class="k">ejabberd </span> 5222   <span class="d">XMPP · 5280 admin</span>
+<span class="k">icecast2 </span> 8000   <span class="d">/stream.ogg</span>
+<span class="k">nginx    </span> 1935   <span class="d">rtmp · 8080 web</span>
+<span class="p">$</span> nft list table nat
+<span class="d">masquerade 172.16.0.0/16 → enp0s3</span></div>
+      </div>
+    </div>
+  </header>
+  <section id="test" class="quiz-sec" data-c="fucsia">
+    <div class="sec-head"><span class="port">TEST</span><h2>Test de repaso</h2><p class="sub-l">Un test de 40 preguntas por semana, sacadas de los resúmenes. Corrige al momento, explica cada respuesta y al final puedes repetir solo las que has fallado.</p></div>
+    <div class="qz-pick" id="qzPick">
+      <button type="button" class="qz-opt" data-t="t1" aria-pressed="false"><span class="qz-num">1</span><span><b>Semana 1 · LP.01 – LP.02</b><small>DDNS + DHCP · nftables + SNAT</small></span><span class="best" data-best="t1"></span></button>
+      <button type="button" class="qz-opt" data-t="t2" aria-pressed="false"><span class="qz-num">2</span><span><b>Semana 2 · LP.03 – LP.06</b><small>Correo · Mensajería · Audio · Vídeo</small></span><span class="best" data-best="t2"></span></button>
+    </div>
+    <div class="qz-cfg">
+      <label><input type="checkbox" id="qzShuffle" checked> preguntas en orden aleatorio</label>
+      <label><input type="checkbox" id="qzShuffleA" checked> mezclar respuestas</label>
+    </div>
+    <div id="qz" aria-live="polite"></div>
+  </section>
+
+  <section id="mapa-de-la-red" data-c="violeta" class="sec">
+    <div class="sec-head"><span class="port">PORT 01</span><h2>Mapa de la red</h2></div>
+    <div class="doc"><p>Las seis prácticas comparten el mismo escenario: un Ubuntu Server hace de servidor para toda la red interna y los clientes lo usan para red, nombres, correo, chat y streaming. El servidor siempre es la <code>172.16.1.1</code> y el dominio es <code>qian.local</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Equipo</th>
+<th>Rol</th>
+<th>Red</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu Server 22.04 (<code>server.qian.local</code>)</td>
+<td>Servidor de todo: DHCP, DNS, gateway, correo, chat, streaming</td>
+<td><code>enp0s3</code>: NAT hacia internet · <code>enp0s8</code>: <code>172.16.1.1/16</code> fija</td>
+</tr>
+<tr>
+<td>Ubuntu Desktop 22.04 (UD101)</td>
+<td>Cliente</td>
+<td>IP por DHCP del rango <code>172.16.1.50</code>–<code>172.16.1.60</code></td>
+</tr>
+<tr>
+<td>Windows 10 / 11 (W101)</td>
+<td>Cliente</td>
+<td>IP por DHCP del rango <code>172.16.1.50</code>–<code>172.16.1.60</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Red interna:</strong> <code>172.16.0.0/16</code>, una red de clase B. Zona inversa: <code>16.172.in-addr.arpa</code>.</li>
+<li><strong>Usuarios de las pruebas:</strong> <code>cristina</code> y <code>daniel</code> (correo y chat), <code>admin</code> (Ejabberd). Contraseña <code>Cursos1</code>.</li>
+<li><strong>Semana 1:</strong> LP.01 y LP.02 montan la base de la red (direcciones, nombres y salida a internet). <strong>Semana 2:</strong> LP.03 a LP.06 montan servicios encima.</li>
+</ul></div>
+  </section>
+
+  <section id="lp01" data-c="indigo" class="sec">
+    <div class="sec-head"><span class="port">PORT 02</span><h2>DDNS + DHCP</h2><span class="pcode">LP.01</span></div>
+    <div class="doc"><p>Un servidor DHCP (isc-dhcp-server) reparte la configuración de red a los clientes y, cada vez que da una IP, actualiza él mismo el DNS (BIND9). Así cada equipo se puede encontrar siempre por su nombre aunque su IP cambie.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>DHCP:</strong> asigna automáticamente IP, máscara, puerta de enlace y DNS. Evita configurar cada equipo a mano.</li>
+<li><strong>DNS:</strong> traduce nombres a IPs (zona directa) y IPs a nombres (zona inversa).</li>
+<li><strong>DDNS (DNS dinámico):</strong> el DHCP registra y actualiza en el DNS el nombre del equipo cada vez que le da una IP. Sin DDNS habría que cambiar los registros a mano con cada cambio de IP.</li>
+<li><strong>Clave TSIG:</strong> clave compartida entre BIND9 y el DHCP. Demuestra a BIND9 que la actualización viene de nuestro DHCP y no de un tercero. Funciona como una contraseña compartida.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Netplan con dos tarjetas:</strong> <code>enp0s3</code> con <code>dhcp4: true</code> para salir a internet (NAT) y <code>enp0s8</code> con la IP fija <code>172.16.1.1/16</code>, que es puerta de enlace, DNS y DHCP de la red interna. Se aplica con <code>netplan apply</code>, sin reiniciar.</li>
+<li><strong><code>ddns-confgen -k DDNS_UPDATE</code>:</strong> genera la clave TSIG con el algoritmo HMAC-SHA256. El bloque <code>key</code> se guarda en <code>ddns.key</code> y se copia a <code>/etc/bind/</code> y a <code>/etc/dhcp/</code>, porque los dos servicios necesitan exactamente la misma clave.</li>
+<li><strong>Permisos de la clave:</strong> <code>chown root:bind</code> en la copia de BIND (el grupo <code>bind</code> ejecuta <code>named</code>) y <code>root:root</code> en la del DHCP. <code>chmod 640</code> en las dos: lee el propietario y el grupo, y nadie más.</li>
+<li><strong><code>named.conf.local</code>:</strong> aquí van las zonas propias (<code>named.conf.options</code> es la configuración global). Se incluye la clave y se declaran <code>qian.local</code> y <code>16.172.in-addr.arpa</code> como <code>master</code>, con <code>notify no</code> y <code>allow-update { key DDNS_UPDATE; }</code>: solo quien tenga la clave puede modificar las zonas.</li>
+<li><strong>Zonas a partir de <code>db.empty</code>:</strong> se copia la plantilla a <code>/etc/bind/zones/db.qian.local</code> y <code>db.172.16</code>. En la directa: SOA, NS <code>server.qian.local.</code> y registro A <code>server</code> → <code>172.16.1.1</code>. En la inversa: SOA, NS y PTR del host <code>1.1</code> → <code>server.qian.local.</code>.</li>
+<li><strong><code>named-checkzone</code>:</strong> valida la sintaxis de cada zona antes de ponerla en marcha. Si todo está bien, devuelve OK.</li>
+<li><strong>Enlaces simbólicos en <code>/var/cache/bind</code>:</strong> BIND9 escribe las actualizaciones dinámicas en <code>/var/cache/bind</code>, donde <code>named</code> tiene permiso de escritura, y no en <code>/etc/bind/zones</code>. Por eso se enlazan allí los ficheros de zona con <code>ln -s</code>.</li>
+<li><strong><code>dhcpd.conf</code> desde cero:</strong> primero copia de seguridad (<code>dhcpd.conf.bak</code>) y luego un fichero nuevo, más claro.</li>
+<li><strong><code>INTERFACESv4="enp0s8"</code></strong> en <code>/etc/default/isc-dhcp-server</code>: el DHCP solo atiende en la red interna y nunca en la interfaz de internet.</li>
+<li><strong><code>dhcpd -t</code>:</strong> comprueba la sintaxis del DHCP antes de arrancarlo.</li>
+<li><strong>Nombres de los clientes:</strong> <code>hostnamectl set-hostname UD101</code> (y la línea <code>127.0.1.1 UD101</code> en <code>/etc/hosts</code>) en Ubuntu y W101 en Windows. Es el nombre que el DDNS registra en el DNS.</li>
+</ul>
+<p><strong class="lbl">Parámetros clave de dhcpd.conf</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Valor</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>option domain-name</code> / <code>domain-name-servers</code></td>
+<td><code>qian.local</code> / <code>172.16.1.1</code></td>
+<td>Dominio y DNS que reciben los clientes</td>
+</tr>
+<tr>
+<td><code>default-lease-time</code> / <code>max-lease-time</code></td>
+<td>600 s / 7200 s</td>
+<td>Duración normal y máxima de la concesión</td>
+</tr>
+<tr>
+<td><code>ddns-update-style</code></td>
+<td><code>interim</code></td>
+<td>Activa las actualizaciones dinámicas del DNS</td>
+</tr>
+<tr>
+<td><code>ignore client-updates</code></td>
+<td>—</td>
+<td>El servidor hace las actualizaciones, no el cliente</td>
+</tr>
+<tr>
+<td><code>update-static-leases on</code></td>
+<td>—</td>
+<td>También registra las concesiones estáticas</td>
+</tr>
+<tr>
+<td><code>authoritative</code></td>
+<td>—</td>
+<td>El servidor responde con autoridad en esta red</td>
+</tr>
+<tr>
+<td><code>zone qian.local.</code> / <code>zone 16.172.in-addr.arpa.</code></td>
+<td><code>primary 127.0.0.1; key DDNS_UPDATE;</code></td>
+<td>A qué DNS y con qué clave se mandan las actualizaciones</td>
+</tr>
+<tr>
+<td><code>subnet 172.16.0.0 netmask 255.255.0.0</code></td>
+<td><code>range 172.16.1.50 172.16.1.60</code>, <code>routers 172.16.1.1</code></td>
+<td>Rango a repartir y puerta de enlace</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>systemctl status</code> de <code>isc-dhcp-server</code> y <code>bind9</code> en <em>active (running)</em>. UD101 recibe una IP del rango. <code>host server</code> resuelve a <code>172.16.1.1</code>. <code>ipconfig</code> en W101 muestra IP, máscara, puerta de enlace y DNS. <code>host W101</code> desde UD101 resuelve a la IP que dio el DHCP (DDNS funcionando). <code>ping UD101</code> desde W101 y <code>ping W101</code> desde UD101 funcionan por nombre.</p></div>
+  </section>
+
+  <section id="lp02" data-c="fucsia" class="sec">
+    <div class="sec-head"><span class="port">PORT 03</span><h2>nftables + SNAT</h2><span class="pcode">LP.02</span></div>
+    <div class="doc"><p>El servidor pasa a ser el gateway de la red interna: con nftables enmascara (SNAT) el tráfico de los clientes con su propia IP para que salgan a internet. Se usa la misma red que en LP.01.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>SNAT (Source NAT):</strong> cambia la IP de origen de los paquetes que salen de la red privada por la IP pública del servidor. Cuando vuelve la respuesta, hace la traducción inversa para entregarla al equipo correcto. Así varios equipos comparten una sola IP pública.</li>
+<li><strong>Masquerade:</strong> variante dinámica de SNAT. Toma automáticamente la IP que tenga en cada momento la interfaz de salida. Viene bien cuando esa IP puede cambiar, como aquí, que <code>enp0s3</code> la recibe por DHCP.</li>
+<li><strong>nftables:</strong> el framework de filtrado de paquetes del kernel que sustituye a iptables. La herramienta de comandos es <code>nft</code>.</li>
+<li><strong>Jerarquía de nftables:</strong> las reglas viven dentro de cadenas y las cadenas dentro de tablas.</li>
+<li><strong>Hook postrouting:</strong> el punto justo antes de que el paquete salga por la interfaz, después de decidir el enrutamiento. Es el sitio correcto para cambiar la IP de origen.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>IP forwarding:</strong> por defecto vale 0, porque un equipo normal no reenvía tráfico ajeno; un gateway lo necesita. <code>cat /proc/sys/net/ipv4/ip_forward</code> lo muestra, <code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code> lo activa al momento pero no sobrevive a un reinicio, y <code>net.ipv4.ip_forward=1</code> en <code>/etc/sysctl.conf</code> lo deja permanente.</li>
+<li><strong><code>nft add table nat</code>:</strong> tabla dedicada a la traducción de direcciones. Se comprueba con <code>nft list tables</code> y se borra con <code>nft delete table nat</code>.</li>
+<li><strong><code>nft add chain nat postrouting { type nat hook postrouting priority 100 \; }</code>:</strong> cadena de tipo nat enganchada al hook postrouting con prioridad 100. Se comprueba con <code>nft list chains</code>.</li>
+<li><strong>La regla:</strong> <code>nft add rule ip nat postrouting oifname "enp0s3" ip saddr 172.16.0.0/16 counter masquerade</code>. Enmascara lo que sale por la interfaz de internet y viene de la red interna. <code>counter</code> cuenta paquetes y bytes para comprobar que la regla se aplica.</li>
+<li><strong>El fallo del DNS (SERVFAIL):</strong> los clientes ya tenían internet, pero <code>nslookup google.es</code> fallaba. BIND9 era autoritativo solo para <code>qian.local</code> y no sabía resolver dominios de fuera. Se arregló con <code>forwarders { 8.8.8.8; 1.1.1.1; };</code> en <code>named.conf.options</code> y reiniciando bind9: lo que no conoce, lo reenvía a Google o Cloudflare.</li>
+<li><strong>Persistencia:</strong> las reglas creadas con <code>nft add</code> solo existen en memoria. <code>nft list ruleset &gt; /etc/nftables.conf</code> las vuelca al fichero que carga el servicio al arrancar (por defecto ese fichero trae una tabla <code>inet filter</code> vacía de ejemplo). Después, <code>systemctl enable nftables</code> y <code>systemctl restart nftables</code>.</li>
+</ul>
+<p><strong class="lbl">Comandos clave</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nft list tables</code></td>
+<td>Lista las tablas</td>
+</tr>
+<tr>
+<td><code>nft list chains</code></td>
+<td>Lista las cadenas</td>
+</tr>
+<tr>
+<td><code>nft list table nat</code></td>
+<td>Muestra la tabla nat con su regla y el contador</td>
+</tr>
+<tr>
+<td><code>nft list ruleset</code></td>
+<td>Muestra todo lo cargado en el kernel: tablas, cadenas y reglas</td>
+</tr>
+<tr>
+<td><code>nft list ruleset &gt; /etc/nftables.conf</code></td>
+<td>Guarda las reglas de forma persistente</td>
+</tr>
+<tr>
+<td><code>nft delete table nat</code> / <code>nft delete chain nat postrouting</code></td>
+<td>Borra la tabla o la cadena</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>ip_forward</code> vale 1. UD101 sale a internet. <code>nslookup google.es</code> pasa de SERVFAIL a resolver tras añadir los forwarders. <code>ping google.es</code> responde. El contador de la regla masquerade sube en <code>nft list table nat</code>. Tras <code>reboot</code>, las reglas siguen y <code>systemctl status nftables</code> está <em>active</em>.</p></div>
+  </section>
+
+  <section id="lp03" data-c="azul" class="sec">
+    <div class="sec-head"><span class="port">PORT 04</span><h2>Servidor de correo</h2><span class="pcode">LP.03</span></div>
+    <div class="doc"><p>Servidor de correo local para <code>qian.local</code>: Postfix envía y recibe, Dovecot da acceso a los buzones por POP3 e IMAP, Roundcube es el webmail y Thunderbird el cliente de escritorio. El DNS (bind9) publica el registro MX y los alias de los servicios.</p>
+<p><strong class="lbl">Las piezas</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Papel</th>
+<th>Protocolo / puerto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Postfix</td>
+<td>MTA: envía y recibe el correo</td>
+<td>SMTP, 25</td>
+</tr>
+<tr>
+<td>Dovecot</td>
+<td>Acceso a los buzones</td>
+<td>IMAP 143 y POP3 110</td>
+</tr>
+<tr>
+<td>Roundcube</td>
+<td>Webmail en el navegador (Apache + PHP + MySQL)</td>
+<td>HTTP, 80</td>
+</tr>
+<tr>
+<td>Thunderbird</td>
+<td>Cliente de correo de escritorio (en Windows 11)</td>
+<td>IMAP 143 + SMTP 25</td>
+</tr>
+<tr>
+<td>bind9</td>
+<td>Registro MX y alias <code>pop3</code>, <code>imap</code>, <code>mail</code>, <code>smtp</code></td>
+<td>DNS, 53</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>POP3 frente a IMAP:</strong> POP3 descarga el correo al cliente. IMAP lo deja en el servidor y sincroniza todos los clientes. Por eso lo que se envía o lee en Roundcube se ve también en Thunderbird.</li>
+<li><strong>Registro MX:</strong> indica qué servidor recibe el correo del dominio. Aquí apunta a <code>server.qian.local</code>.</li>
+<li><strong>Maildir frente a mbox:</strong> con mbox todos los correos van en un único fichero. Con Maildir cada correo es un fichero dentro de <code>~/Maildir</code> (los nuevos en <code>~/Maildir/new/</code>).</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Hostname <code>qian.local</code></strong> (<code>hostnamectl set-hostname</code>): es el nombre del dominio de correo en toda la práctica.</li>
+<li><strong>Postfix en modo «Sitio de Internet»</strong> y <em>System mail name</em> <code>qian.local</code>: el correo se envía y recibe directamente por SMTP. Ese nombre queda en <code>/etc/mailname</code>.</li>
+<li><strong>Usuarios del sistema</strong> (<code>adduser cristina</code> y <code>adduser daniel</code>): cada usuario de Linux es una cuenta de correo (<code>cristina@qian.local</code>).</li>
+<li><strong><code>bsd-mailx</code>:</strong> cliente de correo de consola para la primera prueba (<code>mail daniel</code>, con copia a cristina). La entrega queda en <code>/var/log/mail.log</code>.</li>
+<li><strong><code>main.cf</code>:</strong> se comprueba <code>myhostname = qian.local</code> y se añade <code>172.16.0.0/16</code> a <code>mynetworks</code>, para que Postfix confíe en los clientes de la red local y les deje hacer relay.</li>
+<li><strong><code>auth_allow_cleartext = yes</code></strong> en <code>10-auth.conf</code>: permite autenticarse en texto plano dentro de la red local, necesario para Roundcube y Thunderbird sin cifrado.</li>
+<li><strong>Maildir en <code>10-mail.conf</code>:</strong> se descomentan <code>mail_driver = maildir</code> y <code>mail_path = ~/Maildir</code>, y se comenta el bloque mbox de «Debian defaults» (menos <code>mail_home</code>) para que no choquen.</li>
+<li><strong>Zona DNS</strong> (<code>/var/cache/bind/db.qian.local</code>): registro MX y los CNAME <code>pop3</code>, <code>imap</code>, <code>mail</code> y <code>smtp</code> → <code>server.qian.local</code>. Se valida con <code>named-checkzone</code>. Si un cliente no lo ve, <code>resolvectl flush-caches</code> vacía su caché DNS.</li>
+<li><strong>MySQL + <code>dovecot-imapd</code> + <code>roundcube</code>:</strong> Roundcube guarda su configuración en una base de datos (creada con dbconfig-common) y lee el correo por IMAP.</li>
+<li><strong>Virtual host <code>round.conf</code>:</strong> copia de <code>000-default.conf</code> con <code>ServerName correo.qian.local</code> y <code>DocumentRoot /var/lib/roundcube</code>. Se activa con <code>a2ensite round.conf</code> y <code>systemctl reload apache2</code>. El bloque <code>&lt;Directory /var/lib/roundcube&gt;</code> con <code>Require all granted</code> evita el error 403.</li>
+<li><strong><code>config.inc.php</code>:</strong> <code>imap_host = 'localhost:143'</code> y <code>smtp_host = 'localhost:25'</code>, porque Roundcube corre en el mismo servidor.</li>
+<li><strong>Thunderbird:</strong> detecta solo <code>imap.qian.local:143</code> y <code>smtp.qian.local:25</code> gracias a los alias DNS. Hay que aceptar una excepción porque el certificado es autofirmado.</li>
+</ul>
+<p><strong class="lbl">Comprobaciones:</strong> <code>mail</code> en el buzón de cristina y la entrega en <code>mail.log</code>. Dovecot <em>active (running)</em>. <code>host pop3</code>, <code>host smtp</code> y <code>host mail</code> resuelven a <code>172.16.1.1</code>. <code>dig -t MX qian.local</code> apunta a <code>server.qian.local</code>. Los correos aparecen en <code>/home/cristina/Maildir/new/</code>. Envío de Roundcube (cristina) a Thunderbird (daniel) y respuesta en sentido contrario. Acceso por <code>http://mail.qian.local/roundcube/</code>.</p></div>
+  </section>
+
+  <section id="lp04" data-c="rosa" class="sec">
+    <div class="sec-head"><span class="port">PORT 05</span><h2>Mensajería instantánea</h2><span class="pcode">LP.04</span></div>
+    <div class="doc"><p>Servidor de chat XMPP con Ejabberd en Ubuntu Server. Pidgin hace de cliente en Windows 11 y en Ubuntu Desktop, y cristina y daniel se mandan mensajes en tiempo real.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>XMPP (Jabber):</strong> protocolo abierto de mensajería instantánea. Cada usuario tiene una dirección <code>usuario@dominio</code> (por ejemplo <code>cristina@qian.local</code>), llamada JID.</li>
+<li><strong>Ejabberd:</strong> servidor XMPP de código abierto y escalable.</li>
+<li><strong>Pidgin:</strong> cliente de mensajería compatible con XMPP y otros protocolos.</li>
+<li><strong>Salas multiusuario (MUC):</strong> chats de grupo, gestionados por el módulo <code>mod_muc</code>.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Ejabberd 23.01 desde GitHub:</strong> se descarga el <code>.deb</code> oficial con <code>wget</code> y se instala con <code>dpkg -i ejabberd*.deb</code>.</li>
+<li><strong><code>/opt/ejabberd/conf/ejabberd.yml</code>:</strong> el fichero principal. En <code>mod_muc</code> se pone <code>host: muc.qian.local</code>, el subdominio de las salas de chat. En <code>acl</code> se define <code>admin: user: "admin"</code> para darle privilegios de administración.</li>
+<li><strong><code>ejabberdctl register admin qian.local Cursos1</code>:</strong> crea el usuario admin desde la consola. Sin él no se puede entrar al panel web.</li>
+<li><strong>Panel Web Admin</strong> en <code>http://172.16.1.1:5280/admin</code>: se entra con <code>admin@qian.local</code>. Dentro de <em>Dominios virtuales</em> → <code>qian.local</code> → <em>Usuarios</em> se crean cristina y daniel.</li>
+<li><strong>Cuenta en Pidgin:</strong> protocolo XMPP, usuario, dominio <code>qian.local</code> y contraseña. En <em>Avanzadas</em>, puerto <strong>5222</strong> y servidor <code>172.16.1.1</code>, porque el cliente Windows no resolvía el dominio por DNS.</li>
+<li><strong>Certificado:</strong> Pidgin avisa de que el certificado TLS es autofirmado y no coincide exactamente con el dominio. Se acepta para continuar.</li>
+<li><strong>Añadir amigos:</strong> <em>Amigos → Añadir un amigo</em> con <code>daniel@qian.local</code>. El otro usuario tiene que autorizar la solicitud. Se hace en los dos sentidos para que cada uno vea al otro conectado.</li>
+</ul>
+<p><strong class="lbl">Puertos</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5222/TCP</td>
+<td>Conexión de los clientes XMPP (Pidgin)</td>
+</tr>
+<tr>
+<td>5280/TCP</td>
+<td>Panel Ejabberd Web Admin (<code>/admin</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>systemctl status ejabberd</code> en <em>active (running)</em>. El panel muestra el dominio <code>qian.local</code> con sus usuarios registrados y conectados. Las dos cuentas aparecen habilitadas en Pidgin en los dos equipos. Las listas de amigos se ven en línea. El «Hola» llega al momento en los dos sentidos. <code>ejabberdctl registered_users qian.local</code> lista admin, cristina y daniel.</p></div>
+  </section>
+
+  <section id="lp05" data-c="purpura" class="sec">
+    <div class="sec-head"><span class="port">PORT 06</span><h2>Streaming de audio</h2><span class="pcode">LP.05</span></div>
+    <div class="doc"><p>Servidor de radio por internet con Icecast2. Se descarga una canción de YouTube con yt-dlp en formato Ogg Vorbis y ffmpeg la emite en tiempo real hacia Icecast2; los clientes la escuchan desde el navegador o un reproductor.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>Icecast2:</strong> servidor de streaming de audio. Recibe una <strong>fuente</strong> (source) y la reparte a todos los oyentes.</li>
+<li><strong>Mountpoint:</strong> la ruta del stream dentro del servidor. Aquí, <code>/stream.ogg</code>.</li>
+<li><strong>Fuente:</strong> el programa que envía el audio al servidor, en este caso ffmpeg, autenticándose con la contraseña de fuente.</li>
+<li><strong>yt-dlp:</strong> descarga vídeo o audio de YouTube. <strong>ffmpeg:</strong> convierte y emite audio y vídeo.</li>
+<li><strong>Ogg Vorbis:</strong> formato de audio libre que Icecast emite de forma nativa.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong><code>/etc/icecast2/icecast.xml</code>:</strong> hostname, límites de clientes y fuentes, y las contraseñas de fuente (<em>source</em>), <em>relay</em> y administrador. En <code>&lt;listen-socket&gt;</code>, puerto <strong>8000</strong> y dirección <code>172.16.1.1</code>.</li>
+<li><strong><code>ENABLE=true</code></strong> en <code>/etc/default/icecast2</code>: en Ubuntu el servicio viene deshabilitado por defecto.</li>
+<li><strong><code>systemctl enable --now icecast2</code>:</strong> lo habilita en el arranque y lo inicia en el mismo comando.</li>
+<li><strong><code>ufw allow 8000/tcp</code>:</strong> abre el puerto en el firewall para los clientes de la red.</li>
+<li><strong><code>pip install yt-dlp --break-system-packages</code>:</strong> instala yt-dlp con pip (después de <code>apt install ffmpeg python3-pip</code>).</li>
+<li><strong>Descarga:</strong> <code>yt-dlp -x --audio-format vorbis -o "cancion.%(ext)s" URL</code>. <code>-x</code> extrae solo el audio y <code>--audio-format vorbis</code> lo convierte a Ogg, que genera <code>cancion.ogg</code>.</li>
+<li><strong>Emisión:</strong> <code>ffmpeg -re -i cancion.ogg -c copy -content_type application/ogg -f ogg icecast://source:Cursos1@172.16.1.1:8000/stream.ogg</code>.</li>
+</ul>
+<p><strong class="lbl">Opciones de ffmpeg</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-re</code></td>
+<td>Lee el fichero a su velocidad real, como una emisión en directo (rate 1.0x)</td>
+</tr>
+<tr>
+<td><code>-i cancion.ogg</code></td>
+<td>Fichero de entrada</td>
+</tr>
+<tr>
+<td><code>-c copy</code></td>
+<td>Copia el audio sin volver a codificarlo</td>
+</tr>
+<tr>
+<td><code>-content_type application/ogg</code></td>
+<td>Tipo de contenido que se anuncia a Icecast</td>
+</tr>
+<tr>
+<td><code>-f ogg</code></td>
+<td>Formato de salida Ogg</td>
+</tr>
+<tr>
+<td><code>icecast://source:Cursos1@IP:8000/stream.ogg</code></td>
+<td>Usuario <code>source</code>, su contraseña, servidor, puerto y mountpoint</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>systemctl status icecast2</code> en <em>active (running)</em>. <code>ls -lh cancion.ogg</code> muestra el fichero (2,1 MB). En <code>http://172.16.1.1:8000/status.xsl</code> aparece el mountpoint <code>/stream.ogg</code> y se escucha con el reproductor integrado. <code>http://172.16.1.1:8000/stream.ogg</code> también se reproduce directamente en el navegador, en VLC o en Audacious.</p></div>
+  </section>
+
+  <section id="lp06" data-c="naranja" class="sec">
+    <div class="sec-head"><span class="port">PORT 07</span><h2>Streaming de vídeo</h2><span class="pcode">LP.06</span></div>
+    <div class="doc"><p>Servidor de vídeo en directo con NGINX y su módulo RTMP. Se descarga un vídeo con yt-dlp, ffmpeg lo publica en el servidor y varios clientes lo ven a la vez con VLC.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>RTMP:</strong> protocolo de streaming en tiempo real. Puerto <strong>1935</strong>.</li>
+<li><strong><code>libnginx-mod-rtmp</code>:</strong> el módulo que convierte NGINX en servidor de streaming RTMP.</li>
+<li><strong>Aplicación <code>live</code>:</strong> el «canal» donde se publica el directo. La URL es <code>rtmp://IP/aplicación/nombre_del_stream</code>.</li>
+<li><strong>FLV:</strong> el formato contenedor que se usa para enviar por RTMP (<code>-f flv</code>).</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong><code>apt install nginx libnginx-mod-rtmp</code>:</strong> NGINX y el módulo RTMP. Con <code>nginx -V 2&gt;&amp;1 | tr ' ' '\n' | grep rtmp</code> se comprueban los módulos.</li>
+<li><strong>Bloque <code>rtmp</code> al final de <code>/etc/nginx/nginx.conf</code>, fuera del bloque <code>http</code>:</strong> <code>rtmp { server { listen 1935; application live { live on; } } }</code>. Es un servicio distinto de la web, por eso no va dentro de <code>http</code>.</li>
+<li><strong><code>nginx -t</code>:</strong> comprueba la sintaxis (<em>syntax is ok / test is successful</em>) antes de reiniciar.</li>
+<li><strong>Sitio por defecto al puerto 8080</strong> (<code>sites-available/default</code>): para evitar conflictos con el puerto 80. Antes de reiniciar, <code>ss -tulpn | grep :8080</code> no muestra nada; después, sí.</li>
+<li><strong>Firewall:</strong> <code>ufw allow 8080/tcp</code> para la web y también el 1935/tcp, por donde los clientes reciben el vídeo.</li>
+<li><strong>VLC en los clientes:</strong> <em>Medio → Abrir ubicación de red</em> → <code>rtmp://172.16.1.1/live/stream</code>. VLC se queda esperando hasta que empieza la emisión.</li>
+<li><strong>Descarga con yt-dlp:</strong> <code>yt-dlp -f "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/b" --merge-output-format mp4 -o "laquinta.mp4" URL</code>. Elige vídeo H.264 (avc1) y audio AAC (mp4a), códecs que admite FLV/RTMP, así que después se puede enviar sin recodificar. Lo junta todo en un MP4.</li>
+<li><strong>Emisión:</strong> <code>ffmpeg -re -i laquinta.mp4 -c copy -f flv rtmp://172.16.1.1/live/stream</code>. <code>-re</code> envía al ritmo real, <code>-c copy</code> no recodifica y <code>-f flv</code> empaqueta para RTMP. NGINX lo reparte a todos los clientes conectados.</li>
+</ul>
+<p><strong class="lbl">Puertos</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1935/TCP</td>
+<td>RTMP: publicación y reproducción del directo</td>
+</tr>
+<tr>
+<td>8080/TCP</td>
+<td>Web por defecto de NGINX (movida desde el 80)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>nginx -t</code> correcto. <code>systemctl status nginx</code> en <em>active (running)</em> con el proceso maestro y el worker. <code>ss -tulpn</code> muestra el 8080 en escucha. VLC en Ubuntu Desktop reproduce el directo en cuanto ffmpeg empieza a emitir, y a la vez un cliente Windows 11 ve el mismo stream: el servidor admite varios clientes simultáneos.</p></div>
+  </section>
+
+  <section id="resumen-de-puertos-y-comparativas" data-c="esmeralda" class="sec">
+    <div class="sec-head"><span class="port">PORT 08</span><h2>Resumen de puertos y comparativas</h2></div>
+    <div class="doc"><p><strong class="lbl">Puertos y ficheros clave</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Práctica</th>
+<th>Servicio</th>
+<th>Puerto</th>
+<th>Fichero principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LP.01</td>
+<td>DHCP (isc-dhcp-server)</td>
+<td>67/68 UDP</td>
+<td><code>/etc/dhcp/dhcpd.conf</code>, <code>/etc/default/isc-dhcp-server</code></td>
+</tr>
+<tr>
+<td>LP.01</td>
+<td>DNS (BIND9)</td>
+<td>53</td>
+<td><code>/etc/bind/named.conf.local</code>, <code>/etc/bind/zones/</code></td>
+</tr>
+<tr>
+<td>LP.02</td>
+<td>nftables (SNAT)</td>
+<td>—</td>
+<td><code>/etc/nftables.conf</code>, <code>/etc/sysctl.conf</code></td>
+</tr>
+<tr>
+<td>LP.02</td>
+<td>Forwarders DNS</td>
+<td>53</td>
+<td><code>/etc/bind/named.conf.options</code></td>
+</tr>
+<tr>
+<td>LP.03</td>
+<td>Postfix (SMTP)</td>
+<td>25</td>
+<td><code>/etc/postfix/main.cf</code>, <code>/etc/mailname</code></td>
+</tr>
+<tr>
+<td>LP.03</td>
+<td>Dovecot (IMAP / POP3)</td>
+<td>143 / 110</td>
+<td><code>/etc/dovecot/conf.d/10-auth.conf</code>, <code>10-mail.conf</code></td>
+</tr>
+<tr>
+<td>LP.03</td>
+<td>Roundcube (Apache)</td>
+<td>80</td>
+<td><code>/etc/apache2/sites-available/round.conf</code>, <code>/etc/roundcube/config.inc.php</code></td>
+</tr>
+<tr>
+<td>LP.04</td>
+<td>Ejabberd (XMPP)</td>
+<td>5222</td>
+<td><code>/opt/ejabberd/conf/ejabberd.yml</code></td>
+</tr>
+<tr>
+<td>LP.04</td>
+<td>Ejabberd Web Admin</td>
+<td>5280</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LP.05</td>
+<td>Icecast2</td>
+<td>8000</td>
+<td><code>/etc/icecast2/icecast.xml</code>, <code>/etc/default/icecast2</code></td>
+</tr>
+<tr>
+<td>LP.06</td>
+<td>NGINX-RTMP</td>
+<td>1935</td>
+<td><code>/etc/nginx/nginx.conf</code></td>
+</tr>
+<tr>
+<td>LP.06</td>
+<td>NGINX web</td>
+<td>8080</td>
+<td><code>/etc/nginx/sites-available/default</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comparativas que suelen preguntar</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Comparación</th>
+<th>Diferencia clave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS estático y DDNS</td>
+<td>En el estático los registros se cambian a mano; con DDNS el DHCP los actualiza solo al dar cada IP</td>
+</tr>
+<tr>
+<td>Zona directa e inversa</td>
+<td>La directa traduce nombre → IP (registros A); la inversa IP → nombre (registros PTR)</td>
+</tr>
+<tr>
+<td><code>named.conf.local</code> y <code>named.conf.options</code></td>
+<td><code>.local</code> declara las zonas propias; <code>.options</code> tiene la configuración global, como los forwarders</td>
+</tr>
+<tr>
+<td>SNAT y masquerade</td>
+<td>SNAT pone una IP fija de origen; masquerade toma la IP que tenga en ese momento la interfaz de salida</td>
+</tr>
+<tr>
+<td><code>echo 1 &gt; ip_forward</code> y <code>sysctl.conf</code></td>
+<td>El primero activa el reenvío al momento pero se pierde al reiniciar; el segundo lo deja permanente</td>
+</tr>
+<tr>
+<td><code>nft add</code> y <code>/etc/nftables.conf</code></td>
+<td><code>nft add</code> crea reglas solo en memoria; el fichero hace que se carguen en cada arranque</td>
+</tr>
+<tr>
+<td>POP3 e IMAP</td>
+<td>POP3 descarga el correo al cliente; IMAP lo deja en el servidor y sincroniza todos los clientes</td>
+</tr>
+<tr>
+<td>mbox y Maildir</td>
+<td>mbox guarda todo el buzón en un fichero; Maildir guarda cada correo en un fichero aparte</td>
+</tr>
+<tr>
+<td>Roundcube y Thunderbird</td>
+<td>Roundcube es webmail en el navegador; Thunderbird es un cliente de escritorio. Los dos leen por IMAP</td>
+</tr>
+<tr>
+<td>Icecast2 y NGINX-RTMP</td>
+<td>Icecast2 emite audio por HTTP (8000); NGINX-RTMP emite vídeo en directo por RTMP (1935)</td>
+</tr>
+<tr>
+<td><code>-re</code> y <code>-c copy</code> en ffmpeg</td>
+<td><code>-re</code> envía a velocidad real como un directo; <code>-c copy</code> no recodifica</td>
+</tr>
+</tbody>
+</table></div></div>
+  </section>
+
+  <section id="resumen-rapido" data-c="cian" class="sec">
+    <div class="sec-head"><span class="port">PORT 09</span><h2>Resumen rápido</h2></div>
+    <div class="doc"><p><strong class="lbl">Tu red (base de todo):</strong> Ubuntu Server en <code>172.16.1.1/16</code> (<code>enp0s8</code>) con salida a internet por <code>enp0s3</code>. Clientes UD101 (Ubuntu Desktop) y W101 (Windows) en el rango <code>172.16.1.50</code>–<code>.60</code>. Dominio <code>qian.local</code>.</p>
+<hr />
+<p><strong class="lbl">LP.01 – DDNS + DHCP.</strong> isc-dhcp-server reparte IPs y BIND9 resuelve nombres. Con DDNS, el DHCP registra solo el nombre de cada equipo en el DNS. Los dos servicios comparten la clave TSIG <code>DDNS_UPDATE</code> (HMAC-SHA256, creada con <code>ddns-confgen</code>). Zonas <code>qian.local</code> y <code>16.172.in-addr.arpa</code> con <code>allow-update { key DDNS_UPDATE; }</code>, enlazadas en <code>/var/cache/bind</code>. DHCP con <code>ddns-update-style interim</code>, <code>authoritative</code>, rango <code>.50</code>–<code>.60</code> y solo en <code>enp0s8</code>.</p>
+<p><strong class="lbl">LP.02 – nftables + SNAT.</strong> El servidor es el gateway: <code>ip_forward=1</code> (en <code>sysctl.conf</code> para que sea permanente), tabla <code>nat</code>, cadena <code>postrouting</code> (prioridad 100) y la regla <code>oifname "enp0s3" ip saddr 172.16.0.0/16 counter masquerade</code>. El SERVFAIL del DNS se arregla con forwarders <code>8.8.8.8</code> y <code>1.1.1.1</code> en <code>named.conf.options</code>. Persistencia con <code>nft list ruleset &gt; /etc/nftables.conf</code> y <code>systemctl enable nftables</code>.</p>
+<p><strong class="lbl">LP.03 – Correo.</strong> Postfix (SMTP 25, «Sitio de Internet», <code>mynetworks</code> con <code>172.16.0.0/16</code>) + Dovecot (IMAP 143 / POP3 110, <code>auth_allow_cleartext</code>, Maildir) + DNS con MX y CNAME <code>pop3</code>, <code>imap</code>, <code>mail</code>, <code>smtp</code>. Roundcube con MySQL y vhost <code>round.conf</code> (<code>/var/lib/roundcube</code>, <code>Require all granted</code>). Thunderbird por IMAP, así que todo queda sincronizado.</p>
+<p><strong class="lbl">LP.04 – Mensajería.</strong> Ejabberd 23.01 (<code>.deb</code> de GitHub). En <code>ejabberd.yml</code>, <code>mod_muc</code> con <code>muc.qian.local</code> y <code>acl</code> con <code>admin</code>. <code>ejabberdctl register</code> crea admin; el panel web está en el puerto <strong>5280</strong>. Pidgin se conecta por XMPP al <strong>5222</strong> con servidor <code>172.16.1.1</code>. Los amigos se autorizan en los dos sentidos.</p>
+<p><strong class="lbl">LP.05 – Audio.</strong> Icecast2 en el puerto <strong>8000</strong> (<code>icecast.xml</code>, <code>ENABLE=true</code>, <code>ufw allow 8000/tcp</code>). yt-dlp descarga el audio en Ogg Vorbis y ffmpeg lo emite con <code>-re -c copy</code> a <code>icecast://source:...@172.16.1.1:8000/stream.ogg</code>. Se escucha en <code>status.xsl</code> o en la URL del stream.</p>
+<p><strong class="lbl">LP.06 – Vídeo.</strong> NGINX + <code>libnginx-mod-rtmp</code>. Bloque <code>rtmp</code> (puerto <strong>1935</strong>, <code>application live</code>) fuera de <code>http</code>, y la web por defecto movida al <strong>8080</strong>. yt-dlp baja el vídeo en H.264 + AAC (MP4) y <code>ffmpeg -re -c copy -f flv</code> lo publica en <code>rtmp://172.16.1.1/live/stream</code>. Varios VLC lo ven a la vez.</p></div>
+  </section>
+  <p class="empty" id="empty">grep: sin coincidencias</p>
+
+  <footer><span>© 2026 Cristina Qian Huang · <a href="https://cristinaqian.es">cristinaqian.es</a></span><span>status: 200 OK · practicas.cristinaqian.es</span></footer>
+</div>
+<a class="top" id="top" href="#">↑ cd ~</a>
+
+<script>
+/* letras del título en 3D, igual que el portfolio */
+document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
+  var t=ln.textContent,n=t.replace(/ /g,"").length,k=0,idx=ln.classList.contains("grad")?document.querySelector(".hero h1 .ln").textContent.length:0;
+  ln.innerHTML=[].map.call(t,function(ch){return ch===" "?'<span class="sp"></span>':'<span class="l" style="--i:'+(idx++)+';--x:'+(k++/(n-1)).toFixed(3)+'">'+ch+'</span>';}).join("");
+});
+(function(){
+  var h=document.querySelector(".hero"),h1=document.querySelector(".hero h1");
+  if(!h||!matchMedia("(pointer:fine)").matches)return;
+  h.addEventListener("pointermove",function(e){var r=h.getBoundingClientRect();
+    h1.style.setProperty("--hy",(((e.clientX-r.left)/r.width-.5)*18).toFixed(2)+"deg");
+    h1.style.setProperty("--hx",(-((e.clientY-r.top)/r.height-.5)*14).toFixed(2)+"deg");});
+  h.addEventListener("pointerleave",function(){h1.style.removeProperty("--hx");h1.style.removeProperty("--hy");});
+})();
+
+/* buscador grep */
+(function(){
+  var secs=[].slice.call(document.querySelectorAll(".sec"));
+  var links=[].slice.call(document.querySelectorAll("#nav a:not(.tlink)"));var quizSec=document.getElementById("test");
+  var q=document.getElementById("q"),empty=document.getElementById("empty"),hero=document.querySelector(".hero");
+  secs.forEach(function(s){s._html=s.querySelector(".doc").innerHTML;});
+  function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+  function mark(node,re){
+    if(node.nodeType===3){var t=node.nodeValue;re.lastIndex=0;if(!re.test(t))return;re.lastIndex=0;
+      var sp=document.createElement("span");sp.innerHTML=t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(re,"<mark>$&</mark>");node.parentNode.replaceChild(sp,node);}
+    else if(node.nodeType===1&&node.tagName!=="MARK"){[].slice.call(node.childNodes).forEach(function(n){mark(n,re);});}
+  }
+  var tm;
+  q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,150);});
+  function run(){
+    var v=q.value.trim(),shown=0;
+    hero.style.display=v?"none":"";quizSec.style.display=v?"none":"";
+    secs.forEach(function(s,i){
+      var d=s.querySelector(".doc");d.innerHTML=s._html;
+      var hit=!v||s.textContent.toLowerCase().indexOf(v.toLowerCase())>-1;
+      s.style.display=hit?"":"none";links[i].style.opacity=hit?"":".35";
+      if(hit){shown++;if(v.length>1)mark(d,new RegExp(esc(v),"gi"));}
+    });
+    empty.style.display=shown?"none":"block";
+  }
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+      links.forEach(function(a){var on=a.getAttribute("href")==="#"+e.target.id;a.classList.toggle("on",on);
+        if(on&&a.scrollIntoView&&innerWidth<560)a.parentNode.parentNode.scrollTo({left:a.offsetLeft-20,behavior:"smooth"});});}});},
+      {rootMargin:"-40% 0px -55% 0px"});
+    secs.forEach(function(s){io.observe(s);});
+  }
+  var top=document.getElementById("top");
+  addEventListener("scroll",function(){top.classList.toggle("show",scrollY>700);},{passive:true});
+})();
+/* test de repaso */
+(function(){
+  var DATA={"t1": [{"p": "LP.01", "q": "¿Qué ventaja aporta DDNS frente a un DNS estático?", "a": "El DHCP actualiza solo el registro DNS de cada equipo cada vez que le da una IP", "w": ["Asigna IPs fijas a todos los equipos", "Cifra las consultas DNS", "Sustituye al servidor DHCP"], "e": "Sin DDNS habría que cambiar los registros a mano cada vez que cambiara una IP. Con DDNS, el equipo siempre se encuentra por su nombre."}, {"p": "LP.01", "q": "¿Para qué sirve la clave TSIG en la práctica?", "a": "Para que BIND9 sepa que las actualizaciones dinámicas vienen de nuestro DHCP y no de un tercero", "w": ["Para cifrar las concesiones DHCP", "Para que los clientes Windows se unan al dominio", "Para firmar la zona con DNSSEC"], "e": "BIND9 y el DHCP comparten la misma clave; funciona como una contraseña compartida entre los dos servicios."}, {"p": "LP.01", "q": "¿Qué comando genera la clave TSIG DDNS_UPDATE?", "a": "ddns-confgen -k DDNS_UPDATE", "w": ["named-checkzone -k DDNS_UPDATE", "dhcpd -t DDNS_UPDATE", "rndc-confgen -a"], "e": "ddns-confgen devuelve el bloque key con el algoritmo y el secreto, que se guarda en ddns.key."}, {"p": "LP.01", "q": "¿Qué algoritmo usa la clave TSIG generada?", "a": "HMAC-SHA256", "w": ["AES-256", "RSA 2048", "MD5"], "e": "El bloque queda como key \"DDNS_UPDATE\" { algorithm hmac-sha256; secret \"...\"; };"}, {"p": "LP.01", "q": "¿Por qué se copia ddns.key a /etc/bind/ y también a /etc/dhcp/?", "a": "Porque los dos servicios necesitan exactamente la misma clave", "w": ["Para tener una copia de seguridad", "Porque BIND9 lee la clave de /etc/dhcp/", "Porque el DHCP genera la zona inversa"], "e": "Si las claves no coinciden, BIND9 rechaza las actualizaciones del DHCP."}, {"p": "LP.01", "q": "¿Qué permisos se dan a los ficheros ddns.key?", "a": "640: lee y escribe el propietario, lee el grupo y nadie más", "w": ["777: todos pueden leer y escribir", "600: solo el propietario", "644: todos pueden leerla"], "e": "La copia de BIND es root:bind (el grupo bind ejecuta named) y la del DHCP root:root."}, {"p": "LP.01", "q": "¿En qué fichero se declaran las zonas propias de BIND9?", "a": "/etc/bind/named.conf.local", "w": ["/etc/bind/named.conf.options", "/etc/dhcp/dhcpd.conf", "/etc/bind/db.empty"], "e": "named.conf.options tiene la configuración global; las zonas propias van en named.conf.local."}, {"p": "LP.01", "q": "¿Qué hace allow-update { key DDNS_UPDATE; } en las zonas?", "a": "Solo deja modificar la zona a quien tenga la clave DDNS_UPDATE", "w": ["Permite que cualquier equipo actualice la zona", "Envía notificaciones a servidores secundarios", "Bloquea todas las actualizaciones"], "e": "Así solo nuestro DHCP, que conoce la clave, puede añadir o cambiar registros."}, {"p": "LP.01", "q": "¿Cómo se llama la zona inversa de la red 172.16.0.0/16?", "a": "16.172.in-addr.arpa", "w": ["172.16.in-addr.arpa", "0.0.16.172.in-addr.arpa", "qian.local.arpa"], "e": "En la zona inversa los octetos de la red se escriben al revés, seguidos de in-addr.arpa."}, {"p": "LP.01", "q": "¿Qué registro de la zona inversa asocia 172.16.1.1 con server.qian.local?", "a": "PTR", "w": ["A", "MX", "CNAME"], "e": "PTR traduce IP → nombre. En la zona directa, el registro A hace lo contrario."}, {"p": "LP.01", "q": "¿Qué plantilla de BIND9 se copió para crear los ficheros de zona?", "a": "/etc/bind/db.empty", "w": ["/etc/bind/db.local", "/etc/bind/named.conf.default-zones", "/etc/bind/zones/db.template"], "e": "Se copia a /etc/bind/zones/db.qian.local y db.172.16, y luego se ajustan el SOA, el NS y los registros."}, {"p": "LP.01", "q": "¿Para qué se usa named-checkzone?", "a": "Para validar la sintaxis de una zona antes de ponerla en marcha", "w": ["Para reiniciar BIND9", "Para crear la zona inversa automáticamente", "Para ver las concesiones del DHCP"], "e": "Si todo está bien, devuelve OK."}, {"p": "LP.01", "q": "¿Por qué se crean enlaces simbólicos de las zonas en /var/cache/bind?", "a": "Porque BIND9 escribe allí las actualizaciones dinámicas, donde named tiene permiso de escritura", "w": ["Para hacer una copia de seguridad de las zonas", "Porque /etc/bind/zones se borra al reiniciar", "Para que el DHCP pueda leer las zonas"], "e": "named no escribe directamente en /etc/bind/zones; por eso se enlazan los ficheros con ln -s."}, {"p": "LP.01", "q": "¿Qué valor de ddns-update-style se usó en dhcpd.conf?", "a": "interim", "w": ["none", "ad-hoc", "static"], "e": "interim activa las actualizaciones dinámicas del DNS desde el DHCP."}, {"p": "LP.01", "q": "¿Qué indica ignore client-updates?", "a": "Que las actualizaciones del DNS las hace el servidor DHCP, no el cliente", "w": ["Que el cliente no recibe la IP", "Que se ignoran las concesiones estáticas", "Que el DHCP no responde a Windows"], "e": "El servidor controla el registro DNS de todos los equipos."}, {"p": "LP.01", "q": "¿Qué tiempos de concesión se configuraron?", "a": "600 s por defecto y 7200 s como máximo", "w": ["7200 s por defecto y 600 s como máximo", "1 hora y 1 día", "86400 s en los dos"], "e": "default-lease-time 600 y max-lease-time 7200."}, {"p": "LP.01", "q": "¿Qué hace la directiva authoritative en dhcpd.conf?", "a": "Hace que el servidor responda con autoridad sobre esta red", "w": ["Activa la zona inversa", "Limita el DHCP a la interfaz interna", "Obliga a usar la clave TSIG"], "e": "El servidor se declara el DHCP oficial de la red."}, {"p": "LP.01", "q": "¿Qué rango de IPs reparte el DHCP?", "a": "172.16.1.50 – 172.16.1.60", "w": ["172.16.1.1 – 172.16.1.50", "172.16.0.10 – 172.16.0.50", "192.168.10.10 – 192.168.10.50"], "e": "Dentro de la subred 172.16.0.0/255.255.0.0, con puerta de enlace 172.16.1.1."}, {"p": "LP.01", "q": "¿Para qué se pone INTERFACESv4=\"enp0s8\" en /etc/default/isc-dhcp-server?", "a": "Para que el DHCP solo atienda en la red interna y nunca en la interfaz de internet", "w": ["Para que el servidor reciba IP por DHCP", "Para activar el DDNS", "Para que enp0s8 salga a internet"], "e": "enp0s3 es la interfaz de NAT hacia internet; repartir IPs por ahí causaría problemas."}, {"p": "LP.01", "q": "¿Qué comando comprueba la sintaxis del DHCP antes de arrancarlo?", "a": "dhcpd -t", "w": ["named-checkzone", "systemctl test isc-dhcp-server", "dhclient -v"], "e": "Evita que un error de sintaxis impida arrancar el servicio."}, {"p": "LP.01", "q": "¿Qué IP fija tiene la interfaz interna del servidor?", "a": "172.16.1.1/16", "w": ["172.16.1.50/16", "192.168.1.1/24", "Ninguna, la recibe por DHCP"], "e": "Es la puerta de enlace, el DNS y el DHCP de toda la red interna; se configura en Netplan."}, {"p": "LP.01", "q": "¿Qué prueba demuestra que el DDNS registró al cliente Windows?", "a": "host W101 desde UD101 resuelve a la IP que le dio el DHCP", "w": ["ipconfig en W101 muestra una IP", "systemctl status bind9 está active", "named-checkzone devuelve OK"], "e": "El nombre W101 aparece en el DNS sin haberlo escrito nadie a mano. Al final, ping por nombre en los dos sentidos."}, {"p": "LP.02", "q": "¿Qué hace el SNAT?", "a": "Cambia la IP de origen de los paquetes que salen de la red privada por la IP pública del servidor", "w": ["Cambia la IP de destino de los paquetes que entran", "Asigna IPs a los clientes", "Resuelve nombres de dominio externos"], "e": "Así varios equipos comparten una IP pública; cuando vuelve la respuesta, se hace la traducción inversa."}, {"p": "LP.02", "q": "¿Qué diferencia hay entre masquerade y un SNAT normal?", "a": "masquerade toma automáticamente la IP que tenga en cada momento la interfaz de salida", "w": ["masquerade solo funciona con IPv6", "masquerade cambia la IP de destino", "No hay diferencia, son comandos distintos para lo mismo"], "e": "Por eso viene bien cuando esa IP puede cambiar, como enp0s3, que la recibe por DHCP."}, {"p": "LP.02", "q": "¿Qué framework sustituye a iptables en el kernel de Linux?", "a": "nftables", "w": ["ufw", "firewalld", "netplan"], "e": "Su herramienta de línea de comandos es nft."}, {"p": "LP.02", "q": "¿Cuál es la jerarquía de nftables?", "a": "Las reglas van dentro de cadenas y las cadenas dentro de tablas", "w": ["Las tablas van dentro de cadenas", "Las reglas van directamente en el kernel", "Las cadenas van dentro de reglas"], "e": "Primero se crea la tabla nat, luego la cadena postrouting y por último la regla."}, {"p": "LP.02", "q": "¿Qué valor tiene ip_forward por defecto en Ubuntu Server?", "a": "0, el reenvío está desactivado", "w": ["1, el reenvío está activado", "2, solo para IPv6", "No existe hasta instalar nftables"], "e": "Un equipo normal no necesita encaminar tráfico ajeno; un gateway sí."}, {"p": "LP.02", "q": "echo 1 > /proc/sys/net/ipv4/ip_forward activa el reenvío. ¿Cuál es su limitación?", "a": "No sobrevive a un reinicio", "w": ["Solo funciona para IPv6", "Desactiva el DNS", "Necesita reiniciar el servidor para aplicarse"], "e": "Para que sea permanente se pone net.ipv4.ip_forward=1 en /etc/sysctl.conf."}, {"p": "LP.02", "q": "¿Dónde se deja permanente el reenvío de paquetes?", "a": "En /etc/sysctl.conf con net.ipv4.ip_forward=1", "w": ["En /etc/nftables.conf", "En /etc/netplan/00-installer-config.yaml", "En /etc/default/isc-dhcp-server"], "e": "sysctl aplica ese valor en cada arranque."}, {"p": "LP.02", "q": "¿Qué comando crea la tabla para la traducción de direcciones?", "a": "nft add table nat", "w": ["nft create nat", "nft add chain nat", "iptables -t nat -A"], "e": "Se comprueba con nft list tables y se borra con nft delete table nat."}, {"p": "LP.02", "q": "¿En qué hook se engancha la cadena del SNAT?", "a": "postrouting", "w": ["prerouting", "input", "forward"], "e": "Es el punto justo antes de que el paquete salga por la interfaz, después de decidir el enrutamiento: el sitio correcto para cambiar la IP de origen."}, {"p": "LP.02", "q": "¿Qué prioridad se dio a la cadena postrouting?", "a": "100", "w": ["0", "-100", "1"], "e": "nft add chain nat postrouting { type nat hook postrouting priority 100 \\; }"}, {"p": "LP.02", "q": "En la regla de SNAT, ¿qué indica oifname \"enp0s3\"?", "a": "Que solo se enmascara lo que sale por la interfaz de internet", "w": ["Que solo se enmascara lo que entra por la red interna", "La interfaz donde escucha el DHCP", "La interfaz donde escucha el DNS"], "e": "Junto con ip saddr 172.16.0.0/16: lo que viene de la red interna y sale hacia internet."}, {"p": "LP.02", "q": "¿Para qué sirve counter en la regla masquerade?", "a": "Cuenta paquetes y bytes para comprobar que la regla se aplica", "w": ["Limita el número de conexiones", "Cuenta los clientes DHCP", "Registra el tráfico en un log"], "e": "El contador se ve con nft list table nat."}, {"p": "LP.02", "q": "Los clientes ya tenían internet, pero nslookup google.es daba SERVFAIL. ¿Por qué?", "a": "BIND9 era autoritativo solo para qian.local y no sabía resolver dominios de fuera", "w": ["Porque el SNAT bloqueaba el puerto 53", "Porque el DHCP no daba DNS", "Porque faltaba la clave TSIG"], "e": "No tenía forwarders configurados, así que no podía reenviar las consultas que no conocía."}, {"p": "LP.02", "q": "¿Cómo se arregló el SERVFAIL?", "a": "Con forwarders 8.8.8.8 y 1.1.1.1 en named.conf.options", "w": ["Añadiendo google.es a la zona qian.local", "Desactivando nftables", "Cambiando el DNS de los clientes a 127.0.0.1"], "e": "Lo que BIND9 no gestiona, lo reenvía a los DNS públicos de Google y Cloudflare."}, {"p": "LP.02", "q": "¿Qué problema tienen las reglas creadas con nft add?", "a": "Solo existen en memoria y se pierden al reiniciar", "w": ["No se aplican hasta reiniciar", "Solo funcionan con IPv6", "Borran las reglas anteriores"], "e": "Hay que volcarlas al fichero que carga el servicio nftables al arrancar."}, {"p": "LP.02", "q": "¿Qué comando guarda las reglas de forma persistente?", "a": "nft list ruleset > /etc/nftables.conf", "w": ["nft save nat", "nft list tables > /etc/sysctl.conf", "systemctl save nftables"], "e": "Sustituye la tabla inet filter de ejemplo que trae el fichero por defecto por la configuración real."}, {"p": "LP.02", "q": "¿Qué hace nft list ruleset?", "a": "Muestra todo lo cargado en el kernel: tablas, cadenas y reglas", "w": ["Muestra solo la tabla nat", "Borra todas las reglas", "Muestra las IPs de los clientes"], "e": "Equivale a listar todas las tablas a la vez."}, {"p": "LP.02", "q": "¿Qué falta para que las reglas se carguen solas en cada arranque?", "a": "systemctl enable nftables", "w": ["systemctl enable bind9", "netplan apply", "echo 1 > ip_forward"], "e": "El servicio nftables lee /etc/nftables.conf al arrancar."}], "t2": [{"p": "LP.03", "q": "¿Qué papel tiene Postfix en la práctica?", "a": "Es el MTA: envía y recibe el correo por SMTP", "w": ["Da acceso a los buzones por IMAP", "Es el webmail", "Es el cliente de escritorio"], "e": "Dovecot da el acceso a los buzones, Roundcube es el webmail y Thunderbird el cliente de escritorio."}, {"p": "LP.03", "q": "¿Qué tipo de configuración se eligió al instalar Postfix?", "a": "Sitio de Internet", "w": ["Solo local", "Sin configuración", "Satélite"], "e": "El correo se envía y recibe directamente por SMTP. El System mail name es qian.local."}, {"p": "LP.03", "q": "¿Dónde queda guardado el nombre del dominio de correo?", "a": "/etc/mailname", "w": ["/etc/hostname", "/etc/postfix/master.cf", "/etc/dovecot/dovecot.conf"], "e": "Si se cambia, hay que reiniciar Postfix."}, {"p": "LP.03", "q": "¿Por qué se añade 172.16.0.0/16 a mynetworks en main.cf?", "a": "Para que Postfix confíe en los clientes de la red local y les deje hacer relay", "w": ["Para que Postfix escuche en IPv6", "Para bloquear la red interna", "Para que Dovecot use Maildir"], "e": "Sin eso, Postfix no dejaría enviar correo a los equipos de la red."}, {"p": "LP.03", "q": "¿Para qué se descomenta auth_allow_cleartext = yes en 10-auth.conf?", "a": "Para permitir autenticarse en texto plano dentro de la red local", "w": ["Para obligar a usar TLS", "Para desactivar la autenticación", "Para usar el formato Maildir"], "e": "Es necesario para Roundcube y Thunderbird sin cifrado."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre mbox y Maildir?", "a": "mbox guarda todo el buzón en un fichero; Maildir guarda cada correo en un fichero aparte", "w": ["mbox es para IMAP y Maildir para POP3", "Maildir cifra los correos", "No hay diferencia"], "e": "Se pasa a mail_driver = maildir y mail_path = ~/Maildir. Los correos nuevos quedan en ~/Maildir/new/."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre POP3 e IMAP?", "a": "POP3 descarga el correo al cliente; IMAP lo deja en el servidor y sincroniza todos los clientes", "w": ["POP3 envía correo e IMAP lo recibe", "IMAP es más antiguo que POP3", "POP3 es cifrado e IMAP no"], "e": "Por eso lo que se ve en Roundcube también aparece en Thunderbird."}, {"p": "LP.03", "q": "¿Qué indica el registro MX de la zona qian.local?", "a": "Qué servidor recibe el correo del dominio", "w": ["El alias del webmail", "La IP del cliente Thunderbird", "El servidor DHCP"], "e": "Apunta a server.qian.local. Se comprueba con dig -t MX qian.local."}, {"p": "LP.03", "q": "¿Qué alias (CNAME) se crearon en la zona DNS?", "a": "pop3, imap, mail y smtp", "w": ["www, ftp y ns1", "correo y web", "mx1 y mx2"], "e": "Todos apuntan a server.qian.local. Gracias a ellos Thunderbird detecta solo los servidores."}, {"p": "LP.03", "q": "¿Por qué se instaló MySQL para Roundcube?", "a": "Roundcube necesita una base de datos para guardar su configuración", "w": ["Para guardar los correos", "Porque Postfix lo necesita", "Para el DNS"], "e": "El asistente de dbconfig-common crea la base de datos automáticamente."}, {"p": "LP.03", "q": "En round.conf, ¿para qué sirve el bloque <Directory /var/lib/roundcube> con Require all granted?", "a": "Para dar permiso de acceso al directorio y evitar el error 403", "w": ["Para activar HTTPS", "Para cambiar el puerto a 8080", "Para limitar el acceso a la red local"], "e": "El virtual host tiene ServerName correo.qian.local y DocumentRoot /var/lib/roundcube, y se activa con a2ensite."}, {"p": "LP.03", "q": "¿Qué valores se ponen en config.inc.php de Roundcube?", "a": "imap_host = 'localhost:143' y smtp_host = 'localhost:25'", "w": ["imap_host = 'localhost:110' y smtp_host = 'localhost:587'", "imap_host = '172.16.1.50' y smtp_host = '172.16.1.60'", "imap_host = 'mail.qian.local:993' y smtp_host = 'mail.qian.local:465'"], "e": "Roundcube corre en el mismo servidor que Dovecot y Postfix, así que apunta a localhost."}, {"p": "LP.04", "q": "¿Qué protocolo usa Ejabberd?", "a": "XMPP (Jabber)", "w": ["SIP", "IRC", "SMTP"], "e": "Es un protocolo abierto de mensajería instantánea."}, {"p": "LP.04", "q": "¿Cómo se instaló Ejabberd 23.01?", "a": "Descargando el .deb oficial de GitHub con wget e instalándolo con dpkg -i", "w": ["Con apt install ejabberd desde los repositorios de Ubuntu", "Con pip install ejabberd", "Compilándolo desde el código fuente"], "e": "wget del release 23.01 de processone/ejabberd y dpkg -i ejabberd*.deb."}, {"p": "LP.04", "q": "¿Dónde está el fichero principal de configuración de Ejabberd?", "a": "/opt/ejabberd/conf/ejabberd.yml", "w": ["/etc/ejabberd/ejabberd.conf", "/etc/default/ejabberd", "/var/lib/ejabberd/config.yml"], "e": "Ahí se configuran mod_muc y la acl del administrador."}, {"p": "LP.04", "q": "¿Para qué sirve mod_muc con host: muc.qian.local?", "a": "Para gestionar las salas de chat multiusuario en ese subdominio", "w": ["Para el panel web de administración", "Para cifrar los mensajes", "Para registrar usuarios"], "e": "MUC = multi-user chat (salas de conferencia)."}, {"p": "LP.04", "q": "¿Qué se define en el bloque acl de ejabberd.yml?", "a": "Al usuario admin como administrador del servidor", "w": ["La lista de puertos abiertos", "Los amigos de cada usuario", "La contraseña de todos los usuarios"], "e": "admin: user: \"admin\" le da privilegios de administración."}, {"p": "LP.04", "q": "¿Qué hace ejabberdctl register admin qian.local Cursos1?", "a": "Crea el usuario admin@qian.local con esa contraseña", "w": ["Reinicia el servidor", "Borra el usuario admin", "Muestra los usuarios conectados"], "e": "Sin ese usuario no se podría entrar al panel web."}, {"p": "LP.04", "q": "¿En qué puerto está el panel Ejabberd Web Admin?", "a": "5280", "w": ["5222", "8000", "1935"], "e": "Se entra en http://172.16.1.1:5280/admin."}, {"p": "LP.04", "q": "¿Qué puerto usan los clientes XMPP como Pidgin?", "a": "5222", "w": ["5280", "25", "143"], "e": "Se indica en la pestaña Avanzadas de la cuenta."}, {"p": "LP.04", "q": "¿Por qué en Pidgin se puso el servidor 172.16.1.1 en Avanzadas?", "a": "Porque el cliente Windows no resolvía el dominio por DNS", "w": ["Porque Pidgin no admite nombres", "Para usar el puerto 5280", "Para conectarse al panel web"], "e": "Sin eso, Pidgin no encontraba el servidor de qian.local."}, {"p": "LP.04", "q": "¿Qué hay que hacer para que cristina y daniel se vean conectados en Pidgin?", "a": "Añadirse como amigos y que el otro autorice la solicitud, en los dos sentidos", "w": ["Nada, se ven automáticamente", "Crear una sala con mod_muc", "Reiniciar Ejabberd"], "e": "Amigos → Añadir un amigo con el JID del otro usuario (daniel@qian.local)."}, {"p": "LP.05", "q": "¿Qué hace Icecast2?", "a": "Recibe una fuente de audio y la reparte en streaming a todos los oyentes", "w": ["Descarga canciones de YouTube", "Convierte el audio a Ogg", "Reproduce el audio en el servidor"], "e": "La fuente aquí es ffmpeg; los oyentes, el navegador, VLC o Audacious."}, {"p": "LP.05", "q": "¿En qué puerto escucha Icecast2 en la práctica?", "a": "8000", "w": ["1935", "8080", "5222"], "e": "Se configura en el bloque <listen-socket> de icecast.xml, junto con la dirección 172.16.1.1."}, {"p": "LP.05", "q": "¿Por qué se pone ENABLE=true en /etc/default/icecast2?", "a": "Porque en Ubuntu el servicio viene deshabilitado por defecto", "w": ["Para activar el modo administrador", "Para abrir el puerto en el firewall", "Para habilitar el formato Ogg"], "e": "Después se arranca con systemctl enable --now icecast2."}, {"p": "LP.05", "q": "¿Qué hace systemctl enable --now icecast2?", "a": "Lo habilita en el arranque y lo inicia en el mismo comando", "w": ["Solo lo inicia una vez", "Solo lo habilita para el próximo arranque", "Lo reinicia"], "e": "--now une enable y start."}, {"p": "LP.05", "q": "¿Qué contraseñas se configuran en icecast.xml?", "a": "Las de fuente (source), relay y administrador", "w": ["Las de los oyentes", "La del usuario root", "La de yt-dlp"], "e": "La de fuente es la que usa ffmpeg para emitir."}, {"p": "LP.05", "q": "¿Qué hace la opción -x de yt-dlp?", "a": "Extrae solo el audio del vídeo", "w": ["Descarga en máxima calidad de vídeo", "Borra el fichero original", "Emite el audio al servidor"], "e": "Con --audio-format vorbis se convierte a Ogg Vorbis y se genera cancion.ogg."}, {"p": "LP.05", "q": "En ffmpeg, ¿qué hace la opción -re?", "a": "Lee el fichero a su velocidad real, como una emisión en directo", "w": ["Recodifica el audio", "Repite el fichero en bucle", "Reduce la calidad"], "e": "Sin -re, ffmpeg enviaría el fichero entero lo más rápido posible."}, {"p": "LP.05", "q": "En icecast://source:Cursos1@172.16.1.1:8000/stream.ogg, ¿qué es /stream.ogg?", "a": "El mountpoint: la ruta del stream dentro del servidor", "w": ["El nombre del fichero en el disco del cliente", "El usuario de Icecast", "El puerto"], "e": "Los clientes lo escuchan en http://172.16.1.1:8000/stream.ogg."}, {"p": "LP.05", "q": "¿Dónde se ve en el navegador el mountpoint disponible?", "a": "En http://172.16.1.1:8000/status.xsl", "w": ["En http://172.16.1.1:5280/admin", "En http://172.16.1.1/roundcube", "En rtmp://172.16.1.1/live/stream"], "e": "Desde esa página se puede escuchar el stream con el reproductor integrado."}, {"p": "LP.06", "q": "¿Qué protocolo y puerto usa el servidor de vídeo?", "a": "RTMP en el puerto 1935", "w": ["HTTP en el puerto 8000", "XMPP en el puerto 5222", "RTMP en el puerto 8080"], "e": "Los clientes se conectan a rtmp://172.16.1.1/live/stream."}, {"p": "LP.06", "q": "¿Qué paquete añade a NGINX la función de streaming RTMP?", "a": "libnginx-mod-rtmp", "w": ["icecast2", "nginx-extras-video", "ffmpeg"], "e": "Se instala con apt install nginx libnginx-mod-rtmp."}, {"p": "LP.06", "q": "¿Dónde va el bloque rtmp en nginx.conf?", "a": "Al final del fichero, fuera del bloque http", "w": ["Dentro del bloque http", "En sites-available/default", "En /etc/default/nginx"], "e": "rtmp { server { listen 1935; application live { live on; } } }. Es un servicio distinto de la web."}, {"p": "LP.06", "q": "¿Qué comando comprueba la sintaxis de NGINX antes de reiniciarlo?", "a": "nginx -t", "w": ["nginx -V", "systemctl check nginx", "named-checkzone"], "e": "Responde syntax is ok / test is successful."}, {"p": "LP.06", "q": "¿Por qué se movió el sitio web por defecto de NGINX al puerto 8080?", "a": "Para evitar conflictos con el puerto 80", "w": ["Porque RTMP usa el 80", "Porque Icecast usa el 8080", "Porque VLC solo lee el 8080"], "e": "Se cambia en /etc/nginx/sites-available/default."}, {"p": "LP.06", "q": "En rtmp://172.16.1.1/live/stream, ¿qué es live?", "a": "La aplicación definida en nginx.conf donde se publica el directo", "w": ["El nombre del fichero de vídeo", "El usuario de NGINX", "El códec de vídeo"], "e": "La URL es rtmp://IP/aplicación/nombre_del_stream."}, {"p": "LP.06", "q": "¿Por qué yt-dlp descarga el vídeo en avc1 (H.264) y el audio en mp4a (AAC)?", "a": "Porque son códecs que admite FLV/RTMP y así se puede emitir sin recodificar", "w": ["Porque son los únicos que tiene YouTube", "Porque Icecast solo admite esos", "Porque así ocupa menos que en Ogg"], "e": "Con -c copy, ffmpeg envía el vídeo tal cual, sin volver a codificarlo."}, {"p": "LP.06", "q": "¿Qué hace -f flv en ffmpeg -re -i laquinta.mp4 -c copy -f flv rtmp://...?", "a": "Empaqueta la salida en formato FLV, el que se usa para enviar por RTMP", "w": ["Convierte el vídeo a Flash para el navegador", "Baja la calidad del vídeo", "Guarda una copia en el servidor"], "e": "-re envía al ritmo real y -c copy no recodifica."}, {"p": "LP.06", "q": "¿Qué se comprobó al conectar a la vez Ubuntu Desktop y Windows 11 a la misma URL?", "a": "Que el servidor admite varios clientes simultáneos", "w": ["Que RTMP solo admite un cliente", "Que hace falta un stream por cliente", "Que Windows no reproduce RTMP"], "e": "NGINX-RTMP reparte el mismo directo a todos los clientes conectados."}]};
+  var NAMES={t1:"Semana 1 · LP.01 – LP.02",t2:"Semana 2 · LP.03 – LP.06"};var PFX="srv_";
+  var box=document.getElementById("qz"),pick=document.getElementById("qzPick");
+  var st=null;
+  function h(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function getBest(t){try{return localStorage.getItem("qz_best_"+PFX+t);}catch(e){return null;}}
+  function setBest(t,v){try{var b=+getBest(t)||0;if(v>b)localStorage.setItem("qz_best_"+PFX+t,v);}catch(e){}}
+  function paintBest(){["t1","t2"].forEach(function(t){var b=getBest(t),el=document.querySelector('[data-best="'+t+'"]');el.innerHTML=b?"mejor<br>"+b+"%":"40<br>preguntas";});}
+  paintBest();
+  function start(t,only){
+    var qs=only||DATA[t];
+    if(document.getElementById("qzShuffle").checked)qs=shuf(qs);
+    var mix=document.getElementById("qzShuffleA").checked;
+    st={t:t,qs:qs.map(function(q){var o=[q.a].concat(q.w);return{d:q,o:mix?shuf(o):o};}),i:0,ok:0,bad:0,fails:[],partial:!!only};
+    [].forEach.call(pick.children,function(b){b.setAttribute("aria-pressed",b.dataset.t===t);});
+    draw();box.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function draw(){
+    var x=st.qs[st.i],n=st.qs.length;
+    box.innerHTML='<div class="qz-card"><div class="qz-top"><span>Pregunta '+(st.i+1)+' / '+n+(st.partial?' · solo falladas':'')+'</span><span class="qz-tag">'+h(x.d.p)+'</span><span class="qz-score"><span class="g">✓ '+st.ok+'</span> &nbsp; <span class="r">✗ '+st.bad+'</span></span></div>'+
+      '<div class="qz-bar"><i style="width:'+(st.i/n*100)+'%"></i></div>'+
+      '<div class="qz-q">'+h(x.d.q)+'</div><div class="qz-ans">'+
+      x.o.map(function(o,k){return '<button type="button" class="qz-a" data-k="'+k+'"><span class="k">'+"ABCD"[k]+'</span><span>'+h(o)+'</span></button>';}).join("")+
+      '</div><div id="qzFb"></div><div class="qz-nav"><button type="button" class="btn ghost" data-act="exit">Salir</button><span class="qz-hint">teclas 1-4 para responder · Enter para seguir</span><button type="button" class="btn primary" data-act="next" hidden>'+(st.i+1<n?'Siguiente →':'Ver resultado')+'</button></div></div>';
+    st.answered=false;
+  }
+  function answer(k){
+    if(st.answered)return; st.answered=true;
+    var x=st.qs[st.i],chosen=x.o[k],right=chosen===x.d.a;
+    [].forEach.call(box.querySelectorAll(".qz-a"),function(b,i){b.disabled=true;
+      if(x.o[i]===x.d.a)b.classList.add("ok");else if(i===k)b.classList.add("bad");else b.classList.add("dim");});
+    if(right)st.ok++;else{st.bad++;st.fails.push({d:x.d,y:chosen});}
+    document.getElementById("qzFb").innerHTML='<div class="qz-fb '+(right?'g':'r')+'"><strong>'+(right?'¡Correcto!':'Incorrecto')+'</strong>'+(right?'':'La respuesta correcta es: <b style="color:var(--fg)">'+h(x.d.a)+'</b><br>')+h(x.d.e)+'</div>';
+    box.querySelector(".qz-score").innerHTML='<span class="g">✓ '+st.ok+'</span> &nbsp; <span class="r">✗ '+st.bad+'</span>';
+    var nb=box.querySelector('[data-act="next"]');nb.hidden=false;nb.focus({preventScroll:true});
+  }
+  function result(){
+    var n=st.qs.length,pct=Math.round(st.ok/n*100);
+    if(!st.partial)setBest(st.t,pct);paintBest();
+    var by={};st.qs.forEach(function(x){by[x.d.p]=by[x.d.p]||[0,0];by[x.d.p][1]++;});
+    st.qs.forEach(function(x){if(!st.fails.some(function(f){return f.d===x.d;}))by[x.d.p][0]++;});
+    var msg=pct>=90?"¡Lo tienes dominado!":pct>=70?"Muy bien, repasa las falladas y listo.":pct>=50?"Aprobado, pero repasa las prácticas con más fallos.":"Toca repasar el resumen y volver a intentarlo.";
+    var keys=Object.keys(by).sort();
+    box.innerHTML='<div class="qz-card qz-res"><div class="qz-top" style="justify-content:center"><span>'+h(NAMES[st.t])+(st.partial?' · solo falladas':'')+'</span></div>'+
+      '<div class="qz-big">'+pct+'%</div><p><b style="color:var(--fg)">'+st.ok+' de '+n+'</b> correctas · '+msg+'</p>'+
+      '<div class="qz-break">'+keys.map(function(p){return '<div><b>'+by[p][0]+'/'+by[p][1]+'</b>'+h(p)+'</div>';}).join("")+'</div>'+
+      '<div class="qz-nav"><button type="button" class="btn primary" data-act="again">Repetir test</button>'+(st.fails.length?'<button type="button" class="btn ghost" data-act="fails">Repetir las '+st.fails.length+' falladas</button>':'')+'<button type="button" class="btn ghost" data-act="other">Hacer el otro test</button></div>'+
+      (st.fails.length?'<div class="qz-fail"><h3>Preguntas falladas</h3>'+st.fails.map(function(f){return '<article><div class="fq">'+h(f.d.p)+' · '+h(f.d.q)+'</div><div class="fy">✗ Tu respuesta: '+h(f.y)+'</div><div class="fa">✓ '+h(f.d.a)+'</div><div class="fe">'+h(f.d.e)+'</div></article>';}).join("")+'</div>':'')+'</div>';
+    box.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  pick.addEventListener("click",function(e){var b=e.target.closest(".qz-opt");if(b)start(b.dataset.t);});
+  box.addEventListener("click",function(e){
+    var a=e.target.closest(".qz-a");if(a){answer(+a.dataset.k);return;}
+    var b=e.target.closest("[data-act]");if(!b)return;
+    var act=b.dataset.act;
+    if(act==="next"){st.i++;if(st.i<st.qs.length)draw();else result();}
+    else if(act==="exit"){if(st.i===0&&!st.answered||confirm("¿Salir del test? Se perderá el progreso.")){box.innerHTML="";[].forEach.call(pick.children,function(x){x.setAttribute("aria-pressed","false");});st=null;}}
+    else if(act==="again")start(st.t);
+    else if(act==="fails")start(st.t,st.fails.map(function(f){return f.d;}));
+    else if(act==="other")start(st.t==="t1"?"t2":"t1");
+  });
+  document.addEventListener("keydown",function(e){
+    if(!st||!box.querySelector(".qz-a")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+    var k="1234".indexOf(e.key);if(k<0)k="abcd".indexOf(e.key.toLowerCase());
+    if(k>-1&&!st.answered){answer(k);e.preventDefault();}
+    else if(e.key==="Enter"&&st.answered){var nb=box.querySelector('[data-act="next"]');if(nb){nb.click();e.preventDefault();}}
+  });
+})();
+</script>
+</body>
+</html>
