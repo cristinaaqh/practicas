@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prácticas IPS y Wazuh · Cristina Qian Huang</title>
-<meta name="description" content="Resúmenes y tests de las prácticas IPS (pfSense, Squid, OpenVPN, Suricata, WireGuard) y Wazuh de Cristina Qian Huang.">
+<title>Prácticas ASIR 2.º · Cristina Qian Huang</title>
+<meta name="description" content="Resúmenes y tests de repaso de las prácticas de 2.º de ASIR de Cristina Qian Huang, por evaluación: servicios de red e Internet, pfSense, VPN, Suricata y Wazuh.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -242,89 +242,698 @@ footer a{color:var(--muted)}
 }
 @media print{nav,.bg,.top,.stage,.cta,.quiz-sec{display:none}body{background:#fff;color:#000}.doc{break-inside:auto}}
 </style>
+<style>
+/* evaluaciones */
+.pages button{font-family:var(--mono);font-size:12px;cursor:pointer;color:var(--muted);background:transparent;padding:4px 11px;border-radius:999px;border:1px solid var(--line);transition:all .25s}
+.pages button:hover{color:var(--fg);border-color:var(--accent)}
+.pages button.cur{color:#fff;background:linear-gradient(120deg,var(--accent),var(--accent-2));border-color:transparent}
+.ev-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ev-opt{display:flex;align-items:center;gap:16px;text-align:left;padding:22px;border-radius:20px;cursor:pointer;font:inherit;color:var(--fg);
+  background:color-mix(in oklab,var(--surface) 88%,transparent);border:1px solid var(--line);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .3s}
+.ev-opt:hover{transform:translateY(-4px);border-color:var(--c-line)}
+.ev-opt[aria-pressed="true"]{background:linear-gradient(135deg,#4c1d95,var(--c) 60%,#a855f7);color:#fff;border-color:transparent;transform:translateY(-6px) perspective(700px) rotateX(8deg);box-shadow:0 26px 46px -20px var(--c)}
+.ev-num{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:26px;background:var(--c-soft);color:var(--c-ink)}
+.ev-opt[aria-pressed="true"] .ev-num{background:rgba(255,255,255,.2);color:#fff}
+.ev-opt small{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.ev-opt b{display:block;font-family:var(--display);font-size:22px;line-height:1.2;margin:2px 0 4px}
+.ev-opt span.d{display:block;font-size:14px;opacity:.85}
+.ev-opt .chev{flex:none;margin-left:auto;width:12px;height:12px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.6}
+.eval{display:flex;flex-direction:column;gap:88px}
+.eval[hidden]{display:none}
+.ev-banner{position:relative;border-radius:22px;padding:clamp(22px,4vw,40px);overflow:hidden;color:#f5f0ff;
+  background:linear-gradient(130deg,#4c1d95,var(--c) 50%,#7e22ce);background-size:180% 180%;animation:flow 14s ease-in-out infinite;box-shadow:0 40px 80px -40px var(--c)}
+@keyframes flow{50%{background-position:100% 100%}}
+.ev-banner::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at 85% 10%,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
+.ev-banner>*{position:relative;z-index:1}
+.ev-banner .tag{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:999px;display:inline-block}
+.ev-banner h2{font-family:var(--display);font-size:clamp(32px,5vw,54px);letter-spacing:-.025em;margin:14px 0 8px;color:#fff}
+.ev-banner p{color:#e9ddff;max-width:62ch;margin:0}
+.ev-banner .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ev-banner .row a{font-family:var(--mono);font-size:12px;color:#fff;text-decoration:none;padding:5px 11px;border-radius:9px;background:rgba(20,8,40,.28);border:1px solid rgba(255,255,255,.25);transition:background .2s}
+.ev-banner .row a:hover{background:rgba(255,255,255,.2)}
+nav ul li[hidden]{display:none}
+@media (max-width:700px){.ev-pick{grid-template-columns:1fr}.ev-opt[aria-pressed="true"]{transform:translateY(-3px)}.eval{gap:64px}}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
   <nav aria-label="Secciones">
     <div class="nav-top">
-      <a class="host" href="https://cristinaqian.es"><span class="led" aria-hidden="true"></span>cristina@practicas:~/ips$</a>
-      <div class="pages"><a href="./" class="cur">IPS y Wazuh</a><a href="servicios.html" class="">Servicios de red</a></div>
-      <label class="search"><span>grep</span><input id="q" type="search" placeholder="buscar: puerto, comando, fichero…" autocomplete="off" aria-label="Buscar en los resúmenes"></label>
+      <a class="host" href="https://cristinaqian.es"><span class="led" aria-hidden="true"></span>cristina@practicas:~$</a>
+      <div class="pages" role="group" aria-label="Evaluación">
+        <button type="button" class="evtab" data-ev="1">1ª evaluación</button>
+        <button type="button" class="evtab" data-ev="2">2ª evaluación</button>
+      </div>
+      <label class="search"><span>grep</span><input id="q" type="search" placeholder="buscar: puerto, comando, fichero…" autocomplete="off" aria-label="Buscar en los resúmenes de esta evaluación"></label>
     </div>
     <ul id="nav">
-      <li><a class="tlink" href="#test">✎ test</a></li>
-      <li><a href="#mapa-de-la-red">mapa</a></li>
-      <li><a href="#ips01">ips.01</a></li>
-      <li><a href="#ips02">ips.02</a></li>
-      <li><a href="#ips03">ips.03</a></li>
-      <li><a href="#ips04">ips.04</a></li>
-      <li><a href="#ips05">ips.05</a></li>
-      <li><a href="#ips06">ips.06</a></li>
-      <li><a href="#ips07">ips.07</a></li>
-      <li><a href="#ips08">ips.08</a></li>
-      <li><a href="#ips09">ips.09</a></li>
-      <li><a href="#wz01">wz.01</a></li>
-      <li><a href="#resumen-de-puertos-y-comparativas">puertos</a></li>
-      <li><a href="#resumen-rapido">resumen</a></li>
+      <li data-ev="1"><a class="tlink" href="#test-ev1">✎ test</a></li>
+      <li data-ev="1"><a href="#ev1-mapa-de-la-red">mapa</a></li>
+      <li data-ev="1"><a href="#lp01">lp.01</a></li>
+      <li data-ev="1"><a href="#lp02">lp.02</a></li>
+      <li data-ev="1"><a href="#lp03">lp.03</a></li>
+      <li data-ev="1"><a href="#lp04">lp.04</a></li>
+      <li data-ev="1"><a href="#lp05">lp.05</a></li>
+      <li data-ev="1"><a href="#lp06">lp.06</a></li>
+      <li data-ev="1"><a href="#ev1-resumen-de-puertos-y-comparativas">puertos</a></li>
+      <li data-ev="1"><a href="#ev1-resumen-rapido">resumen</a></li>
+      <li data-ev="2"><a class="tlink" href="#test-ev2">✎ test</a></li>
+      <li data-ev="2"><a href="#ev2-mapa-de-la-red">mapa</a></li>
+      <li data-ev="2"><a href="#ips01">ips.01</a></li>
+      <li data-ev="2"><a href="#ips02">ips.02</a></li>
+      <li data-ev="2"><a href="#ips03">ips.03</a></li>
+      <li data-ev="2"><a href="#ips04">ips.04</a></li>
+      <li data-ev="2"><a href="#ips05">ips.05</a></li>
+      <li data-ev="2"><a href="#ips06">ips.06</a></li>
+      <li data-ev="2"><a href="#ips07">ips.07</a></li>
+      <li data-ev="2"><a href="#ips08">ips.08</a></li>
+      <li data-ev="2"><a href="#ips09">ips.09</a></li>
+      <li data-ev="2"><a href="#wz01">wz.01</a></li>
+      <li data-ev="2"><a href="#ev2-resumen-de-puertos-y-comparativas">puertos</a></li>
+      <li data-ev="2"><a href="#ev2-resumen-rapido">resumen</a></li>
     </ul>
   </nav>
 
   <header class="hero" data-c="violeta">
     <div>
-      <div class="eyebrow">ASIR 2.º · Seguridad perimetral</div>
-      <div class="name3d"><h1 aria-label="Prácticas IPS y Wazuh"><span class="ln" aria-hidden="true">Prácticas IPS</span><span class="ln grad" aria-hidden="true">y Wazuh</span></h1></div>
-      <p class="lede">Resúmenes de las prácticas de pfSense: qué se configuró, por qué se hizo así y cómo se comprobó. Firewall, DMZ, NAT, proxy, VPN, IDS y SIEM.</p>
+      <div class="eyebrow">ASIR 2.º · Resúmenes y tests</div>
+      <div class="name3d"><h1 aria-label="Prácticas ASIR 2.º"><span class="ln" aria-hidden="true">Prácticas</span><span class="ln grad" aria-hidden="true">ASIR 2.º</span></h1></div>
+      <p class="lede">Resúmenes y tests de repaso de mis prácticas, organizados por evaluación: qué se configuró, por qué se hizo así y cómo se comprobó.</p>
       <div class="chips" aria-label="Tecnologías">
-        <a class="chip" data-c="violeta" href="#ips01">pfSense</a><a class="chip" data-c="indigo" href="#ips03">NAT</a><a class="chip" data-c="fucsia" href="#ips04">Squid</a><a class="chip" data-c="azul" href="#ips06">OpenVPN</a><a class="chip" data-c="rosa" href="#ips07">RADIUS</a><a class="chip" data-c="purpura" href="#ips08">Suricata</a><a class="chip" data-c="naranja" href="#ips09">WireGuard</a><a class="chip" data-c="esmeralda" href="#wz01">Wazuh</a>
+        <a class="chip" data-c="violeta" href="#lp01">DDNS</a><a class="chip" data-c="indigo" href="#lp02">nftables</a><a class="chip" data-c="fucsia" href="#lp03">Postfix</a><a class="chip" data-c="azul" href="#lp04">Ejabberd</a><a class="chip" data-c="rosa" href="#lp06">NGINX-RTMP</a><a class="chip" data-c="purpura" href="#ips01">pfSense</a><a class="chip" data-c="naranja" href="#ips04">Squid</a><a class="chip" data-c="esmeralda" href="#ips06">OpenVPN</a><a class="chip" data-c="cian" href="#ips08">Suricata</a><a class="chip" data-c="violeta" href="#wz01">Wazuh</a>
       </div>
       <div class="cta">
-        <a class="btn primary" href="#ips01">Empezar por IPS.01</a>
-        <a class="btn ghost" href="#test">Hacer el test</a>
-        <a class="btn ghost" href="#resumen-rapido">Resumen rápido</a>
+        <a class="btn primary" href="#ev1">1ª evaluación</a>
+        <a class="btn ghost" href="#ev2">2ª evaluación</a>
         <a class="btn ghost" href="https://cristinaqian.es">← Portfolio</a>
       </div>
     </div>
     <div class="stage">
       <div class="cube-wrap" aria-hidden="true"><div class="cube">
-        <div class="face"><b>10</b>Prácticas</div>
-        <div class="face"><b>4</b>Redes</div>
-        <div class="face"><b>3</b>Túneles</div>
-        <div class="face"><b>6</b>Reglas IDS</div>
-        <div class="face"><b>20</b>Puertos</div>
+        <div class="face"><b>16</b>Prácticas</div>
+        <div class="face"><b>2</b>Evaluaciones</div>
+        <div class="face"><b>4</b>Tests</div>
+        <div class="face"><b>160</b>Preguntas</div>
+        <div class="face"><b>30+</b>Puertos</div>
         <div class="face"><b>1</b>SIEM</div>
       </div></div>
-      <div class="term" aria-label="Mapa de la red">
-        <div class="term-bar"><i></i><i></i><i></i><span>ssh cristina@pfsense.qian.lan</span></div>
-<div class="term-out"><span class="p">$</span> show interfaces
-<span class="k">WAN </span> em0  172.16.19.112/22   <span class="d">puente</span>
-<span class="k">LAN </span> em1  192.168.10.1/24    <span class="d">DC01 .2</span>
-<span class="k">DMZ </span> em2  192.168.20.1/24    <span class="d">serverdmz .2</span>
-<span class="k">SIEM</span> em3  192.168.30.1/24    <span class="d">wazuh .2</span>
-<span class="p">$</span> show vpn
-<span class="k">openvpn</span>   1.1.1.0/24   udp/1194
-<span class="k">radius </span>   1.1.2.0/24   udp/1195
-<span class="k">wg0    </span>   10.100.0.0/24 udp/51820
-<span class="d">status: 200 OK · dominio qian.lan</span></div>
+      <div class="term" aria-label="Índice de prácticas">
+        <div class="term-bar"><i></i><i></i><i></i><span>ssh cristina@practicas</span></div>
+<div class="term-out"><span class="p">$</span> tree -L 2 practicas/
+<span class="k">1ª evaluación/</span>  <span class="d">servicios de red</span>
+  LP.01 ddns + dhcp      LP.04 ejabberd
+  LP.02 nftables snat    LP.05 icecast2
+  LP.03 correo           LP.06 nginx-rtmp
+<span class="k">2ª evaluación/</span>  <span class="d">ips y wazuh</span>
+  IPS.01 – IPS.05  pfsense · dmz · nat · squid
+  IPS.06 – IPS.09  openvpn · radius · suricata · wg
+  WZ.01            wazuh manager
+<span class="d">16 prácticas · 4 tests · 160 preguntas</span></div>
       </div>
     </div>
   </header>
-  <section id="test" class="quiz-sec" data-c="fucsia">
-    <div class="sec-head"><span class="port">TEST</span><h2>Test de repaso</h2><p class="sub-l">80 preguntas sacadas de los resúmenes, en dos bloques de 40. Corrige al momento, explica cada respuesta y al final puedes repetir solo las que has fallado.</p></div>
-    <div class="qz-pick" id="qzPick">
-      <button type="button" class="qz-opt" data-t="t1" aria-pressed="false"><span class="qz-num">1</span><span><b>IPS.01 – IPS.06</b><small>pfSense · DMZ · NAT · Squid · SquidGuard · OpenVPN</small></span><span class="best" data-best="t1"></span></button>
-      <button type="button" class="qz-opt" data-t="t2" aria-pressed="false"><span class="qz-num">2</span><span><b>IPS.07 – WZ.01</b><small>RADIUS · Suricata · WireGuard · Wazuh</small></span><span class="best" data-best="t2"></span></button>
+
+  <section id="evaluaciones" class="ev-sec" data-c="fucsia">
+    <div class="sec-head"><span class="port">EVAL</span><h2>Elige evaluación</h2></div>
+    <div class="ev-pick">
+      <button type="button" class="ev-opt" data-ev="1" data-c="fucsia" aria-pressed="false"><span class="ev-num">1ª</span><span><small>1ª evaluación</small><b>Servicios de red e Internet</b><span class="d">6 prácticas · 2 tests · 80 preguntas</span></span><span class="chev" aria-hidden="true"></span></button>
+      <button type="button" class="ev-opt" data-ev="2" data-c="violeta" aria-pressed="false"><span class="ev-num">2ª</span><span><small>2ª evaluación</small><b>IPS y Wazuh</b><span class="d">10 prácticas · 2 tests · 80 preguntas</span></span><span class="chev" aria-hidden="true"></span></button>
     </div>
-    <div class="qz-cfg">
-      <label><input type="checkbox" id="qzShuffle" checked> preguntas en orden aleatorio</label>
-      <label><input type="checkbox" id="qzShuffleA" checked> mezclar respuestas</label>
-    </div>
-    <div id="qz" aria-live="polite"></div>
   </section>
 
-  <section id="mapa-de-la-red" data-c="violeta" class="sec">
-    <div class="sec-head"><span class="port">PORT 01</span><h2>Mapa de la red</h2></div>
-    <div class="doc"><p>pfSense está en el centro y separa cuatro redes. En cada una, pfSense es la IP <code>.1</code> y hace de puerta de enlace, DNS y DHCP. Cada red interna es una "Red interna" de VirtualBox, porque así las máquinas solo se ven a través de pfSense.</p>
+  <div class="eval" id="ev1" data-ev="1">
+    <div class="ev-banner" data-c="fucsia">
+      <span class="tag">1ª evaluación</span>
+      <h2>Servicios de red e Internet</h2>
+      <p>Seis prácticas sobre Ubuntu Server: DHCP con DNS dinámico, gateway con nftables, correo, mensajería instantánea y streaming de audio y vídeo.</p>
+      <div class="row"><a href="#lp01">LP.01 · DDNS + DHCP</a><a href="#lp02">LP.02 · nftables + SNAT</a><a href="#lp03">LP.03 · Servidor de correo</a><a href="#lp04">LP.04 · Mensajería instantánea</a><a href="#lp05">LP.05 · Streaming de audio</a><a href="#lp06">LP.06 · Streaming de vídeo</a></div>
+    </div>
+    <section id="test-ev1" class="quiz-sec" data-c="fucsia" data-quiz="ev1">
+      <div class="sec-head"><span class="port">TEST</span><h2>Test de repaso</h2><p class="sub-l">Dos tests de 40 preguntas sacadas de los resúmenes de la 1ª evaluación. Corrige al momento, explica cada respuesta y al final puedes repetir solo las que has fallado.</p></div>
+      <div class="qz-pick">
+        <button type="button" class="qz-opt" data-t="t1" aria-pressed="false"><span class="qz-num">1</span><span><b>Semana 1 · LP.01 – LP.02</b><small>DDNS + DHCP · nftables + SNAT</small></span><span class="best" data-best="t1"></span></button>
+        <button type="button" class="qz-opt" data-t="t2" aria-pressed="false"><span class="qz-num">2</span><span><b>Semana 2 · LP.03 – LP.06</b><small>Correo · Mensajería · Audio · Vídeo</small></span><span class="best" data-best="t2"></span></button>
+      </div>
+      <div class="qz-cfg">
+        <label><input type="checkbox" class="qz-shq" checked> preguntas en orden aleatorio</label>
+        <label><input type="checkbox" class="qz-sha" checked> mezclar respuestas</label>
+      </div>
+      <div class="qz-box" aria-live="polite"></div>
+    </section>
+
+    <section id="ev1-mapa-de-la-red" data-c="violeta" class="sec">
+      <div class="sec-head"><span class="port">PORT 01</span><h2>Mapa de la red</h2></div>
+      <div class="doc"><p>Las seis prácticas comparten el mismo escenario: un Ubuntu Server hace de servidor para toda la red interna y los clientes lo usan para red, nombres, correo, chat y streaming. El servidor siempre es la <code>172.16.1.1</code> y el dominio es <code>qian.local</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Equipo</th>
+<th>Rol</th>
+<th>Red</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu Server 22.04 (<code>server.qian.local</code>)</td>
+<td>Servidor de todo: DHCP, DNS, gateway, correo, chat, streaming</td>
+<td><code>enp0s3</code>: NAT hacia internet · <code>enp0s8</code>: <code>172.16.1.1/16</code> fija</td>
+</tr>
+<tr>
+<td>Ubuntu Desktop 22.04 (UD101)</td>
+<td>Cliente</td>
+<td>IP por DHCP del rango <code>172.16.1.50</code>–<code>172.16.1.60</code></td>
+</tr>
+<tr>
+<td>Windows 10 / 11 (W101)</td>
+<td>Cliente</td>
+<td>IP por DHCP del rango <code>172.16.1.50</code>–<code>172.16.1.60</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Red interna:</strong> <code>172.16.0.0/16</code>, una red de clase B. Zona inversa: <code>16.172.in-addr.arpa</code>.</li>
+<li><strong>Usuarios de las pruebas:</strong> <code>cristina</code> y <code>daniel</code> (correo y chat), <code>admin</code> (Ejabberd). Contraseña <code>Cursos1</code>.</li>
+<li><strong>Semana 1:</strong> LP.01 y LP.02 montan la base de la red (direcciones, nombres y salida a internet). <strong>Semana 2:</strong> LP.03 a LP.06 montan servicios encima.</li>
+</ul></div>
+    </section>
+    <section id="lp01" data-c="indigo" class="sec">
+      <div class="sec-head"><span class="port">PORT 02</span><h2>DDNS + DHCP</h2><span class="pcode">LP.01</span></div>
+      <div class="doc"><p>Un servidor DHCP (isc-dhcp-server) reparte la configuración de red a los clientes y, cada vez que da una IP, actualiza él mismo el DNS (BIND9). Así cada equipo se puede encontrar siempre por su nombre aunque su IP cambie.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>DHCP:</strong> asigna automáticamente IP, máscara, puerta de enlace y DNS. Evita configurar cada equipo a mano.</li>
+<li><strong>DNS:</strong> traduce nombres a IPs (zona directa) y IPs a nombres (zona inversa).</li>
+<li><strong>DDNS (DNS dinámico):</strong> el DHCP registra y actualiza en el DNS el nombre del equipo cada vez que le da una IP. Sin DDNS habría que cambiar los registros a mano con cada cambio de IP.</li>
+<li><strong>Clave TSIG:</strong> clave compartida entre BIND9 y el DHCP. Demuestra a BIND9 que la actualización viene de nuestro DHCP y no de un tercero. Funciona como una contraseña compartida.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Netplan con dos tarjetas:</strong> <code>enp0s3</code> con <code>dhcp4: true</code> para salir a internet (NAT) y <code>enp0s8</code> con la IP fija <code>172.16.1.1/16</code>, que es puerta de enlace, DNS y DHCP de la red interna. Se aplica con <code>netplan apply</code>, sin reiniciar.</li>
+<li><strong><code>ddns-confgen -k DDNS_UPDATE</code>:</strong> genera la clave TSIG con el algoritmo HMAC-SHA256. El bloque <code>key</code> se guarda en <code>ddns.key</code> y se copia a <code>/etc/bind/</code> y a <code>/etc/dhcp/</code>, porque los dos servicios necesitan exactamente la misma clave.</li>
+<li><strong>Permisos de la clave:</strong> <code>chown root:bind</code> en la copia de BIND (el grupo <code>bind</code> ejecuta <code>named</code>) y <code>root:root</code> en la del DHCP. <code>chmod 640</code> en las dos: lee el propietario y el grupo, y nadie más.</li>
+<li><strong><code>named.conf.local</code>:</strong> aquí van las zonas propias (<code>named.conf.options</code> es la configuración global). Se incluye la clave y se declaran <code>qian.local</code> y <code>16.172.in-addr.arpa</code> como <code>master</code>, con <code>notify no</code> y <code>allow-update { key DDNS_UPDATE; }</code>: solo quien tenga la clave puede modificar las zonas.</li>
+<li><strong>Zonas a partir de <code>db.empty</code>:</strong> se copia la plantilla a <code>/etc/bind/zones/db.qian.local</code> y <code>db.172.16</code>. En la directa: SOA, NS <code>server.qian.local.</code> y registro A <code>server</code> → <code>172.16.1.1</code>. En la inversa: SOA, NS y PTR del host <code>1.1</code> → <code>server.qian.local.</code>.</li>
+<li><strong><code>named-checkzone</code>:</strong> valida la sintaxis de cada zona antes de ponerla en marcha. Si todo está bien, devuelve OK.</li>
+<li><strong>Enlaces simbólicos en <code>/var/cache/bind</code>:</strong> BIND9 escribe las actualizaciones dinámicas en <code>/var/cache/bind</code>, donde <code>named</code> tiene permiso de escritura, y no en <code>/etc/bind/zones</code>. Por eso se enlazan allí los ficheros de zona con <code>ln -s</code>.</li>
+<li><strong><code>dhcpd.conf</code> desde cero:</strong> primero copia de seguridad (<code>dhcpd.conf.bak</code>) y luego un fichero nuevo, más claro.</li>
+<li><strong><code>INTERFACESv4="enp0s8"</code></strong> en <code>/etc/default/isc-dhcp-server</code>: el DHCP solo atiende en la red interna y nunca en la interfaz de internet.</li>
+<li><strong><code>dhcpd -t</code>:</strong> comprueba la sintaxis del DHCP antes de arrancarlo.</li>
+<li><strong>Nombres de los clientes:</strong> <code>hostnamectl set-hostname UD101</code> (y la línea <code>127.0.1.1 UD101</code> en <code>/etc/hosts</code>) en Ubuntu y W101 en Windows. Es el nombre que el DDNS registra en el DNS.</li>
+</ul>
+<p><strong class="lbl">Parámetros clave de dhcpd.conf</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Valor</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>option domain-name</code> / <code>domain-name-servers</code></td>
+<td><code>qian.local</code> / <code>172.16.1.1</code></td>
+<td>Dominio y DNS que reciben los clientes</td>
+</tr>
+<tr>
+<td><code>default-lease-time</code> / <code>max-lease-time</code></td>
+<td>600 s / 7200 s</td>
+<td>Duración normal y máxima de la concesión</td>
+</tr>
+<tr>
+<td><code>ddns-update-style</code></td>
+<td><code>interim</code></td>
+<td>Activa las actualizaciones dinámicas del DNS</td>
+</tr>
+<tr>
+<td><code>ignore client-updates</code></td>
+<td>—</td>
+<td>El servidor hace las actualizaciones, no el cliente</td>
+</tr>
+<tr>
+<td><code>update-static-leases on</code></td>
+<td>—</td>
+<td>También registra las concesiones estáticas</td>
+</tr>
+<tr>
+<td><code>authoritative</code></td>
+<td>—</td>
+<td>El servidor responde con autoridad en esta red</td>
+</tr>
+<tr>
+<td><code>zone qian.local.</code> / <code>zone 16.172.in-addr.arpa.</code></td>
+<td><code>primary 127.0.0.1; key DDNS_UPDATE;</code></td>
+<td>A qué DNS y con qué clave se mandan las actualizaciones</td>
+</tr>
+<tr>
+<td><code>subnet 172.16.0.0 netmask 255.255.0.0</code></td>
+<td><code>range 172.16.1.50 172.16.1.60</code>, <code>routers 172.16.1.1</code></td>
+<td>Rango a repartir y puerta de enlace</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>systemctl status</code> de <code>isc-dhcp-server</code> y <code>bind9</code> en <em>active (running)</em>. UD101 recibe una IP del rango. <code>host server</code> resuelve a <code>172.16.1.1</code>. <code>ipconfig</code> en W101 muestra IP, máscara, puerta de enlace y DNS. <code>host W101</code> desde UD101 resuelve a la IP que dio el DHCP (DDNS funcionando). <code>ping UD101</code> desde W101 y <code>ping W101</code> desde UD101 funcionan por nombre.</p></div>
+    </section>
+    <section id="lp02" data-c="fucsia" class="sec">
+      <div class="sec-head"><span class="port">PORT 03</span><h2>nftables + SNAT</h2><span class="pcode">LP.02</span></div>
+      <div class="doc"><p>El servidor pasa a ser el gateway de la red interna: con nftables enmascara (SNAT) el tráfico de los clientes con su propia IP para que salgan a internet. Se usa la misma red que en LP.01.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>SNAT (Source NAT):</strong> cambia la IP de origen de los paquetes que salen de la red privada por la IP pública del servidor. Cuando vuelve la respuesta, hace la traducción inversa para entregarla al equipo correcto. Así varios equipos comparten una sola IP pública.</li>
+<li><strong>Masquerade:</strong> variante dinámica de SNAT. Toma automáticamente la IP que tenga en cada momento la interfaz de salida. Viene bien cuando esa IP puede cambiar, como aquí, que <code>enp0s3</code> la recibe por DHCP.</li>
+<li><strong>nftables:</strong> el framework de filtrado de paquetes del kernel que sustituye a iptables. La herramienta de comandos es <code>nft</code>.</li>
+<li><strong>Jerarquía de nftables:</strong> las reglas viven dentro de cadenas y las cadenas dentro de tablas.</li>
+<li><strong>Hook postrouting:</strong> el punto justo antes de que el paquete salga por la interfaz, después de decidir el enrutamiento. Es el sitio correcto para cambiar la IP de origen.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>IP forwarding:</strong> por defecto vale 0, porque un equipo normal no reenvía tráfico ajeno; un gateway lo necesita. <code>cat /proc/sys/net/ipv4/ip_forward</code> lo muestra, <code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code> lo activa al momento pero no sobrevive a un reinicio, y <code>net.ipv4.ip_forward=1</code> en <code>/etc/sysctl.conf</code> lo deja permanente.</li>
+<li><strong><code>nft add table nat</code>:</strong> tabla dedicada a la traducción de direcciones. Se comprueba con <code>nft list tables</code> y se borra con <code>nft delete table nat</code>.</li>
+<li><strong><code>nft add chain nat postrouting { type nat hook postrouting priority 100 \; }</code>:</strong> cadena de tipo nat enganchada al hook postrouting con prioridad 100. Se comprueba con <code>nft list chains</code>.</li>
+<li><strong>La regla:</strong> <code>nft add rule ip nat postrouting oifname "enp0s3" ip saddr 172.16.0.0/16 counter masquerade</code>. Enmascara lo que sale por la interfaz de internet y viene de la red interna. <code>counter</code> cuenta paquetes y bytes para comprobar que la regla se aplica.</li>
+<li><strong>El fallo del DNS (SERVFAIL):</strong> los clientes ya tenían internet, pero <code>nslookup google.es</code> fallaba. BIND9 era autoritativo solo para <code>qian.local</code> y no sabía resolver dominios de fuera. Se arregló con <code>forwarders { 8.8.8.8; 1.1.1.1; };</code> en <code>named.conf.options</code> y reiniciando bind9: lo que no conoce, lo reenvía a Google o Cloudflare.</li>
+<li><strong>Persistencia:</strong> las reglas creadas con <code>nft add</code> solo existen en memoria. <code>nft list ruleset &gt; /etc/nftables.conf</code> las vuelca al fichero que carga el servicio al arrancar (por defecto ese fichero trae una tabla <code>inet filter</code> vacía de ejemplo). Después, <code>systemctl enable nftables</code> y <code>systemctl restart nftables</code>.</li>
+</ul>
+<p><strong class="lbl">Comandos clave</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nft list tables</code></td>
+<td>Lista las tablas</td>
+</tr>
+<tr>
+<td><code>nft list chains</code></td>
+<td>Lista las cadenas</td>
+</tr>
+<tr>
+<td><code>nft list table nat</code></td>
+<td>Muestra la tabla nat con su regla y el contador</td>
+</tr>
+<tr>
+<td><code>nft list ruleset</code></td>
+<td>Muestra todo lo cargado en el kernel: tablas, cadenas y reglas</td>
+</tr>
+<tr>
+<td><code>nft list ruleset &gt; /etc/nftables.conf</code></td>
+<td>Guarda las reglas de forma persistente</td>
+</tr>
+<tr>
+<td><code>nft delete table nat</code> / <code>nft delete chain nat postrouting</code></td>
+<td>Borra la tabla o la cadena</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>ip_forward</code> vale 1. UD101 sale a internet. <code>nslookup google.es</code> pasa de SERVFAIL a resolver tras añadir los forwarders. <code>ping google.es</code> responde. El contador de la regla masquerade sube en <code>nft list table nat</code>. Tras <code>reboot</code>, las reglas siguen y <code>systemctl status nftables</code> está <em>active</em>.</p></div>
+    </section>
+    <section id="lp03" data-c="azul" class="sec">
+      <div class="sec-head"><span class="port">PORT 04</span><h2>Servidor de correo</h2><span class="pcode">LP.03</span></div>
+      <div class="doc"><p>Servidor de correo local para <code>qian.local</code>: Postfix envía y recibe, Dovecot da acceso a los buzones por POP3 e IMAP, Roundcube es el webmail y Thunderbird el cliente de escritorio. El DNS (bind9) publica el registro MX y los alias de los servicios.</p>
+<p><strong class="lbl">Las piezas</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Papel</th>
+<th>Protocolo / puerto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Postfix</td>
+<td>MTA: envía y recibe el correo</td>
+<td>SMTP, 25</td>
+</tr>
+<tr>
+<td>Dovecot</td>
+<td>Acceso a los buzones</td>
+<td>IMAP 143 y POP3 110</td>
+</tr>
+<tr>
+<td>Roundcube</td>
+<td>Webmail en el navegador (Apache + PHP + MySQL)</td>
+<td>HTTP, 80</td>
+</tr>
+<tr>
+<td>Thunderbird</td>
+<td>Cliente de correo de escritorio (en Windows 11)</td>
+<td>IMAP 143 + SMTP 25</td>
+</tr>
+<tr>
+<td>bind9</td>
+<td>Registro MX y alias <code>pop3</code>, <code>imap</code>, <code>mail</code>, <code>smtp</code></td>
+<td>DNS, 53</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>POP3 frente a IMAP:</strong> POP3 descarga el correo al cliente. IMAP lo deja en el servidor y sincroniza todos los clientes. Por eso lo que se envía o lee en Roundcube se ve también en Thunderbird.</li>
+<li><strong>Registro MX:</strong> indica qué servidor recibe el correo del dominio. Aquí apunta a <code>server.qian.local</code>.</li>
+<li><strong>Maildir frente a mbox:</strong> con mbox todos los correos van en un único fichero. Con Maildir cada correo es un fichero dentro de <code>~/Maildir</code> (los nuevos en <code>~/Maildir/new/</code>).</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Hostname <code>qian.local</code></strong> (<code>hostnamectl set-hostname</code>): es el nombre del dominio de correo en toda la práctica.</li>
+<li><strong>Postfix en modo «Sitio de Internet»</strong> y <em>System mail name</em> <code>qian.local</code>: el correo se envía y recibe directamente por SMTP. Ese nombre queda en <code>/etc/mailname</code>.</li>
+<li><strong>Usuarios del sistema</strong> (<code>adduser cristina</code> y <code>adduser daniel</code>): cada usuario de Linux es una cuenta de correo (<code>cristina@qian.local</code>).</li>
+<li><strong><code>bsd-mailx</code>:</strong> cliente de correo de consola para la primera prueba (<code>mail daniel</code>, con copia a cristina). La entrega queda en <code>/var/log/mail.log</code>.</li>
+<li><strong><code>main.cf</code>:</strong> se comprueba <code>myhostname = qian.local</code> y se añade <code>172.16.0.0/16</code> a <code>mynetworks</code>, para que Postfix confíe en los clientes de la red local y les deje hacer relay.</li>
+<li><strong><code>auth_allow_cleartext = yes</code></strong> en <code>10-auth.conf</code>: permite autenticarse en texto plano dentro de la red local, necesario para Roundcube y Thunderbird sin cifrado.</li>
+<li><strong>Maildir en <code>10-mail.conf</code>:</strong> se descomentan <code>mail_driver = maildir</code> y <code>mail_path = ~/Maildir</code>, y se comenta el bloque mbox de «Debian defaults» (menos <code>mail_home</code>) para que no choquen.</li>
+<li><strong>Zona DNS</strong> (<code>/var/cache/bind/db.qian.local</code>): registro MX y los CNAME <code>pop3</code>, <code>imap</code>, <code>mail</code> y <code>smtp</code> → <code>server.qian.local</code>. Se valida con <code>named-checkzone</code>. Si un cliente no lo ve, <code>resolvectl flush-caches</code> vacía su caché DNS.</li>
+<li><strong>MySQL + <code>dovecot-imapd</code> + <code>roundcube</code>:</strong> Roundcube guarda su configuración en una base de datos (creada con dbconfig-common) y lee el correo por IMAP.</li>
+<li><strong>Virtual host <code>round.conf</code>:</strong> copia de <code>000-default.conf</code> con <code>ServerName correo.qian.local</code> y <code>DocumentRoot /var/lib/roundcube</code>. Se activa con <code>a2ensite round.conf</code> y <code>systemctl reload apache2</code>. El bloque <code>&lt;Directory /var/lib/roundcube&gt;</code> con <code>Require all granted</code> evita el error 403.</li>
+<li><strong><code>config.inc.php</code>:</strong> <code>imap_host = 'localhost:143'</code> y <code>smtp_host = 'localhost:25'</code>, porque Roundcube corre en el mismo servidor.</li>
+<li><strong>Thunderbird:</strong> detecta solo <code>imap.qian.local:143</code> y <code>smtp.qian.local:25</code> gracias a los alias DNS. Hay que aceptar una excepción porque el certificado es autofirmado.</li>
+</ul>
+<p><strong class="lbl">Comprobaciones:</strong> <code>mail</code> en el buzón de cristina y la entrega en <code>mail.log</code>. Dovecot <em>active (running)</em>. <code>host pop3</code>, <code>host smtp</code> y <code>host mail</code> resuelven a <code>172.16.1.1</code>. <code>dig -t MX qian.local</code> apunta a <code>server.qian.local</code>. Los correos aparecen en <code>/home/cristina/Maildir/new/</code>. Envío de Roundcube (cristina) a Thunderbird (daniel) y respuesta en sentido contrario. Acceso por <code>http://mail.qian.local/roundcube/</code>.</p></div>
+    </section>
+    <section id="lp04" data-c="rosa" class="sec">
+      <div class="sec-head"><span class="port">PORT 05</span><h2>Mensajería instantánea</h2><span class="pcode">LP.04</span></div>
+      <div class="doc"><p>Servidor de chat XMPP con Ejabberd en Ubuntu Server. Pidgin hace de cliente en Windows 11 y en Ubuntu Desktop, y cristina y daniel se mandan mensajes en tiempo real.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>XMPP (Jabber):</strong> protocolo abierto de mensajería instantánea. Cada usuario tiene una dirección <code>usuario@dominio</code> (por ejemplo <code>cristina@qian.local</code>), llamada JID.</li>
+<li><strong>Ejabberd:</strong> servidor XMPP de código abierto y escalable.</li>
+<li><strong>Pidgin:</strong> cliente de mensajería compatible con XMPP y otros protocolos.</li>
+<li><strong>Salas multiusuario (MUC):</strong> chats de grupo, gestionados por el módulo <code>mod_muc</code>.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong>Ejabberd 23.01 desde GitHub:</strong> se descarga el <code>.deb</code> oficial con <code>wget</code> y se instala con <code>dpkg -i ejabberd*.deb</code>.</li>
+<li><strong><code>/opt/ejabberd/conf/ejabberd.yml</code>:</strong> el fichero principal. En <code>mod_muc</code> se pone <code>host: muc.qian.local</code>, el subdominio de las salas de chat. En <code>acl</code> se define <code>admin: user: "admin"</code> para darle privilegios de administración.</li>
+<li><strong><code>ejabberdctl register admin qian.local Cursos1</code>:</strong> crea el usuario admin desde la consola. Sin él no se puede entrar al panel web.</li>
+<li><strong>Panel Web Admin</strong> en <code>http://172.16.1.1:5280/admin</code>: se entra con <code>admin@qian.local</code>. Dentro de <em>Dominios virtuales</em> → <code>qian.local</code> → <em>Usuarios</em> se crean cristina y daniel.</li>
+<li><strong>Cuenta en Pidgin:</strong> protocolo XMPP, usuario, dominio <code>qian.local</code> y contraseña. En <em>Avanzadas</em>, puerto <strong>5222</strong> y servidor <code>172.16.1.1</code>, porque el cliente Windows no resolvía el dominio por DNS.</li>
+<li><strong>Certificado:</strong> Pidgin avisa de que el certificado TLS es autofirmado y no coincide exactamente con el dominio. Se acepta para continuar.</li>
+<li><strong>Añadir amigos:</strong> <em>Amigos → Añadir un amigo</em> con <code>daniel@qian.local</code>. El otro usuario tiene que autorizar la solicitud. Se hace en los dos sentidos para que cada uno vea al otro conectado.</li>
+</ul>
+<p><strong class="lbl">Puertos</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5222/TCP</td>
+<td>Conexión de los clientes XMPP (Pidgin)</td>
+</tr>
+<tr>
+<td>5280/TCP</td>
+<td>Panel Ejabberd Web Admin (<code>/admin</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>systemctl status ejabberd</code> en <em>active (running)</em>. El panel muestra el dominio <code>qian.local</code> con sus usuarios registrados y conectados. Las dos cuentas aparecen habilitadas en Pidgin en los dos equipos. Las listas de amigos se ven en línea. El «Hola» llega al momento en los dos sentidos. <code>ejabberdctl registered_users qian.local</code> lista admin, cristina y daniel.</p></div>
+    </section>
+    <section id="lp05" data-c="purpura" class="sec">
+      <div class="sec-head"><span class="port">PORT 06</span><h2>Streaming de audio</h2><span class="pcode">LP.05</span></div>
+      <div class="doc"><p>Servidor de radio por internet con Icecast2. Se descarga una canción de YouTube con yt-dlp en formato Ogg Vorbis y ffmpeg la emite en tiempo real hacia Icecast2; los clientes la escuchan desde el navegador o un reproductor.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>Icecast2:</strong> servidor de streaming de audio. Recibe una <strong>fuente</strong> (source) y la reparte a todos los oyentes.</li>
+<li><strong>Mountpoint:</strong> la ruta del stream dentro del servidor. Aquí, <code>/stream.ogg</code>.</li>
+<li><strong>Fuente:</strong> el programa que envía el audio al servidor, en este caso ffmpeg, autenticándose con la contraseña de fuente.</li>
+<li><strong>yt-dlp:</strong> descarga vídeo o audio de YouTube. <strong>ffmpeg:</strong> convierte y emite audio y vídeo.</li>
+<li><strong>Ogg Vorbis:</strong> formato de audio libre que Icecast emite de forma nativa.</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong><code>/etc/icecast2/icecast.xml</code>:</strong> hostname, límites de clientes y fuentes, y las contraseñas de fuente (<em>source</em>), <em>relay</em> y administrador. En <code>&lt;listen-socket&gt;</code>, puerto <strong>8000</strong> y dirección <code>172.16.1.1</code>.</li>
+<li><strong><code>ENABLE=true</code></strong> en <code>/etc/default/icecast2</code>: en Ubuntu el servicio viene deshabilitado por defecto.</li>
+<li><strong><code>systemctl enable --now icecast2</code>:</strong> lo habilita en el arranque y lo inicia en el mismo comando.</li>
+<li><strong><code>ufw allow 8000/tcp</code>:</strong> abre el puerto en el firewall para los clientes de la red.</li>
+<li><strong><code>pip install yt-dlp --break-system-packages</code>:</strong> instala yt-dlp con pip (después de <code>apt install ffmpeg python3-pip</code>).</li>
+<li><strong>Descarga:</strong> <code>yt-dlp -x --audio-format vorbis -o "cancion.%(ext)s" URL</code>. <code>-x</code> extrae solo el audio y <code>--audio-format vorbis</code> lo convierte a Ogg, que genera <code>cancion.ogg</code>.</li>
+<li><strong>Emisión:</strong> <code>ffmpeg -re -i cancion.ogg -c copy -content_type application/ogg -f ogg icecast://source:Cursos1@172.16.1.1:8000/stream.ogg</code>.</li>
+</ul>
+<p><strong class="lbl">Opciones de ffmpeg</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-re</code></td>
+<td>Lee el fichero a su velocidad real, como una emisión en directo (rate 1.0x)</td>
+</tr>
+<tr>
+<td><code>-i cancion.ogg</code></td>
+<td>Fichero de entrada</td>
+</tr>
+<tr>
+<td><code>-c copy</code></td>
+<td>Copia el audio sin volver a codificarlo</td>
+</tr>
+<tr>
+<td><code>-content_type application/ogg</code></td>
+<td>Tipo de contenido que se anuncia a Icecast</td>
+</tr>
+<tr>
+<td><code>-f ogg</code></td>
+<td>Formato de salida Ogg</td>
+</tr>
+<tr>
+<td><code>icecast://source:Cursos1@IP:8000/stream.ogg</code></td>
+<td>Usuario <code>source</code>, su contraseña, servidor, puerto y mountpoint</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>systemctl status icecast2</code> en <em>active (running)</em>. <code>ls -lh cancion.ogg</code> muestra el fichero (2,1 MB). En <code>http://172.16.1.1:8000/status.xsl</code> aparece el mountpoint <code>/stream.ogg</code> y se escucha con el reproductor integrado. <code>http://172.16.1.1:8000/stream.ogg</code> también se reproduce directamente en el navegador, en VLC o en Audacious.</p></div>
+    </section>
+    <section id="lp06" data-c="naranja" class="sec">
+      <div class="sec-head"><span class="port">PORT 07</span><h2>Streaming de vídeo</h2><span class="pcode">LP.06</span></div>
+      <div class="doc"><p>Servidor de vídeo en directo con NGINX y su módulo RTMP. Se descarga un vídeo con yt-dlp, ffmpeg lo publica en el servidor y varios clientes lo ven a la vez con VLC.</p>
+<p><strong class="lbl">Conceptos</strong></p>
+<ul>
+<li><strong>RTMP:</strong> protocolo de streaming en tiempo real. Puerto <strong>1935</strong>.</li>
+<li><strong><code>libnginx-mod-rtmp</code>:</strong> el módulo que convierte NGINX en servidor de streaming RTMP.</li>
+<li><strong>Aplicación <code>live</code>:</strong> el «canal» donde se publica el directo. La URL es <code>rtmp://IP/aplicación/nombre_del_stream</code>.</li>
+<li><strong>FLV:</strong> el formato contenedor que se usa para enviar por RTMP (<code>-f flv</code>).</li>
+</ul>
+<p><strong class="lbl">Por qué se hizo así</strong></p>
+<ul>
+<li><strong><code>apt install nginx libnginx-mod-rtmp</code>:</strong> NGINX y el módulo RTMP. Con <code>nginx -V 2&gt;&amp;1 | tr ' ' '\n' | grep rtmp</code> se comprueban los módulos.</li>
+<li><strong>Bloque <code>rtmp</code> al final de <code>/etc/nginx/nginx.conf</code>, fuera del bloque <code>http</code>:</strong> <code>rtmp { server { listen 1935; application live { live on; } } }</code>. Es un servicio distinto de la web, por eso no va dentro de <code>http</code>.</li>
+<li><strong><code>nginx -t</code>:</strong> comprueba la sintaxis (<em>syntax is ok / test is successful</em>) antes de reiniciar.</li>
+<li><strong>Sitio por defecto al puerto 8080</strong> (<code>sites-available/default</code>): para evitar conflictos con el puerto 80. Antes de reiniciar, <code>ss -tulpn | grep :8080</code> no muestra nada; después, sí.</li>
+<li><strong>Firewall:</strong> <code>ufw allow 8080/tcp</code> para la web y también el 1935/tcp, por donde los clientes reciben el vídeo.</li>
+<li><strong>VLC en los clientes:</strong> <em>Medio → Abrir ubicación de red</em> → <code>rtmp://172.16.1.1/live/stream</code>. VLC se queda esperando hasta que empieza la emisión.</li>
+<li><strong>Descarga con yt-dlp:</strong> <code>yt-dlp -f "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/b" --merge-output-format mp4 -o "laquinta.mp4" URL</code>. Elige vídeo H.264 (avc1) y audio AAC (mp4a), códecs que admite FLV/RTMP, así que después se puede enviar sin recodificar. Lo junta todo en un MP4.</li>
+<li><strong>Emisión:</strong> <code>ffmpeg -re -i laquinta.mp4 -c copy -f flv rtmp://172.16.1.1/live/stream</code>. <code>-re</code> envía al ritmo real, <code>-c copy</code> no recodifica y <code>-f flv</code> empaqueta para RTMP. NGINX lo reparte a todos los clientes conectados.</li>
+</ul>
+<p><strong class="lbl">Puertos</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1935/TCP</td>
+<td>RTMP: publicación y reproducción del directo</td>
+</tr>
+<tr>
+<td>8080/TCP</td>
+<td>Web por defecto de NGINX (movida desde el 80)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comprobaciones:</strong> <code>nginx -t</code> correcto. <code>systemctl status nginx</code> en <em>active (running)</em> con el proceso maestro y el worker. <code>ss -tulpn</code> muestra el 8080 en escucha. VLC en Ubuntu Desktop reproduce el directo en cuanto ffmpeg empieza a emitir, y a la vez un cliente Windows 11 ve el mismo stream: el servidor admite varios clientes simultáneos.</p></div>
+    </section>
+    <section id="ev1-resumen-de-puertos-y-comparativas" data-c="esmeralda" class="sec">
+      <div class="sec-head"><span class="port">PORT 08</span><h2>Resumen de puertos y comparativas</h2></div>
+      <div class="doc"><p><strong class="lbl">Puertos y ficheros clave</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Práctica</th>
+<th>Servicio</th>
+<th>Puerto</th>
+<th>Fichero principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LP.01</td>
+<td>DHCP (isc-dhcp-server)</td>
+<td>67/68 UDP</td>
+<td><code>/etc/dhcp/dhcpd.conf</code>, <code>/etc/default/isc-dhcp-server</code></td>
+</tr>
+<tr>
+<td>LP.01</td>
+<td>DNS (BIND9)</td>
+<td>53</td>
+<td><code>/etc/bind/named.conf.local</code>, <code>/etc/bind/zones/</code></td>
+</tr>
+<tr>
+<td>LP.02</td>
+<td>nftables (SNAT)</td>
+<td>—</td>
+<td><code>/etc/nftables.conf</code>, <code>/etc/sysctl.conf</code></td>
+</tr>
+<tr>
+<td>LP.02</td>
+<td>Forwarders DNS</td>
+<td>53</td>
+<td><code>/etc/bind/named.conf.options</code></td>
+</tr>
+<tr>
+<td>LP.03</td>
+<td>Postfix (SMTP)</td>
+<td>25</td>
+<td><code>/etc/postfix/main.cf</code>, <code>/etc/mailname</code></td>
+</tr>
+<tr>
+<td>LP.03</td>
+<td>Dovecot (IMAP / POP3)</td>
+<td>143 / 110</td>
+<td><code>/etc/dovecot/conf.d/10-auth.conf</code>, <code>10-mail.conf</code></td>
+</tr>
+<tr>
+<td>LP.03</td>
+<td>Roundcube (Apache)</td>
+<td>80</td>
+<td><code>/etc/apache2/sites-available/round.conf</code>, <code>/etc/roundcube/config.inc.php</code></td>
+</tr>
+<tr>
+<td>LP.04</td>
+<td>Ejabberd (XMPP)</td>
+<td>5222</td>
+<td><code>/opt/ejabberd/conf/ejabberd.yml</code></td>
+</tr>
+<tr>
+<td>LP.04</td>
+<td>Ejabberd Web Admin</td>
+<td>5280</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LP.05</td>
+<td>Icecast2</td>
+<td>8000</td>
+<td><code>/etc/icecast2/icecast.xml</code>, <code>/etc/default/icecast2</code></td>
+</tr>
+<tr>
+<td>LP.06</td>
+<td>NGINX-RTMP</td>
+<td>1935</td>
+<td><code>/etc/nginx/nginx.conf</code></td>
+</tr>
+<tr>
+<td>LP.06</td>
+<td>NGINX web</td>
+<td>8080</td>
+<td><code>/etc/nginx/sites-available/default</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong class="lbl">Comparativas que suelen preguntar</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Comparación</th>
+<th>Diferencia clave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS estático y DDNS</td>
+<td>En el estático los registros se cambian a mano; con DDNS el DHCP los actualiza solo al dar cada IP</td>
+</tr>
+<tr>
+<td>Zona directa e inversa</td>
+<td>La directa traduce nombre → IP (registros A); la inversa IP → nombre (registros PTR)</td>
+</tr>
+<tr>
+<td><code>named.conf.local</code> y <code>named.conf.options</code></td>
+<td><code>.local</code> declara las zonas propias; <code>.options</code> tiene la configuración global, como los forwarders</td>
+</tr>
+<tr>
+<td>SNAT y masquerade</td>
+<td>SNAT pone una IP fija de origen; masquerade toma la IP que tenga en ese momento la interfaz de salida</td>
+</tr>
+<tr>
+<td><code>echo 1 &gt; ip_forward</code> y <code>sysctl.conf</code></td>
+<td>El primero activa el reenvío al momento pero se pierde al reiniciar; el segundo lo deja permanente</td>
+</tr>
+<tr>
+<td><code>nft add</code> y <code>/etc/nftables.conf</code></td>
+<td><code>nft add</code> crea reglas solo en memoria; el fichero hace que se carguen en cada arranque</td>
+</tr>
+<tr>
+<td>POP3 e IMAP</td>
+<td>POP3 descarga el correo al cliente; IMAP lo deja en el servidor y sincroniza todos los clientes</td>
+</tr>
+<tr>
+<td>mbox y Maildir</td>
+<td>mbox guarda todo el buzón en un fichero; Maildir guarda cada correo en un fichero aparte</td>
+</tr>
+<tr>
+<td>Roundcube y Thunderbird</td>
+<td>Roundcube es webmail en el navegador; Thunderbird es un cliente de escritorio. Los dos leen por IMAP</td>
+</tr>
+<tr>
+<td>Icecast2 y NGINX-RTMP</td>
+<td>Icecast2 emite audio por HTTP (8000); NGINX-RTMP emite vídeo en directo por RTMP (1935)</td>
+</tr>
+<tr>
+<td><code>-re</code> y <code>-c copy</code> en ffmpeg</td>
+<td><code>-re</code> envía a velocidad real como un directo; <code>-c copy</code> no recodifica</td>
+</tr>
+</tbody>
+</table></div></div>
+    </section>
+    <section id="ev1-resumen-rapido" data-c="cian" class="sec">
+      <div class="sec-head"><span class="port">PORT 09</span><h2>Resumen rápido</h2></div>
+      <div class="doc"><p><strong class="lbl">Tu red (base de todo):</strong> Ubuntu Server en <code>172.16.1.1/16</code> (<code>enp0s8</code>) con salida a internet por <code>enp0s3</code>. Clientes UD101 (Ubuntu Desktop) y W101 (Windows) en el rango <code>172.16.1.50</code>–<code>.60</code>. Dominio <code>qian.local</code>.</p>
+<hr />
+<p><strong class="lbl">LP.01 – DDNS + DHCP.</strong> isc-dhcp-server reparte IPs y BIND9 resuelve nombres. Con DDNS, el DHCP registra solo el nombre de cada equipo en el DNS. Los dos servicios comparten la clave TSIG <code>DDNS_UPDATE</code> (HMAC-SHA256, creada con <code>ddns-confgen</code>). Zonas <code>qian.local</code> y <code>16.172.in-addr.arpa</code> con <code>allow-update { key DDNS_UPDATE; }</code>, enlazadas en <code>/var/cache/bind</code>. DHCP con <code>ddns-update-style interim</code>, <code>authoritative</code>, rango <code>.50</code>–<code>.60</code> y solo en <code>enp0s8</code>.</p>
+<p><strong class="lbl">LP.02 – nftables + SNAT.</strong> El servidor es el gateway: <code>ip_forward=1</code> (en <code>sysctl.conf</code> para que sea permanente), tabla <code>nat</code>, cadena <code>postrouting</code> (prioridad 100) y la regla <code>oifname "enp0s3" ip saddr 172.16.0.0/16 counter masquerade</code>. El SERVFAIL del DNS se arregla con forwarders <code>8.8.8.8</code> y <code>1.1.1.1</code> en <code>named.conf.options</code>. Persistencia con <code>nft list ruleset &gt; /etc/nftables.conf</code> y <code>systemctl enable nftables</code>.</p>
+<p><strong class="lbl">LP.03 – Correo.</strong> Postfix (SMTP 25, «Sitio de Internet», <code>mynetworks</code> con <code>172.16.0.0/16</code>) + Dovecot (IMAP 143 / POP3 110, <code>auth_allow_cleartext</code>, Maildir) + DNS con MX y CNAME <code>pop3</code>, <code>imap</code>, <code>mail</code>, <code>smtp</code>. Roundcube con MySQL y vhost <code>round.conf</code> (<code>/var/lib/roundcube</code>, <code>Require all granted</code>). Thunderbird por IMAP, así que todo queda sincronizado.</p>
+<p><strong class="lbl">LP.04 – Mensajería.</strong> Ejabberd 23.01 (<code>.deb</code> de GitHub). En <code>ejabberd.yml</code>, <code>mod_muc</code> con <code>muc.qian.local</code> y <code>acl</code> con <code>admin</code>. <code>ejabberdctl register</code> crea admin; el panel web está en el puerto <strong>5280</strong>. Pidgin se conecta por XMPP al <strong>5222</strong> con servidor <code>172.16.1.1</code>. Los amigos se autorizan en los dos sentidos.</p>
+<p><strong class="lbl">LP.05 – Audio.</strong> Icecast2 en el puerto <strong>8000</strong> (<code>icecast.xml</code>, <code>ENABLE=true</code>, <code>ufw allow 8000/tcp</code>). yt-dlp descarga el audio en Ogg Vorbis y ffmpeg lo emite con <code>-re -c copy</code> a <code>icecast://source:...@172.16.1.1:8000/stream.ogg</code>. Se escucha en <code>status.xsl</code> o en la URL del stream.</p>
+<p><strong class="lbl">LP.06 – Vídeo.</strong> NGINX + <code>libnginx-mod-rtmp</code>. Bloque <code>rtmp</code> (puerto <strong>1935</strong>, <code>application live</code>) fuera de <code>http</code>, y la web por defecto movida al <strong>8080</strong>. yt-dlp baja el vídeo en H.264 + AAC (MP4) y <code>ffmpeg -re -c copy -f flv</code> lo publica en <code>rtmp://172.16.1.1/live/stream</code>. Varios VLC lo ven a la vez.</p></div>
+    </section>
+  </div>
+
+  <div class="eval" id="ev2" data-ev="2">
+    <div class="ev-banner" data-c="violeta">
+      <span class="tag">2ª evaluación</span>
+      <h2>IPS y Wazuh</h2>
+      <p>Diez prácticas de seguridad perimetral con pfSense: DMZ, NAT, proxy Squid, VPN con OpenVPN, RADIUS y WireGuard, IDS con Suricata y SIEM con Wazuh.</p>
+      <div class="row"><a href="#ips01">IPS.01 · pfSense</a><a href="#ips02">IPS.02 · LAN &amp; DMZ</a><a href="#ips03">IPS.03 · SNAT &amp; DNAT</a><a href="#ips04">IPS.04 · Squid Proxy Transparente</a><a href="#ips05">IPS.05 · SquidGuard</a><a href="#ips06">IPS.06 · OpenVPN</a><a href="#ips07">IPS.07 · RADIUS + OpenVPN</a><a href="#ips08">IPS.08 · Suricata</a><a href="#ips09">IPS.09 · WireGuard</a><a href="#wz01">WZ.01 · Wazuh Manager</a></div>
+    </div>
+    <section id="test-ev2" class="quiz-sec" data-c="fucsia" data-quiz="ev2">
+      <div class="sec-head"><span class="port">TEST</span><h2>Test de repaso</h2><p class="sub-l">Dos tests de 40 preguntas sacadas de los resúmenes de la 2ª evaluación. Corrige al momento, explica cada respuesta y al final puedes repetir solo las que has fallado.</p></div>
+      <div class="qz-pick">
+        <button type="button" class="qz-opt" data-t="t1" aria-pressed="false"><span class="qz-num">1</span><span><b>IPS.01 – IPS.06</b><small>pfSense · DMZ · NAT · Squid · SquidGuard · OpenVPN</small></span><span class="best" data-best="t1"></span></button>
+        <button type="button" class="qz-opt" data-t="t2" aria-pressed="false"><span class="qz-num">2</span><span><b>IPS.07 – WZ.01</b><small>RADIUS · Suricata · WireGuard · Wazuh</small></span><span class="best" data-best="t2"></span></button>
+      </div>
+      <div class="qz-cfg">
+        <label><input type="checkbox" class="qz-shq" checked> preguntas en orden aleatorio</label>
+        <label><input type="checkbox" class="qz-sha" checked> mezclar respuestas</label>
+      </div>
+      <div class="qz-box" aria-live="polite"></div>
+    </section>
+
+    <section id="ev2-mapa-de-la-red" data-c="violeta" class="sec">
+      <div class="sec-head"><span class="port">PORT 01</span><h2>Mapa de la red</h2></div>
+      <div class="doc"><p>pfSense está en el centro y separa cuatro redes. En cada una, pfSense es la IP <code>.1</code> y hace de puerta de enlace, DNS y DHCP. Cada red interna es una "Red interna" de VirtualBox, porque así las máquinas solo se ven a través de pfSense.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -377,11 +986,10 @@ footer a{color:var(--muted)}
 <li><strong>Túneles VPN:</strong> OpenVPN local 1.1.1.0/24, OpenVPN RADIUS 1.1.2.0/24, WireGuard 10.100.0.0/24.</li>
 <li>En IPS.08 e IPS.09 la WAN de pfSense aparece como 192.168.1.12, porque cambió la red del anfitrión. La lógica es la misma.</li>
 </ul></div>
-  </section>
-
-  <section id="ips01" data-c="indigo" class="sec">
-    <div class="sec-head"><span class="port">PORT 02</span><h2>pfSense</h2><span class="pcode">IPS.01</span></div>
-    <div class="doc"><p>pfSense es el cortafuegos y router que separa todas las redes. Es software libre basado en FreeBSD y lo mantiene Netgate. El profe lo elige porque es gratis, se gestiona desde una web y con paquetes añade todo lo que usamos después: Squid, SquidGuard, OpenVPN, WireGuard, Suricata. Con eso sustituye a equipos caros de Cisco o Fortinet.</p>
+    </section>
+    <section id="ips01" data-c="indigo" class="sec">
+      <div class="sec-head"><span class="port">PORT 02</span><h2>pfSense</h2><span class="pcode">IPS.01</span></div>
+      <div class="doc"><p>pfSense es el cortafuegos y router que separa todas las redes. Es software libre basado en FreeBSD y lo mantiene Netgate. El profe lo elige porque es gratis, se gestiona desde una web y con paquetes añade todo lo que usamos después: Squid, SquidGuard, OpenVPN, WireGuard, Suricata. Con eso sustituye a equipos caros de Cisco o Fortinet.</p>
 <p><strong class="lbl">Conceptos de firewall que entran</strong></p>
 <ul>
 <li><strong>Firewall:</strong> filtra el tráfico entre redes de confianza (LAN) y no confiables (internet) según reglas.</li>
@@ -439,11 +1047,10 @@ footer a{color:var(--muted)}
 </ul>
 <p><strong class="lbl">Comprobaciones:</strong> entrar a <code>https://172.16.19.112</code> con el firewall activo, ping antes de la regla (sin respuesta) y después (con respuesta), y login como <code>cristina</code>.</p>
 <p><strong class="lbl">Extras del dashboard:</strong> tres columnas y los widgets <em>Traffic Graphs</em> y <em>Services Status</em> (dpinger, ntpd, syslogd, unbound).</p></div>
-  </section>
-
-  <section id="ips02" data-c="fucsia" class="sec">
-    <div class="sec-head"><span class="port">PORT 03</span><h2>LAN &amp; DMZ</h2><span class="pcode">IPS.02</span></div>
-    <div class="doc"><p>La idea es segmentar la red: lo interno va a la LAN y lo que se publica hacia fuera va a una DMZ aislada. Así, si atacan el servidor público, el atacante no llega a la red interna.</p>
+    </section>
+    <section id="ips02" data-c="fucsia" class="sec">
+      <div class="sec-head"><span class="port">PORT 03</span><h2>LAN &amp; DMZ</h2><span class="pcode">IPS.02</span></div>
+      <div class="doc"><p>La idea es segmentar la red: lo interno va a la LAN y lo que se publica hacia fuera va a una DMZ aislada. Así, si atacan el servidor público, el atacante no llega a la red interna.</p>
 <p><strong class="lbl">LAN y DMZ</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -503,11 +1110,10 @@ footer a{color:var(--muted)}
 <li><strong>Registro A <code>pfsense</code> → 192.168.10.1:</strong> el DNS del dominio no conoce a pfSense hasta que lo creas. Ese nombre es imprescindible en IPS.04, porque con el proxy solo se entra a pfSense por nombre.</li>
 </ul>
 <p><strong class="lbl">Comprobaciones:</strong> <code>ipconfig /all</code>, <code>ping google.es</code>, <code>nslookup google.es</code> y <code>nslookup pfsense.qian.lan</code>. Ping de la LAN a la DMZ (responde). Ping de la DMZ a la LAN (<strong>no responde</strong>, porque la DMZ no tiene reglas). Entrar a <code>https://pfsense.qian.lan</code> desde el DC.</p></div>
-  </section>
-
-  <section id="ips03" data-c="azul" class="sec">
-    <div class="sec-head"><span class="port">PORT 04</span><h2>SNAT &amp; DNAT</h2><span class="pcode">IPS.03</span></div>
-    <div class="doc"><p>Con NAT se publican los servicios de la DMZ hacia fuera (DNAT) y se deja a la DMZ salir a internet (SNAT), sin que pueda llegar a la LAN. Desde fuera solo se ve una IP, la WAN de pfSense, y los puertos deciden a qué servicio interno va cada conexión.</p>
+    </section>
+    <section id="ips03" data-c="azul" class="sec">
+      <div class="sec-head"><span class="port">PORT 04</span><h2>SNAT &amp; DNAT</h2><span class="pcode">IPS.03</span></div>
+      <div class="doc"><p>Con NAT se publican los servicios de la DMZ hacia fuera (DNAT) y se deja a la DMZ salir a internet (SNAT), sin que pueda llegar a la LAN. Desde fuera solo se ve una IP, la WAN de pfSense, y los puertos deciden a qué servicio interno va cada conexión.</p>
 <p><strong class="lbl">SNAT y DNAT</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -646,11 +1252,10 @@ footer a{color:var(--muted)}
 <li>Deshabilitar <code>ALLOW DMZ</code> un momento sirve para demostrar que la salida a internet depende de esa regla.</li>
 </ul>
 <p><strong class="lbl">Comprobaciones:</strong> <code>ssh cristina@172.16.19.112 -p 2222</code> (sin <code>-p</code> no conecta), <code>http://172.16.19.112:8080</code> (página de Apache), <code>\\172.16.19.112</code> (carpeta compartida), <code>\connect cristina@172.16.19.112</code> y <code>SELECT USER(), @@hostname;</code>, <code>ftp</code> + <code>open 172.16.19.112 2121</code>, y desde la DMZ <code>ping 8.8.8.8</code> (sí) y <code>ping 192.168.10.2</code> (no).</p></div>
-  </section>
-
-  <section id="ips04" data-c="rosa" class="sec">
-    <div class="sec-head"><span class="port">PORT 05</span><h2>Squid Proxy Transparente</h2><span class="pcode">IPS.04</span></div>
-    <div class="doc"><p>Squid es un proxy y caché web. En modo <strong>transparente</strong> intercepta la navegación de la LAN sin configurar nada en los clientes, y con <strong>SSL Bump</strong> también puede leer el HTTPS para filtrarlo. Sirve para controlar y registrar el acceso a internet; aquí, para bloquear Amazon, Netflix y YouTube.</p>
+    </section>
+    <section id="ips04" data-c="rosa" class="sec">
+      <div class="sec-head"><span class="port">PORT 05</span><h2>Squid Proxy Transparente</h2><span class="pcode">IPS.04</span></div>
+      <div class="doc"><p>Squid es un proxy y caché web. En modo <strong>transparente</strong> intercepta la navegación de la LAN sin configurar nada en los clientes, y con <strong>SSL Bump</strong> también puede leer el HTTPS para filtrarlo. Sirve para controlar y registrar el acceso a internet; aquí, para bloquear Amazon, Netflix y YouTube.</p>
 <p><strong class="lbl">Qué hace Squid</strong></p>
 <ul>
 <li><strong>Caché:</strong> guarda copias de páginas e imágenes para ahorrar ancho de banda. Funciona mejor con contenido estático; las redes sociales o el streaming apenas se benefician.</li>
@@ -771,11 +1376,10 @@ footer a{color:var(--muted)}
 </ul>
 <p><strong class="lbl">Bloqueo:</strong> en <em>ACLs → Blacklist</em> se pone <code>amazon</code>, <code>netflix</code> y <code>youtube</code>, uno por línea. Al entrar sale la página de Squid <em>Access Denied</em> (en español, porque cambiamos el idioma).</p>
 <p><strong class="lbl">Comprobaciones:</strong> en las reglas, <em>States</em> con tráfico. En Real Time, <code>TCP_TUNNEL</code> con Splice. El certificado de microsoft.com (emitido por Microsoft) frente al de temu.com (emitido por pfsense.qian.lan). Las tres webs bloqueadas.</p></div>
-  </section>
-
-  <section id="ips05" data-c="purpura" class="sec">
-    <div class="sec-head"><span class="port">PORT 06</span><h2>SquidGuard</h2><span class="pcode">IPS.05</span></div>
-    <div class="doc"><p>SquidGuard es un complemento de Squid que bloquea webs <strong>por categorías</strong>, usando una lista negra descargada con miles de dominios ya clasificados. Así no hay que escribir las webs a mano como en IPS.04. Aquí bloquea redes sociales y acortadores de URL.</p>
+    </section>
+    <section id="ips05" data-c="purpura" class="sec">
+      <div class="sec-head"><span class="port">PORT 06</span><h2>SquidGuard</h2><span class="pcode">IPS.05</span></div>
+      <div class="doc"><p>SquidGuard es un complemento de Squid que bloquea webs <strong>por categorías</strong>, usando una lista negra descargada con miles de dominios ya clasificados. Así no hay que escribir las webs a mano como en IPS.04. Aquí bloquea redes sociales y acortadores de URL.</p>
 <p><strong class="lbl">Cómo funciona</strong></p>
 <ul>
 <li><strong>Es un redirector de Squid:</strong> Squid le pasa cada URL, SquidGuard la compara con sus reglas y la deja pasar o la bloquea. Por eso depende de Squid y no funciona solo.</li>
@@ -795,11 +1399,10 @@ footer a{color:var(--muted)}
 </ul>
 <p><strong class="lbl">Puertos:</strong> ninguno nuevo. Usa los de Squid (3128 y 3129).</p>
 <p><strong class="lbl">Comprobaciones:</strong> Instagram carga antes del bloqueo. Después, facebook.com e instagram.com no cargan y wikipedia.org sí. En el log de descarga sale <em>Blacklist update complete</em>.</p></div>
-  </section>
-
-  <section id="ips06" data-c="naranja" class="sec">
-    <div class="sec-head"><span class="port">PORT 07</span><h2>OpenVPN</h2><span class="pcode">IPS.06</span></div>
-    <div class="doc"><p>Una VPN de acceso remoto crea un túnel cifrado por internet hasta la LAN. Así, desde fuera se puede administrar el DC por RDP como si estuvieras dentro, sin publicar el 3389 en la WAN (que sería muy peligroso). Se usa OpenVPN porque viene integrado en pfSense, es gratis, va con certificados y tiene cliente para cualquier sistema.</p>
+    </section>
+    <section id="ips06" data-c="naranja" class="sec">
+      <div class="sec-head"><span class="port">PORT 07</span><h2>OpenVPN</h2><span class="pcode">IPS.06</span></div>
+      <div class="doc"><p>Una VPN de acceso remoto crea un túnel cifrado por internet hasta la LAN. Así, desde fuera se puede administrar el DC por RDP como si estuvieras dentro, sin publicar el 3389 en la WAN (que sería muy peligroso). Se usa OpenVPN porque viene integrado en pfSense, es gratis, va con certificados y tiene cliente para cualquier sistema.</p>
 <p><strong class="lbl">Conceptos de VPN</strong></p>
 <ul>
 <li><strong>Qué es el túnel:</strong> el paquete original se encapsula dentro de otro y se cifra. Viaja por la red pública y al llegar se desencapsula. Garantiza confidencialidad, integridad y autenticidad.</li>
@@ -857,11 +1460,10 @@ footer a{color:var(--muted)}
 <li><strong>Dos reglas:</strong> la de la WAN deja abrir el túnel y la de la pestaña OpenVPN controla qué se puede hacer una vez dentro.</li>
 </ul>
 <p><strong class="lbl">Comprobaciones:</strong> <em>Securely Connected</em> en OpenVPN Connect. <code>ipconfig</code> muestra un adaptador nuevo con la 1.1.1.2. <code>ping 192.168.10.2</code> y <code>ping qian.lan</code>. <code>mstsc</code> a 192.168.10.2 con el administrador del dominio.</p></div>
-  </section>
-
-  <section id="ips07" data-c="esmeralda" class="sec">
-    <div class="sec-head"><span class="port">PORT 08</span><h2>RADIUS + OpenVPN</h2><span class="pcode">IPS.07</span></div>
-    <div class="doc"><p>En vez de crear usuarios locales en pfSense, la VPN pregunta a Active Directory si el usuario existe y si está en el grupo <strong>VPNUsers</strong>. pfSense se lo pregunta a NPS mediante el protocolo RADIUS. Así la autenticación está centralizada: si das de baja a alguien en AD, pierde la VPN al momento.</p>
+    </section>
+    <section id="ips07" data-c="esmeralda" class="sec">
+      <div class="sec-head"><span class="port">PORT 08</span><h2>RADIUS + OpenVPN</h2><span class="pcode">IPS.07</span></div>
+      <div class="doc"><p>En vez de crear usuarios locales en pfSense, la VPN pregunta a Active Directory si el usuario existe y si está en el grupo <strong>VPNUsers</strong>. pfSense se lo pregunta a NPS mediante el protocolo RADIUS. Así la autenticación está centralizada: si das de baja a alguien en AD, pierde la VPN al momento.</p>
 <p><strong class="lbl">Conceptos</strong></p>
 <ul>
 <li><strong>RADIUS:</strong> protocolo cliente-servidor para <strong>AAA</strong>: autenticación (quién eres), autorización (qué puedes hacer) y contabilización o <em>accounting</em> (qué has hecho: duración, tráfico). Nació para conexiones telefónicas; hoy se usa en VPN, Wi-Fi (802.1X), switches...</li>
@@ -924,11 +1526,10 @@ footer a{color:var(--muted)}
 </tbody>
 </table></div>
 <p><strong class="lbl">Comprobaciones:</strong> antes de la VPN, <code>ping 192.168.10.2</code> no responde. <em>Diagnostics → Authentication</em> da OK con alice. La conexión con alice/Cursos1 funciona, la IP del túnel es 1.1.2.2 y responden <code>ping 192.168.10.2</code> y <code>ping qian.lan</code>. RDP a <code>qian.lan</code>. En el Visor de eventos: <strong>6272</strong> = acceso concedido (alice, que es de VPNUsers) y <strong>6273</strong> = acceso denegado (bob, que no lo es).</p></div>
-  </section>
-
-  <section id="ips08" data-c="cian" class="sec">
-    <div class="sec-head"><span class="port">PORT 09</span><h2>Suricata</h2><span class="pcode">IPS.08</span></div>
-    <div class="doc"><p>Suricata es un IDS/IPS: inspecciona el tráfico en profundidad (DPI) y lo compara con reglas o firmas para avisar de ataques. Aquí funciona como <strong>IDS</strong>, es decir, solo genera alertas, sobre la WAN y la LAN. El firewall decide por puertos e IPs; Suricata mira además el contenido. Lo desarrolla la OISF y entiende las reglas de Snort.</p>
+    </section>
+    <section id="ips08" data-c="cian" class="sec">
+      <div class="sec-head"><span class="port">PORT 09</span><h2>Suricata</h2><span class="pcode">IPS.08</span></div>
+      <div class="doc"><p>Suricata es un IDS/IPS: inspecciona el tráfico en profundidad (DPI) y lo compara con reglas o firmas para avisar de ataques. Aquí funciona como <strong>IDS</strong>, es decir, solo genera alertas, sobre la WAN y la LAN. El firewall decide por puertos e IPs; Suricata mira además el contenido. Lo desarrolla la OISF y entiende las reglas de Snort.</p>
 <p><strong class="lbl">Modos de Suricata</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -1061,11 +1662,10 @@ footer a{color:var(--muted)}
 <p><strong class="lbl">Service Watchdog:</strong> vigila el servicio de Suricata y lo vuelve a arrancar si se cae. Un IDS parado no avisa de nada.</p>
 <p><strong class="lbl">Comprobaciones:</strong> ping, <code>http://IP_WAN:8080</code>, <code>ssh -p 2222</code>, <code>\connect</code> a MySQL y Nmap generan sus alertas en <em>alerts.log</em> y <em>Alerts</em>. La supresión hace que el ping deje de avisar. El acceso LAN → DMZ aparece en la instancia LAN. Las reglas ETOpen y Snort salen descargadas en <em>Updates</em>.</p>
 <p><strong class="lbl">Ojo con las IPs:</strong> las reglas apuntan a la IP de la WAN de pfSense. En tu documentación hay reglas con 172.16.19.112 y otras con 192.168.1.235, mientras que las pruebas van a 192.168.1.12. Revisa que coincidan.</p></div>
-  </section>
-
-  <section id="ips09" data-c="violeta" class="sec">
-    <div class="sec-head"><span class="port">PORT 10</span><h2>WireGuard</h2><span class="pcode">IPS.09</span></div>
-    <div class="doc"><p>Se crea una red nueva y aislada para el SIEM (192.168.30.0/24) a la que solo se llega por una VPN WireGuard. Un SIEM guarda los logs y alertas de toda la infraestructura, así que no se publica nunca. Se elige WireGuard porque es más rápido, ligero y sencillo que OpenVPN o IPsec.</p>
+    </section>
+    <section id="ips09" data-c="violeta" class="sec">
+      <div class="sec-head"><span class="port">PORT 10</span><h2>WireGuard</h2><span class="pcode">IPS.09</span></div>
+      <div class="doc"><p>Se crea una red nueva y aislada para el SIEM (192.168.30.0/24) a la que solo se llega por una VPN WireGuard. Un SIEM guarda los logs y alertas de toda la infraestructura, así que no se publica nunca. Se elige WireGuard porque es más rápido, ligero y sencillo que OpenVPN o IPsec.</p>
 <p><strong class="lbl">WireGuard frente a otras VPN</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -1209,11 +1809,10 @@ footer a{color:var(--muted)}
 </tbody>
 </table></div>
 <p><strong class="lbl">Comprobaciones:</strong> ping de pfSense al SIEM (<em>Diagnostics → Ping</em>). El servicio wireguard en marcha y el grupo WireGuard en <em>Interface Groups</em>. Con el túnel apagado, <code>ping 192.168.30.2</code> no responde; al activarlo, responde. <code>ssh cqian@192.168.30.2</code> funciona y el último acceso aparece desde la IP del túnel. El enunciado pide además que el SIEM tenga internet y DNS y que tu equipo resuelva nombres con el túnel activo; esas dos pruebas no salen en tu documentación.</p></div>
-  </section>
-
-  <section id="wz01" data-c="indigo" class="sec">
-    <div class="sec-head"><span class="port">PORT 11</span><h2>Wazuh Manager</h2><span class="pcode">WZ.01</span></div>
-    <div class="doc"><p>Wazuh es un SIEM + XDR de código abierto: recoge los eventos de toda la infraestructura, los correlaciona con reglas y genera alertas. Se instala en el servidor de la red SIEM, al que se entra por WireGuard. El profe lo elige por ser gratuito y flexible, frente a SIEM comerciales como Splunk.</p>
+    </section>
+    <section id="wz01" data-c="indigo" class="sec">
+      <div class="sec-head"><span class="port">PORT 11</span><h2>Wazuh Manager</h2><span class="pcode">WZ.01</span></div>
+      <div class="doc"><p>Wazuh es un SIEM + XDR de código abierto: recoge los eventos de toda la infraestructura, los correlaciona con reglas y genera alertas. Se instala en el servidor de la red SIEM, al que se entra por WireGuard. El profe lo elige por ser gratuito y flexible, frente a SIEM comerciales como Splunk.</p>
 <p><strong class="lbl">Qué es un SIEM</strong></p>
 <ul>
 <li><strong>SIEM = SIM + SEM.</strong> SIM (Security Information Management) guarda y analiza logs a largo plazo para investigar y cumplir normativas. SEM (Security Event Management) vigila y correlaciona en tiempo real.</li>
@@ -1284,11 +1883,10 @@ footer a{color:var(--muted)}
 </table></div>
 <p>Puertos estándar de Wazuh que no salen en tu documentación, pero te los pueden preguntar: 1514 (eventos de los agentes), 1515 (registro de agentes), 55000 (API del manager) y 9200 (indexer).</p>
 <p><strong class="lbl">Comprobaciones:</strong> <em>Installation finished</em> con el usuario admin. Login en el panel. <em>Vulnerability Detection</em> muestra el resumen por gravedad, y en <em>Inventory</em> sale cada CVE con su paquete afectado.</p></div>
-  </section>
-
-  <section id="resumen-de-puertos-y-comparativas" data-c="fucsia" class="sec">
-    <div class="sec-head"><span class="port">PORT 12</span><h2>Resumen de puertos y comparativas</h2></div>
-    <div class="doc"><p><strong class="lbl">Todos los puertos</strong></p>
+    </section>
+    <section id="ev2-resumen-de-puertos-y-comparativas" data-c="fucsia" class="sec">
+      <div class="sec-head"><span class="port">PORT 12</span><h2>Resumen de puertos y comparativas</h2></div>
+      <div class="doc"><p><strong class="lbl">Todos los puertos</strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1502,11 +2100,10 @@ footer a{color:var(--muted)}
 <li>Un port forward necesita su regla de firewall asociada.</li>
 <li>Las IPs fijas se dan por reserva DHCP, fuera del rango dinámico.</li>
 </ol></div>
-  </section>
-
-  <section id="resumen-rapido" data-c="azul" class="sec">
-    <div class="sec-head"><span class="port">PORT 13</span><h2>Resumen rápido</h2></div>
-    <div class="doc"><p><strong class="lbl">Tu red (base de todo)</strong></p>
+    </section>
+    <section id="ev2-resumen-rapido" data-c="azul" class="sec">
+      <div class="sec-head"><span class="port">PORT 13</span><h2>Resumen rápido</h2></div>
+      <div class="doc"><p><strong class="lbl">Tu red (base de todo)</strong></p>
 <ul>
 <li>WAN <code>172.16.19.112/22</code> (gw <code>.253</code>) · LAN <code>192.168.10.0/24</code> · DMZ <code>192.168.20.0/24</code> · SIEM <code>192.168.30.0/24</code>. pfSense es la <code>.1</code> en cada una.</li>
 <li>Servidores con IP fija por reserva DHCP: DC01 (WS2025) en <code>192.168.10.2</code>, serverdmz (Debian) en <code>192.168.20.2</code> y SIEM (Ubuntu) en <code>192.168.30.2</code>.</li>
@@ -1560,14 +2157,17 @@ footer a{color:var(--muted)}
 <p>Puerto: <strong>51820/UDP</strong> en la WAN.</p>
 <p><strong class="lbl">WZ.01 – Wazuh.</strong> Es un SIEM: centraliza los logs, los correlaciona y genera alertas. Lo instalas con <code>wazuh-install.sh -a</code> (versión 4.14), que monta indexer, manager, Filebeat y dashboard. Desactivas el repo para que una actualización no te rompa la instalación. Para la detección de vulnerabilidades pones <code>vulnerability-detection.disable_scan_manager=0</code> en <code>internal_options.conf</code> y reinicias el manager.</p>
 <p>Puerto: <strong>443</strong> (panel web en <code>https://192.168.30.2</code>).</p></div>
-  </section>
-  <p class="empty" id="empty">grep: sin coincidencias</p>
+    </section>
+  </div>
+  <p class="empty" id="empty">grep: sin coincidencias en esta evaluación</p>
 
   <footer><span>© 2026 Cristina Qian Huang · <a href="https://cristinaqian.es">cristinaqian.es</a></span><span>status: 200 OK · practicas.cristinaqian.es</span></footer>
 </div>
 <a class="top" id="top" href="#">↑ cd ~</a>
 
 <script>
+var QUIZZES={"ev1": {"data": {"t1": [{"p": "LP.01", "q": "¿Qué ventaja aporta DDNS frente a un DNS estático?", "a": "El DHCP actualiza solo el registro DNS de cada equipo cada vez que le da una IP", "w": ["Asigna IPs fijas a todos los equipos", "Cifra las consultas DNS", "Sustituye al servidor DHCP"], "e": "Sin DDNS habría que cambiar los registros a mano cada vez que cambiara una IP. Con DDNS, el equipo siempre se encuentra por su nombre."}, {"p": "LP.01", "q": "¿Para qué sirve la clave TSIG en la práctica?", "a": "Para que BIND9 sepa que las actualizaciones dinámicas vienen de nuestro DHCP y no de un tercero", "w": ["Para cifrar las concesiones DHCP", "Para que los clientes Windows se unan al dominio", "Para firmar la zona con DNSSEC"], "e": "BIND9 y el DHCP comparten la misma clave; funciona como una contraseña compartida entre los dos servicios."}, {"p": "LP.01", "q": "¿Qué comando genera la clave TSIG DDNS_UPDATE?", "a": "ddns-confgen -k DDNS_UPDATE", "w": ["named-checkzone -k DDNS_UPDATE", "dhcpd -t DDNS_UPDATE", "rndc-confgen -a"], "e": "ddns-confgen devuelve el bloque key con el algoritmo y el secreto, que se guarda en ddns.key."}, {"p": "LP.01", "q": "¿Qué algoritmo usa la clave TSIG generada?", "a": "HMAC-SHA256", "w": ["AES-256", "RSA 2048", "MD5"], "e": "El bloque queda como key \"DDNS_UPDATE\" { algorithm hmac-sha256; secret \"...\"; };"}, {"p": "LP.01", "q": "¿Por qué se copia ddns.key a /etc/bind/ y también a /etc/dhcp/?", "a": "Porque los dos servicios necesitan exactamente la misma clave", "w": ["Para tener una copia de seguridad", "Porque BIND9 lee la clave de /etc/dhcp/", "Porque el DHCP genera la zona inversa"], "e": "Si las claves no coinciden, BIND9 rechaza las actualizaciones del DHCP."}, {"p": "LP.01", "q": "¿Qué permisos se dan a los ficheros ddns.key?", "a": "640: lee y escribe el propietario, lee el grupo y nadie más", "w": ["777: todos pueden leer y escribir", "600: solo el propietario", "644: todos pueden leerla"], "e": "La copia de BIND es root:bind (el grupo bind ejecuta named) y la del DHCP root:root."}, {"p": "LP.01", "q": "¿En qué fichero se declaran las zonas propias de BIND9?", "a": "/etc/bind/named.conf.local", "w": ["/etc/bind/named.conf.options", "/etc/dhcp/dhcpd.conf", "/etc/bind/db.empty"], "e": "named.conf.options tiene la configuración global; las zonas propias van en named.conf.local."}, {"p": "LP.01", "q": "¿Qué hace allow-update { key DDNS_UPDATE; } en las zonas?", "a": "Solo deja modificar la zona a quien tenga la clave DDNS_UPDATE", "w": ["Permite que cualquier equipo actualice la zona", "Envía notificaciones a servidores secundarios", "Bloquea todas las actualizaciones"], "e": "Así solo nuestro DHCP, que conoce la clave, puede añadir o cambiar registros."}, {"p": "LP.01", "q": "¿Cómo se llama la zona inversa de la red 172.16.0.0/16?", "a": "16.172.in-addr.arpa", "w": ["172.16.in-addr.arpa", "0.0.16.172.in-addr.arpa", "qian.local.arpa"], "e": "En la zona inversa los octetos de la red se escriben al revés, seguidos de in-addr.arpa."}, {"p": "LP.01", "q": "¿Qué registro de la zona inversa asocia 172.16.1.1 con server.qian.local?", "a": "PTR", "w": ["A", "MX", "CNAME"], "e": "PTR traduce IP → nombre. En la zona directa, el registro A hace lo contrario."}, {"p": "LP.01", "q": "¿Qué plantilla de BIND9 se copió para crear los ficheros de zona?", "a": "/etc/bind/db.empty", "w": ["/etc/bind/db.local", "/etc/bind/named.conf.default-zones", "/etc/bind/zones/db.template"], "e": "Se copia a /etc/bind/zones/db.qian.local y db.172.16, y luego se ajustan el SOA, el NS y los registros."}, {"p": "LP.01", "q": "¿Para qué se usa named-checkzone?", "a": "Para validar la sintaxis de una zona antes de ponerla en marcha", "w": ["Para reiniciar BIND9", "Para crear la zona inversa automáticamente", "Para ver las concesiones del DHCP"], "e": "Si todo está bien, devuelve OK."}, {"p": "LP.01", "q": "¿Por qué se crean enlaces simbólicos de las zonas en /var/cache/bind?", "a": "Porque BIND9 escribe allí las actualizaciones dinámicas, donde named tiene permiso de escritura", "w": ["Para hacer una copia de seguridad de las zonas", "Porque /etc/bind/zones se borra al reiniciar", "Para que el DHCP pueda leer las zonas"], "e": "named no escribe directamente en /etc/bind/zones; por eso se enlazan los ficheros con ln -s."}, {"p": "LP.01", "q": "¿Qué valor de ddns-update-style se usó en dhcpd.conf?", "a": "interim", "w": ["none", "ad-hoc", "static"], "e": "interim activa las actualizaciones dinámicas del DNS desde el DHCP."}, {"p": "LP.01", "q": "¿Qué indica ignore client-updates?", "a": "Que las actualizaciones del DNS las hace el servidor DHCP, no el cliente", "w": ["Que el cliente no recibe la IP", "Que se ignoran las concesiones estáticas", "Que el DHCP no responde a Windows"], "e": "El servidor controla el registro DNS de todos los equipos."}, {"p": "LP.01", "q": "¿Qué tiempos de concesión se configuraron?", "a": "600 s por defecto y 7200 s como máximo", "w": ["7200 s por defecto y 600 s como máximo", "1 hora y 1 día", "86400 s en los dos"], "e": "default-lease-time 600 y max-lease-time 7200."}, {"p": "LP.01", "q": "¿Qué hace la directiva authoritative en dhcpd.conf?", "a": "Hace que el servidor responda con autoridad sobre esta red", "w": ["Activa la zona inversa", "Limita el DHCP a la interfaz interna", "Obliga a usar la clave TSIG"], "e": "El servidor se declara el DHCP oficial de la red."}, {"p": "LP.01", "q": "¿Qué rango de IPs reparte el DHCP?", "a": "172.16.1.50 – 172.16.1.60", "w": ["172.16.1.1 – 172.16.1.50", "172.16.0.10 – 172.16.0.50", "192.168.10.10 – 192.168.10.50"], "e": "Dentro de la subred 172.16.0.0/255.255.0.0, con puerta de enlace 172.16.1.1."}, {"p": "LP.01", "q": "¿Para qué se pone INTERFACESv4=\"enp0s8\" en /etc/default/isc-dhcp-server?", "a": "Para que el DHCP solo atienda en la red interna y nunca en la interfaz de internet", "w": ["Para que el servidor reciba IP por DHCP", "Para activar el DDNS", "Para que enp0s8 salga a internet"], "e": "enp0s3 es la interfaz de NAT hacia internet; repartir IPs por ahí causaría problemas."}, {"p": "LP.01", "q": "¿Qué comando comprueba la sintaxis del DHCP antes de arrancarlo?", "a": "dhcpd -t", "w": ["named-checkzone", "systemctl test isc-dhcp-server", "dhclient -v"], "e": "Evita que un error de sintaxis impida arrancar el servicio."}, {"p": "LP.01", "q": "¿Qué IP fija tiene la interfaz interna del servidor?", "a": "172.16.1.1/16", "w": ["172.16.1.50/16", "192.168.1.1/24", "Ninguna, la recibe por DHCP"], "e": "Es la puerta de enlace, el DNS y el DHCP de toda la red interna; se configura en Netplan."}, {"p": "LP.01", "q": "¿Qué prueba demuestra que el DDNS registró al cliente Windows?", "a": "host W101 desde UD101 resuelve a la IP que le dio el DHCP", "w": ["ipconfig en W101 muestra una IP", "systemctl status bind9 está active", "named-checkzone devuelve OK"], "e": "El nombre W101 aparece en el DNS sin haberlo escrito nadie a mano. Al final, ping por nombre en los dos sentidos."}, {"p": "LP.02", "q": "¿Qué hace el SNAT?", "a": "Cambia la IP de origen de los paquetes que salen de la red privada por la IP pública del servidor", "w": ["Cambia la IP de destino de los paquetes que entran", "Asigna IPs a los clientes", "Resuelve nombres de dominio externos"], "e": "Así varios equipos comparten una IP pública; cuando vuelve la respuesta, se hace la traducción inversa."}, {"p": "LP.02", "q": "¿Qué diferencia hay entre masquerade y un SNAT normal?", "a": "masquerade toma automáticamente la IP que tenga en cada momento la interfaz de salida", "w": ["masquerade solo funciona con IPv6", "masquerade cambia la IP de destino", "No hay diferencia, son comandos distintos para lo mismo"], "e": "Por eso viene bien cuando esa IP puede cambiar, como enp0s3, que la recibe por DHCP."}, {"p": "LP.02", "q": "¿Qué framework sustituye a iptables en el kernel de Linux?", "a": "nftables", "w": ["ufw", "firewalld", "netplan"], "e": "Su herramienta de línea de comandos es nft."}, {"p": "LP.02", "q": "¿Cuál es la jerarquía de nftables?", "a": "Las reglas van dentro de cadenas y las cadenas dentro de tablas", "w": ["Las tablas van dentro de cadenas", "Las reglas van directamente en el kernel", "Las cadenas van dentro de reglas"], "e": "Primero se crea la tabla nat, luego la cadena postrouting y por último la regla."}, {"p": "LP.02", "q": "¿Qué valor tiene ip_forward por defecto en Ubuntu Server?", "a": "0, el reenvío está desactivado", "w": ["1, el reenvío está activado", "2, solo para IPv6", "No existe hasta instalar nftables"], "e": "Un equipo normal no necesita encaminar tráfico ajeno; un gateway sí."}, {"p": "LP.02", "q": "echo 1 > /proc/sys/net/ipv4/ip_forward activa el reenvío. ¿Cuál es su limitación?", "a": "No sobrevive a un reinicio", "w": ["Solo funciona para IPv6", "Desactiva el DNS", "Necesita reiniciar el servidor para aplicarse"], "e": "Para que sea permanente se pone net.ipv4.ip_forward=1 en /etc/sysctl.conf."}, {"p": "LP.02", "q": "¿Dónde se deja permanente el reenvío de paquetes?", "a": "En /etc/sysctl.conf con net.ipv4.ip_forward=1", "w": ["En /etc/nftables.conf", "En /etc/netplan/00-installer-config.yaml", "En /etc/default/isc-dhcp-server"], "e": "sysctl aplica ese valor en cada arranque."}, {"p": "LP.02", "q": "¿Qué comando crea la tabla para la traducción de direcciones?", "a": "nft add table nat", "w": ["nft create nat", "nft add chain nat", "iptables -t nat -A"], "e": "Se comprueba con nft list tables y se borra con nft delete table nat."}, {"p": "LP.02", "q": "¿En qué hook se engancha la cadena del SNAT?", "a": "postrouting", "w": ["prerouting", "input", "forward"], "e": "Es el punto justo antes de que el paquete salga por la interfaz, después de decidir el enrutamiento: el sitio correcto para cambiar la IP de origen."}, {"p": "LP.02", "q": "¿Qué prioridad se dio a la cadena postrouting?", "a": "100", "w": ["0", "-100", "1"], "e": "nft add chain nat postrouting { type nat hook postrouting priority 100 \\; }"}, {"p": "LP.02", "q": "En la regla de SNAT, ¿qué indica oifname \"enp0s3\"?", "a": "Que solo se enmascara lo que sale por la interfaz de internet", "w": ["Que solo se enmascara lo que entra por la red interna", "La interfaz donde escucha el DHCP", "La interfaz donde escucha el DNS"], "e": "Junto con ip saddr 172.16.0.0/16: lo que viene de la red interna y sale hacia internet."}, {"p": "LP.02", "q": "¿Para qué sirve counter en la regla masquerade?", "a": "Cuenta paquetes y bytes para comprobar que la regla se aplica", "w": ["Limita el número de conexiones", "Cuenta los clientes DHCP", "Registra el tráfico en un log"], "e": "El contador se ve con nft list table nat."}, {"p": "LP.02", "q": "Los clientes ya tenían internet, pero nslookup google.es daba SERVFAIL. ¿Por qué?", "a": "BIND9 era autoritativo solo para qian.local y no sabía resolver dominios de fuera", "w": ["Porque el SNAT bloqueaba el puerto 53", "Porque el DHCP no daba DNS", "Porque faltaba la clave TSIG"], "e": "No tenía forwarders configurados, así que no podía reenviar las consultas que no conocía."}, {"p": "LP.02", "q": "¿Cómo se arregló el SERVFAIL?", "a": "Con forwarders 8.8.8.8 y 1.1.1.1 en named.conf.options", "w": ["Añadiendo google.es a la zona qian.local", "Desactivando nftables", "Cambiando el DNS de los clientes a 127.0.0.1"], "e": "Lo que BIND9 no gestiona, lo reenvía a los DNS públicos de Google y Cloudflare."}, {"p": "LP.02", "q": "¿Qué problema tienen las reglas creadas con nft add?", "a": "Solo existen en memoria y se pierden al reiniciar", "w": ["No se aplican hasta reiniciar", "Solo funcionan con IPv6", "Borran las reglas anteriores"], "e": "Hay que volcarlas al fichero que carga el servicio nftables al arrancar."}, {"p": "LP.02", "q": "¿Qué comando guarda las reglas de forma persistente?", "a": "nft list ruleset > /etc/nftables.conf", "w": ["nft save nat", "nft list tables > /etc/sysctl.conf", "systemctl save nftables"], "e": "Sustituye la tabla inet filter de ejemplo que trae el fichero por defecto por la configuración real."}, {"p": "LP.02", "q": "¿Qué hace nft list ruleset?", "a": "Muestra todo lo cargado en el kernel: tablas, cadenas y reglas", "w": ["Muestra solo la tabla nat", "Borra todas las reglas", "Muestra las IPs de los clientes"], "e": "Equivale a listar todas las tablas a la vez."}, {"p": "LP.02", "q": "¿Qué falta para que las reglas se carguen solas en cada arranque?", "a": "systemctl enable nftables", "w": ["systemctl enable bind9", "netplan apply", "echo 1 > ip_forward"], "e": "El servicio nftables lee /etc/nftables.conf al arrancar."}], "t2": [{"p": "LP.03", "q": "¿Qué papel tiene Postfix en la práctica?", "a": "Es el MTA: envía y recibe el correo por SMTP", "w": ["Da acceso a los buzones por IMAP", "Es el webmail", "Es el cliente de escritorio"], "e": "Dovecot da el acceso a los buzones, Roundcube es el webmail y Thunderbird el cliente de escritorio."}, {"p": "LP.03", "q": "¿Qué tipo de configuración se eligió al instalar Postfix?", "a": "Sitio de Internet", "w": ["Solo local", "Sin configuración", "Satélite"], "e": "El correo se envía y recibe directamente por SMTP. El System mail name es qian.local."}, {"p": "LP.03", "q": "¿Dónde queda guardado el nombre del dominio de correo?", "a": "/etc/mailname", "w": ["/etc/hostname", "/etc/postfix/master.cf", "/etc/dovecot/dovecot.conf"], "e": "Si se cambia, hay que reiniciar Postfix."}, {"p": "LP.03", "q": "¿Por qué se añade 172.16.0.0/16 a mynetworks en main.cf?", "a": "Para que Postfix confíe en los clientes de la red local y les deje hacer relay", "w": ["Para que Postfix escuche en IPv6", "Para bloquear la red interna", "Para que Dovecot use Maildir"], "e": "Sin eso, Postfix no dejaría enviar correo a los equipos de la red."}, {"p": "LP.03", "q": "¿Para qué se descomenta auth_allow_cleartext = yes en 10-auth.conf?", "a": "Para permitir autenticarse en texto plano dentro de la red local", "w": ["Para obligar a usar TLS", "Para desactivar la autenticación", "Para usar el formato Maildir"], "e": "Es necesario para Roundcube y Thunderbird sin cifrado."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre mbox y Maildir?", "a": "mbox guarda todo el buzón en un fichero; Maildir guarda cada correo en un fichero aparte", "w": ["mbox es para IMAP y Maildir para POP3", "Maildir cifra los correos", "No hay diferencia"], "e": "Se pasa a mail_driver = maildir y mail_path = ~/Maildir. Los correos nuevos quedan en ~/Maildir/new/."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre POP3 e IMAP?", "a": "POP3 descarga el correo al cliente; IMAP lo deja en el servidor y sincroniza todos los clientes", "w": ["POP3 envía correo e IMAP lo recibe", "IMAP es más antiguo que POP3", "POP3 es cifrado e IMAP no"], "e": "Por eso lo que se ve en Roundcube también aparece en Thunderbird."}, {"p": "LP.03", "q": "¿Qué indica el registro MX de la zona qian.local?", "a": "Qué servidor recibe el correo del dominio", "w": ["El alias del webmail", "La IP del cliente Thunderbird", "El servidor DHCP"], "e": "Apunta a server.qian.local. Se comprueba con dig -t MX qian.local."}, {"p": "LP.03", "q": "¿Qué alias (CNAME) se crearon en la zona DNS?", "a": "pop3, imap, mail y smtp", "w": ["www, ftp y ns1", "correo y web", "mx1 y mx2"], "e": "Todos apuntan a server.qian.local. Gracias a ellos Thunderbird detecta solo los servidores."}, {"p": "LP.03", "q": "¿Por qué se instaló MySQL para Roundcube?", "a": "Roundcube necesita una base de datos para guardar su configuración", "w": ["Para guardar los correos", "Porque Postfix lo necesita", "Para el DNS"], "e": "El asistente de dbconfig-common crea la base de datos automáticamente."}, {"p": "LP.03", "q": "En round.conf, ¿para qué sirve el bloque <Directory /var/lib/roundcube> con Require all granted?", "a": "Para dar permiso de acceso al directorio y evitar el error 403", "w": ["Para activar HTTPS", "Para cambiar el puerto a 8080", "Para limitar el acceso a la red local"], "e": "El virtual host tiene ServerName correo.qian.local y DocumentRoot /var/lib/roundcube, y se activa con a2ensite."}, {"p": "LP.03", "q": "¿Qué valores se ponen en config.inc.php de Roundcube?", "a": "imap_host = 'localhost:143' y smtp_host = 'localhost:25'", "w": ["imap_host = 'localhost:110' y smtp_host = 'localhost:587'", "imap_host = '172.16.1.50' y smtp_host = '172.16.1.60'", "imap_host = 'mail.qian.local:993' y smtp_host = 'mail.qian.local:465'"], "e": "Roundcube corre en el mismo servidor que Dovecot y Postfix, así que apunta a localhost."}, {"p": "LP.04", "q": "¿Qué protocolo usa Ejabberd?", "a": "XMPP (Jabber)", "w": ["SIP", "IRC", "SMTP"], "e": "Es un protocolo abierto de mensajería instantánea."}, {"p": "LP.04", "q": "¿Cómo se instaló Ejabberd 23.01?", "a": "Descargando el .deb oficial de GitHub con wget e instalándolo con dpkg -i", "w": ["Con apt install ejabberd desde los repositorios de Ubuntu", "Con pip install ejabberd", "Compilándolo desde el código fuente"], "e": "wget del release 23.01 de processone/ejabberd y dpkg -i ejabberd*.deb."}, {"p": "LP.04", "q": "¿Dónde está el fichero principal de configuración de Ejabberd?", "a": "/opt/ejabberd/conf/ejabberd.yml", "w": ["/etc/ejabberd/ejabberd.conf", "/etc/default/ejabberd", "/var/lib/ejabberd/config.yml"], "e": "Ahí se configuran mod_muc y la acl del administrador."}, {"p": "LP.04", "q": "¿Para qué sirve mod_muc con host: muc.qian.local?", "a": "Para gestionar las salas de chat multiusuario en ese subdominio", "w": ["Para el panel web de administración", "Para cifrar los mensajes", "Para registrar usuarios"], "e": "MUC = multi-user chat (salas de conferencia)."}, {"p": "LP.04", "q": "¿Qué se define en el bloque acl de ejabberd.yml?", "a": "Al usuario admin como administrador del servidor", "w": ["La lista de puertos abiertos", "Los amigos de cada usuario", "La contraseña de todos los usuarios"], "e": "admin: user: \"admin\" le da privilegios de administración."}, {"p": "LP.04", "q": "¿Qué hace ejabberdctl register admin qian.local Cursos1?", "a": "Crea el usuario admin@qian.local con esa contraseña", "w": ["Reinicia el servidor", "Borra el usuario admin", "Muestra los usuarios conectados"], "e": "Sin ese usuario no se podría entrar al panel web."}, {"p": "LP.04", "q": "¿En qué puerto está el panel Ejabberd Web Admin?", "a": "5280", "w": ["5222", "8000", "1935"], "e": "Se entra en http://172.16.1.1:5280/admin."}, {"p": "LP.04", "q": "¿Qué puerto usan los clientes XMPP como Pidgin?", "a": "5222", "w": ["5280", "25", "143"], "e": "Se indica en la pestaña Avanzadas de la cuenta."}, {"p": "LP.04", "q": "¿Por qué en Pidgin se puso el servidor 172.16.1.1 en Avanzadas?", "a": "Porque el cliente Windows no resolvía el dominio por DNS", "w": ["Porque Pidgin no admite nombres", "Para usar el puerto 5280", "Para conectarse al panel web"], "e": "Sin eso, Pidgin no encontraba el servidor de qian.local."}, {"p": "LP.04", "q": "¿Qué hay que hacer para que cristina y daniel se vean conectados en Pidgin?", "a": "Añadirse como amigos y que el otro autorice la solicitud, en los dos sentidos", "w": ["Nada, se ven automáticamente", "Crear una sala con mod_muc", "Reiniciar Ejabberd"], "e": "Amigos → Añadir un amigo con el JID del otro usuario (daniel@qian.local)."}, {"p": "LP.05", "q": "¿Qué hace Icecast2?", "a": "Recibe una fuente de audio y la reparte en streaming a todos los oyentes", "w": ["Descarga canciones de YouTube", "Convierte el audio a Ogg", "Reproduce el audio en el servidor"], "e": "La fuente aquí es ffmpeg; los oyentes, el navegador, VLC o Audacious."}, {"p": "LP.05", "q": "¿En qué puerto escucha Icecast2 en la práctica?", "a": "8000", "w": ["1935", "8080", "5222"], "e": "Se configura en el bloque <listen-socket> de icecast.xml, junto con la dirección 172.16.1.1."}, {"p": "LP.05", "q": "¿Por qué se pone ENABLE=true en /etc/default/icecast2?", "a": "Porque en Ubuntu el servicio viene deshabilitado por defecto", "w": ["Para activar el modo administrador", "Para abrir el puerto en el firewall", "Para habilitar el formato Ogg"], "e": "Después se arranca con systemctl enable --now icecast2."}, {"p": "LP.05", "q": "¿Qué hace systemctl enable --now icecast2?", "a": "Lo habilita en el arranque y lo inicia en el mismo comando", "w": ["Solo lo inicia una vez", "Solo lo habilita para el próximo arranque", "Lo reinicia"], "e": "--now une enable y start."}, {"p": "LP.05", "q": "¿Qué contraseñas se configuran en icecast.xml?", "a": "Las de fuente (source), relay y administrador", "w": ["Las de los oyentes", "La del usuario root", "La de yt-dlp"], "e": "La de fuente es la que usa ffmpeg para emitir."}, {"p": "LP.05", "q": "¿Qué hace la opción -x de yt-dlp?", "a": "Extrae solo el audio del vídeo", "w": ["Descarga en máxima calidad de vídeo", "Borra el fichero original", "Emite el audio al servidor"], "e": "Con --audio-format vorbis se convierte a Ogg Vorbis y se genera cancion.ogg."}, {"p": "LP.05", "q": "En ffmpeg, ¿qué hace la opción -re?", "a": "Lee el fichero a su velocidad real, como una emisión en directo", "w": ["Recodifica el audio", "Repite el fichero en bucle", "Reduce la calidad"], "e": "Sin -re, ffmpeg enviaría el fichero entero lo más rápido posible."}, {"p": "LP.05", "q": "En icecast://source:Cursos1@172.16.1.1:8000/stream.ogg, ¿qué es /stream.ogg?", "a": "El mountpoint: la ruta del stream dentro del servidor", "w": ["El nombre del fichero en el disco del cliente", "El usuario de Icecast", "El puerto"], "e": "Los clientes lo escuchan en http://172.16.1.1:8000/stream.ogg."}, {"p": "LP.05", "q": "¿Dónde se ve en el navegador el mountpoint disponible?", "a": "En http://172.16.1.1:8000/status.xsl", "w": ["En http://172.16.1.1:5280/admin", "En http://172.16.1.1/roundcube", "En rtmp://172.16.1.1/live/stream"], "e": "Desde esa página se puede escuchar el stream con el reproductor integrado."}, {"p": "LP.06", "q": "¿Qué protocolo y puerto usa el servidor de vídeo?", "a": "RTMP en el puerto 1935", "w": ["HTTP en el puerto 8000", "XMPP en el puerto 5222", "RTMP en el puerto 8080"], "e": "Los clientes se conectan a rtmp://172.16.1.1/live/stream."}, {"p": "LP.06", "q": "¿Qué paquete añade a NGINX la función de streaming RTMP?", "a": "libnginx-mod-rtmp", "w": ["icecast2", "nginx-extras-video", "ffmpeg"], "e": "Se instala con apt install nginx libnginx-mod-rtmp."}, {"p": "LP.06", "q": "¿Dónde va el bloque rtmp en nginx.conf?", "a": "Al final del fichero, fuera del bloque http", "w": ["Dentro del bloque http", "En sites-available/default", "En /etc/default/nginx"], "e": "rtmp { server { listen 1935; application live { live on; } } }. Es un servicio distinto de la web."}, {"p": "LP.06", "q": "¿Qué comando comprueba la sintaxis de NGINX antes de reiniciarlo?", "a": "nginx -t", "w": ["nginx -V", "systemctl check nginx", "named-checkzone"], "e": "Responde syntax is ok / test is successful."}, {"p": "LP.06", "q": "¿Por qué se movió el sitio web por defecto de NGINX al puerto 8080?", "a": "Para evitar conflictos con el puerto 80", "w": ["Porque RTMP usa el 80", "Porque Icecast usa el 8080", "Porque VLC solo lee el 8080"], "e": "Se cambia en /etc/nginx/sites-available/default."}, {"p": "LP.06", "q": "En rtmp://172.16.1.1/live/stream, ¿qué es live?", "a": "La aplicación definida en nginx.conf donde se publica el directo", "w": ["El nombre del fichero de vídeo", "El usuario de NGINX", "El códec de vídeo"], "e": "La URL es rtmp://IP/aplicación/nombre_del_stream."}, {"p": "LP.06", "q": "¿Por qué yt-dlp descarga el vídeo en avc1 (H.264) y el audio en mp4a (AAC)?", "a": "Porque son códecs que admite FLV/RTMP y así se puede emitir sin recodificar", "w": ["Porque son los únicos que tiene YouTube", "Porque Icecast solo admite esos", "Porque así ocupa menos que en Ogg"], "e": "Con -c copy, ffmpeg envía el vídeo tal cual, sin volver a codificarlo."}, {"p": "LP.06", "q": "¿Qué hace -f flv en ffmpeg -re -i laquinta.mp4 -c copy -f flv rtmp://...?", "a": "Empaqueta la salida en formato FLV, el que se usa para enviar por RTMP", "w": ["Convierte el vídeo a Flash para el navegador", "Baja la calidad del vídeo", "Guarda una copia en el servidor"], "e": "-re envía al ritmo real y -c copy no recodifica."}, {"p": "LP.06", "q": "¿Qué se comprobó al conectar a la vez Ubuntu Desktop y Windows 11 a la misma URL?", "a": "Que el servidor admite varios clientes simultáneos", "w": ["Que RTMP solo admite un cliente", "Que hace falta un stream por cliente", "Que Windows no reproduce RTMP"], "e": "NGINX-RTMP reparte el mismo directo a todos los clientes conectados."}]}, "names": {"t1": "Semana 1 · LP.01 – LP.02", "t2": "Semana 2 · LP.03 – LP.06"}, "pfx": "srv_"}, "ev2": {"data": {"t1": [{"p": "IPS.01", "q": "¿En qué sistema operativo está basado pfSense?", "a": "FreeBSD", "w": ["Debian", "OpenBSD", "Windows Server Core"], "e": "pfSense es software libre basado en FreeBSD; por eso en VirtualBox se elige el tipo FreeBSD (64-bit)."}, {"p": "IPS.01", "q": "¿Qué hace el comando pfctl -d en la consola de pfSense?", "a": "Desactiva el firewall temporalmente", "w": ["Borra todas las reglas de la WAN", "Reinicia el servicio DHCP", "Activa el modo de depuración del panel"], "e": "Por defecto pfSense bloquea todo lo que entra por la WAN, incluido el panel. pfctl -d lo desactiva un momento para entrar la primera vez; pfctl -e lo vuelve a activar."}, {"p": "IPS.01", "q": "¿Por qué se desmarca «Block RFC1918» en la interfaz WAN?", "a": "Porque la red de clase (172.16.x) es privada y pfSense bloquearía a todo el aula", "w": ["Porque RFC1918 son redes públicas que no se deben bloquear", "Porque esa opción impide el acceso por SSH", "Porque esa opción desactiva el DNS de pfSense"], "e": "RFC1918 son las redes privadas (10.x, 172.16–31.x, 192.168.x). La WAN está en la red de clase 172.16.x, así que con esa opción se bloquearía a los equipos del aula."}, {"p": "IPS.01", "q": "¿Cómo evalúa pfSense las reglas de una interfaz?", "a": "De arriba abajo, y gana la primera que coincide", "w": ["De abajo arriba, y gana la última que coincide", "Se aplican todas y gana la más restrictiva", "Por orden alfabético del nombre de la regla"], "e": "Las reglas van por interfaz, se miran de arriba abajo y se aplica la primera que coincide. Lo que no coincide con ninguna se bloquea."}, {"p": "IPS.01", "q": "¿Qué significa que pfSense sea un firewall stateful?", "a": "Que la respuesta a una conexión permitida vuelve sola, sin otra regla", "w": ["Que guarda la configuración en un archivo de estado", "Que solo filtra por IP de origen", "Que necesita una regla de entrada y otra de salida para cada conexión"], "e": "Un firewall con inspección de estado sigue las conexiones abiertas: si dejas pasar una conexión, la respuesta vuelve sin necesitar otra regla."}, {"p": "IPS.01", "q": "¿Por qué se cambió la LAN a 192.168.10.1/24 en lugar de la 192.168.1.1 por defecto?", "a": "Para que la WAN y la LAN estén en redes distintas y pfSense pueda enrutar", "w": ["Porque 192.168.1.0/24 no es una red privada", "Porque VirtualBox no permite usar la IP .1", "Porque el DHCP Kea solo funciona en 192.168.10.0/24"], "e": "Si la WAN y la LAN se solapan, pfSense no sabe enrutar y no se puede entrar a la web."}, {"p": "IPS.01", "q": "En las reglas de la WAN se usó el origen «WAN subnets» en vez de «any». ¿Por qué?", "a": "Para que solo pueda entrar la red de clase y no cualquiera", "w": ["Porque «any» no admite el protocolo ICMP", "Porque «WAN subnets» incluye también la LAN", "Porque con «any» no funciona la columna States"], "e": "«WAN subnets» limita el acceso al panel y al ping a la red de la WAN (la del aula)."}, {"p": "IPS.02", "q": "Al crear una interfaz nueva como la DMZ, ¿qué reglas trae por defecto?", "a": "Ninguna: todo está bloqueado hasta que crees reglas", "w": ["Default allow to any", "Solo una regla para ICMP", "La regla Anti-Lockout"], "e": "Solo la LAN trae «Default allow LAN to any». Una interfaz nueva empieza sin reglas, así que lo bloquea todo."}, {"p": "IPS.02", "q": "Antes de activar el DHCP, Windows tenía una IP 169.254.x.x. ¿Qué indica esa dirección?", "a": "Que no respondió ningún servidor DHCP (APIPA)", "w": ["Que la IP fija estaba mal configurada", "Que el equipo estaba en la DMZ", "Que el DNS no funcionaba"], "e": "169.254.x.x es una dirección APIPA: la que se asigna Windows cuando nadie responde por DHCP."}, {"p": "IPS.02", "q": "¿Por qué las IP fijas de los servidores se dan por reserva DHCP y fuera del rango dinámico?", "a": "Para centralizar la configuración en pfSense (asociada a la MAC) y que no se asigne a otro equipo", "w": ["Porque las IPs del rango dinámico son públicas", "Porque Kea no permite poner IPs a mano", "Porque así el servidor arranca más rápido"], "e": "La reserva (static mapping) se asocia a la MAC y la IP .2 queda fuera del rango .10–.50 para que no se la den a otro equipo."}, {"p": "IPS.02", "q": "¿Qué cuatro fases de DHCP muestra dhclient -v?", "a": "DISCOVER, OFFER, REQUEST, ACK", "w": ["REQUEST, OFFER, ACCEPT, ACK", "SYN, SYN-ACK, ACK, FIN", "HELLO, OFFER, CONFIRM, LEASE"], "e": "El cliente busca servidor (DISCOVER), recibe una oferta (OFFER), la pide (REQUEST) y el servidor la confirma (ACK)."}, {"p": "IPS.02", "q": "¿Por qué se eligió el backend Kea para el DHCP de pfSense?", "a": "Porque ISC DHCP está obsoleto y se va a eliminar", "w": ["Porque Kea es el único que admite reservas", "Porque ISC no funciona en la DMZ", "Porque Kea incluye el servidor DNS"], "e": "pfSense avisa de que ISC está obsoleto; Kea es su sustituto."}, {"p": "IPS.02", "q": "¿Qué tipo de DMZ se monta en la práctica?", "a": "Con un solo firewall: un pfSense con interfaces WAN, LAN y DMZ", "w": ["Con doble firewall: uno externo y otro interno", "Virtual, con VLANs", "Sin firewall, con la DMZ conectada directamente a la WAN"], "e": "Es la opción barata, pero pfSense es un único punto de fallo. Con doble firewall habría que romper los dos para llegar a la LAN."}, {"p": "IPS.02", "q": "¿Por qué hay que crear el registro A pfsense → 192.168.10.1 en el DNS del dominio?", "a": "Porque el DNS del dominio no conoce a pfSense y con el proxy de IPS.04 solo se entra por nombre", "w": ["Porque sin él no funciona el DHCP", "Porque Active Directory lo exige para promocionar el DC", "Porque así la DMZ puede llegar a la LAN"], "e": "El DNS de qian.lan no sabe quién es pfSense hasta que creas el registro. En IPS.04, tras activar SSL Bump, al panel se entra siempre por pfsense.qian.lan."}, {"p": "IPS.03", "q": "¿Qué cambia el SNAT en un paquete?", "a": "La IP de origen del paquete que sale", "w": ["La IP de destino del paquete que entra", "El puerto de destino del paquete que entra", "La dirección MAC del paquete"], "e": "SNAT (Source NAT) cambia la IP privada de origen por la de la WAN para que la red interna salga a internet."}, {"p": "IPS.03", "q": "La redirección 172.16.19.112:2222 → 192.168.20.2:22 es un ejemplo de…", "a": "DNAT (port forward)", "w": ["SNAT (NAT de salida)", "Proxy transparente", "Split tunnel"], "e": "DNAT cambia el destino del paquete que entra para publicar un servicio interno en la IP de la WAN."}, {"p": "IPS.03", "q": "¿Qué puerto de la WAN se usó para el FTP publicado de la DMZ?", "a": "2121", "w": ["21", "2222", "8080"], "e": "2121/TCP → 192.168.20.2:21. Como con SSH (2222 → 22), se usa un puerto distinto del estándar."}, {"p": "IPS.03", "q": "¿Por qué SMB se publicó en el puerto 445 y no en otro distinto?", "a": "Porque el Explorador de Windows solo usa el 445 y no deja elegir otro", "w": ["Porque el 445 es el único puerto libre de la WAN", "Porque Samba no escucha en otros puertos", "Porque así lo exige la regla BLOCK DMZ TO LAN"], "e": "Para SSH, HTTP y FTP se cambió el puerto, pero el Explorador de Windows no permite indicar otro puerto para SMB."}, {"p": "IPS.03", "q": "¿Qué hace la opción «Add associated filter rule» al crear un port forward?", "a": "Crea la regla de firewall que deja pasar ese tráfico", "w": ["Crea una regla de NAT de salida", "Bloquea el puerto estándar en la WAN", "Añade el servicio al DNS"], "e": "Sin la regla de firewall asociada, el NAT no sirve porque el firewall bloquearía el tráfico."}, {"p": "IPS.03", "q": "¿Por qué la regla BLOCK DMZ TO LAN va encima de ALLOW DMZ?", "a": "Porque pfSense aplica la primera regla que coincide", "w": ["Porque las reglas de bloqueo siempre se evalúan al final", "Porque si no, la DMZ no sale a internet", "Por orden alfabético"], "e": "Con solo ALLOW DMZ (any) la DMZ también llegaba a la LAN. El bloqueo tiene que estar arriba para aplicarse antes."}, {"p": "IPS.03", "q": "¿Qué hay que cambiar para que MariaDB acepte conexiones remotas?", "a": "bind-address = 0.0.0.0 en 50-server.cnf", "w": ["anonymous_enable=YES en vsftpd.conf", "valid users = cristina en smb.conf", "El puerto 3306 por el 3307"], "e": "Por defecto MariaDB solo escucha en 127.0.0.1. Además se crea el usuario 'cristina'@'%' con GRANT ALL PRIVILEGES."}, {"p": "IPS.04", "q": "En el proxy transparente, ¿a dónde se redirige el tráfico HTTPS (443) de la LAN?", "a": "A 127.0.0.1:3129", "w": ["A 127.0.0.1:3128", "A 192.168.10.2:443", "A 127.0.0.1:8080"], "e": "3129 es el puerto de la intercepción SSL. El HTTP (80) va a 127.0.0.1:3128."}, {"p": "IPS.04", "q": "¿Qué hace Squid en modo «Splice All»?", "a": "Deja pasar el HTTPS sin descifrar y solo lee el dominio (SNI)", "w": ["Descifra todo el tráfico HTTPS", "Bloquea todo el tráfico HTTPS", "Redirige el HTTPS a HTTP"], "e": "Con Splice All el cliente hace el handshake con la web real y en el log aparece TCP_TUNNEL/200."}, {"p": "IPS.04", "q": "Con «Splice Whitelist, Bump Otherwise», ¿por qué hay que instalar la CA en los clientes?", "a": "Porque Squid presenta certificados firmados por nuestra CA y, si el navegador no confía en ella, da errores", "w": ["Porque sin la CA el DNS no funciona", "Porque la CA cifra el tráfico entre el cliente y la web", "Porque Windows la necesita para unirse al dominio"], "e": "Con Bump hay un MITM: el cliente habla con Squid, que genera certificados al vuelo firmados por nuestra CA autofirmada."}, {"p": "IPS.04", "q": "¿Qué CA usa Squid para firmar los certificados que genera para cada web?", "a": "CA_Proxy_Firma, la CA intermedia", "w": ["CA_Proxy, la CA raíz", "CA_OPENVPN", "El certificado de Microsoft"], "e": "La raíz (CA_Proxy) no se expone: firma la intermedia, y la intermedia firma los certificados del día a día."}, {"p": "IPS.04", "q": "¿Por qué pfsense.qian.lan está en la whitelist de SSL Bump?", "a": "Porque si Squid intercepta el panel de pfSense, deja de funcionar", "w": ["Porque es la web que se quiere bloquear", "Porque así se puede entrar por la IP 192.168.10.1", "Porque es el servidor DNS"], "e": "Por eso, después de activar Bump, se entra siempre por el nombre y no por la IP."}, {"p": "IPS.04", "q": "¿Por qué se deshabilita la regla «Default allow LAN to any»?", "a": "Para que la navegación tenga que pasar obligatoriamente por Squid", "w": ["Para bloquear el ping", "Porque impide que funcione el DNS", "Porque está duplicada con la Anti-Lockout"], "e": "Si esa regla queda por encima, el tráfico sale por ella y no pasa por el proxy. Al deshabilitarla hubo que añadir reglas para DNS e ICMP."}, {"p": "IPS.04", "q": "¿Cuál es la diferencia entre un proxy normal y uno transparente?", "a": "En el transparente no hay que configurar nada en el navegador: una regla desvía el tráfico al proxy", "w": ["El transparente no guarda registros", "El normal solo funciona con HTTPS", "El transparente necesita la IP del proxy en cada navegador"], "e": "Con un proxy normal hay que poner la IP y el puerto del proxy en cada cliente; con el transparente el cliente ni se entera."}, {"p": "IPS.05", "q": "¿Cómo bloquea webs SquidGuard?", "a": "Por categorías, usando una lista negra descargada", "w": ["Escribiendo cada dominio a mano", "Inspeccionando el contenido de los paquetes con firmas", "Bloqueando puertos en la WAN"], "e": "Usa la blacklist de la Universidad de Toulouse, con unas 69 categorías de dominios ya clasificados."}, {"p": "IPS.05", "q": "¿Por qué SquidGuard no funciona sin el Squid de IPS.04?", "a": "Porque es un redirector: Squid le pasa cada URL para que decida", "w": ["Porque usa el mismo puerto que Squid", "Porque necesita la CA del proxy para descargar listas", "Porque comparte la base de datos de caché"], "e": "Sin proxy transparente no le llega ninguna petición a SquidGuard."}, {"p": "IPS.05", "q": "En la Common ACL, ¿qué valor tiene «Default access [all]»?", "a": "allow, para permitir todo lo que no esté en una categoría bloqueada", "w": ["deny, para bloquear todo por defecto", "white, para usar solo la whitelist", "none, para desactivar el filtro"], "e": "Si estuviera en deny, se bloquearía toda la navegación."}, {"p": "IPS.05", "q": "¿Por qué se bloquea la categoría de acortadores de URL (shortener)?", "a": "Porque sirven para saltarse el filtro escondiendo la URL real", "w": ["Porque consumen mucho ancho de banda", "Porque contienen malware siempre", "Porque son redes sociales"], "e": "Con bit.ly o tinyurl se podría llegar a una web bloqueada sin que aparezca su dominio."}, {"p": "IPS.05", "q": "Al entrar a una web HTTPS bloqueada por SquidGuard, ¿qué ve el usuario?", "a": "Un error de conexión, no la página de bloqueo", "w": ["La página de bloqueo personalizada", "La web cargada sin imágenes", "Una advertencia de certificado de Microsoft"], "e": "SquidGuard corta la conexión cifrada y el navegador no puede mostrar una página de aviso en su lugar."}, {"p": "IPS.05", "q": "Después de cambiar la configuración de SquidGuard, ¿qué hay que hacer?", "a": "Pulsar Apply", "w": ["Reiniciar pfSense", "Volver a descargar la blacklist", "Desactivar Squid"], "e": "SquidGuard no carga la configuración nueva hasta pulsar Apply."}, {"p": "IPS.06", "q": "¿Qué puerto y protocolo usa el servidor OpenVPN de la práctica?", "a": "1194/UDP", "w": ["1194/TCP", "1195/UDP", "51820/UDP"], "e": "1194 es el puerto oficial de OpenVPN. El 1195 es el del servidor con RADIUS (IPS.07)."}, {"p": "IPS.06", "q": "¿Por qué se usa UDP y no TCP para OpenVPN?", "a": "Es más rápido y evita el problema de TCP dentro de TCP", "w": ["Porque TCP no se puede cifrar", "Porque pfSense no admite OpenVPN por TCP", "Porque UDP garantiza la entrega de los paquetes"], "e": "Encapsular TCP dentro de TCP provoca retransmisiones dobles."}, {"p": "IPS.06", "q": "¿Qué pide el modo «Remote Access (SSL/TLS + User Auth)»?", "a": "El certificado del usuario y además su usuario y contraseña", "w": ["Solo usuario y contraseña de AD", "Solo una clave precompartida", "Un par de claves pública y privada"], "e": "Pide dos factores a la vez, más seguro que usar solo uno. El usuario clockworker tiene su propio certificado firmado por CA_OPENVPN."}, {"p": "IPS.06", "q": "La VPN de la práctica es split tunnel. ¿Qué significa?", "a": "Que solo pasa por la VPN el tráfico que va a la red privada (192.168.10.0/24)", "w": ["Que todo el tráfico, internet incluido, pasa por la VPN", "Que hay dos túneles a la vez", "Que se reparte el tráfico entre TCP y UDP"], "e": "Solo se envía la ruta de la Local network. En full tunnel pasaría todo, más seguro pero más lento."}, {"p": "IPS.06", "q": "¿Qué IP recibe el cliente clockworker dentro del túnel?", "a": "1.1.1.2", "w": ["1.1.1.1", "1.1.2.2", "10.100.0.10"], "e": "La red del túnel es 1.1.1.0/24: el servidor es la .1 y el cliente recibe la .2."}, {"p": "IPS.06", "q": "¿Por qué se usa la VPN para el RDP en lugar de publicar el 3389 en la WAN?", "a": "Porque publicar el RDP en la WAN sería muy peligroso; por la VPN va cifrado y autenticado", "w": ["Porque el puerto 3389 ya lo usa pfSense", "Porque RDP no funciona con NAT", "Porque Windows Server no permite RDP desde otra red"], "e": "Con la VPN se administra el DC como si estuvieras dentro, sin exponer el RDP a internet."}], "t2": [{"p": "IPS.07", "q": "¿Qué significan las siglas AAA de RADIUS?", "a": "Autenticación, autorización y contabilización (accounting)", "w": ["Acceso, auditoría y administración", "Autenticación, auditoría y alertas", "Acceso, autorización y antivirus"], "e": "Quién eres, qué puedes hacer y qué has hecho (duración, tráfico)."}, {"p": "IPS.07", "q": "¿Qué es NPS?", "a": "La implementación de RADIUS de Windows Server", "w": ["Un cliente VPN de Microsoft", "El servidor DNS de Active Directory", "Un paquete de pfSense para gestionar usuarios"], "e": "Network Policy Server comprueba las credenciales contra AD y aplica directivas (grupo, hora, tipo de conexión)."}, {"p": "IPS.07", "q": "En la práctica, ¿quién es el cliente RADIUS?", "a": "pfSense", "w": ["NPS en el DC", "El usuario alice", "OpenVPN Connect"], "e": "El cliente RADIUS es quien pregunta (pfSense); el servidor RADIUS es quien responde (NPS en el DC)."}, {"p": "IPS.07", "q": "¿Qué puerto usa RADIUS para la autenticación?", "a": "1812/UDP", "w": ["1813/UDP", "1195/UDP", "389/TCP"], "e": "1812 es autenticación y 1813 es accounting."}, {"p": "IPS.07", "q": "¿Para qué sirve el secreto compartido Cursos123456?", "a": "Autentica a pfSense frente a NPS y tiene que ser igual en los dos lados", "w": ["Es la contraseña de alice", "Cifra el túnel OpenVPN", "Es la clave para exportar el .ovpn"], "e": "NPS solo acepta preguntas de clientes RADIUS dados de alta y con el secreto correcto."}, {"p": "IPS.07", "q": "¿Por qué el OpenVPN con RADIUS usa el puerto 1195 y el túnel 1.1.2.0/24?", "a": "Para no coincidir con el servidor de IPS.06, porque los dos funcionan a la vez", "w": ["Porque RADIUS solo admite el 1195", "Porque 1194 es exclusivo de WireGuard", "Porque NPS lo exige"], "e": "El servidor OpenVPN local usa 1194 y 1.1.1.0/24."}, {"p": "IPS.07", "q": "bob intenta conectarse a la VPN pero no es del grupo VPNUsers. ¿Qué evento aparece en el Visor de eventos?", "a": "6273, acceso denegado", "w": ["6272, acceso concedido", "4624, inicio de sesión correcto", "1194, conexión VPN"], "e": "6272 = acceso concedido (alice) y 6273 = acceso denegado (bob)."}, {"p": "IPS.07", "q": "¿Qué es el NAS IP que se configura en el servidor RADIUS de pfSense?", "a": "La IP con la que pfSense se presenta a NPS; debe coincidir con el cliente RADIUS dado de alta", "w": ["La IP del servidor NPS", "La IP que recibe el cliente VPN", "La IP pública de la WAN"], "e": "Se puso la LAN 192.168.10.1, que es la que NPS tiene registrada como cliente."}, {"p": "IPS.07", "q": "¿Por qué no se usa PAP como método de autenticación?", "a": "Porque manda la contraseña sin cifrar", "w": ["Porque pfSense no lo admite", "Porque solo funciona con certificados", "Porque es exclusivo de WireGuard"], "e": "Se usa MS-CHAPv2 / EAP-MSCHAP v2, que es lo que habla pfSense."}, {"p": "IPS.07", "q": "¿Para qué se usa Diagnostics → Authentication antes de montar la VPN?", "a": "Para probar alice contra RADIUS y separar los problemas de RADIUS de los de OpenVPN", "w": ["Para generar el certificado del usuario", "Para exportar el perfil .ovpn", "Para ver los eventos 6272 y 6273"], "e": "Si la prueba da OK, cualquier fallo posterior estará en OpenVPN y no en RADIUS."}, {"p": "IPS.08", "q": "¿En qué modo funciona Suricata en la práctica?", "a": "IDS: solo genera alertas", "w": ["IPS: bloquea el tráfico malicioso", "PCAP: analiza capturas guardadas", "Proxy: intercepta la navegación"], "e": "Como IDS no corta nada legítimo, pero tampoco para el ataque."}, {"p": "IPS.08", "q": "¿Cuál es la diferencia principal entre un IDS y un IPS?", "a": "El IDS solo avisa; el IPS además bloquea el tráfico malicioso", "w": ["El IDS bloquea y el IPS solo avisa", "El IDS analiza logs y el IPS analiza tráfico", "No hay diferencia"], "e": "Un IPS para el ataque, pero un falso positivo puede cortar tráfico legítimo."}, {"p": "IPS.08", "q": "¿Por qué se desactiva el offloading de la tarjeta de red?", "a": "Porque la tarjeta junta o modifica paquetes antes de que Suricata los vea y la detección falla", "w": ["Porque consume demasiada memoria", "Porque bloquea el puerto 1194", "Porque impide descargar las reglas ETOpen"], "e": "Se desactivan checksum, TCP segmentation y large receive offload, y hay que reiniciar pfSense."}, {"p": "IPS.08", "q": "¿Por qué se deja desactivado Block Offenders?", "a": "Porque bloquear automáticamente puede cortar tráfico legítimo por falsos positivos", "w": ["Porque no funciona en la WAN", "Porque llena el disco", "Porque solo funciona con reglas de Snort"], "e": "Primero se revisan las alertas a mano."}, {"p": "IPS.08", "q": "En una regla de Suricata, ¿qué indica itype:8?", "a": "ICMP Echo Request, es decir, el ping", "w": ["ICMP Echo Reply", "Destino inalcanzable", "TTL agotado (traceroute)"], "e": "0 = respuesta, 3 = destino inalcanzable, 11 = TTL agotado."}, {"p": "IPS.08", "q": "¿Qué detecta la opción flags:S en la regla del escaneo Nmap?", "a": "Paquetes SYN, los que envía nmap -sS", "w": ["Paquetes con el contenido «SSH-»", "Paquetes ICMP", "Conexiones ya establecidas"], "e": "La regla avisa a partir de 5 SYN en 10 segundos."}, {"p": "IPS.08", "q": "¿Qué hace threshold: type limit, track by_src, count 1, seconds 10?", "a": "Genera como mucho una alerta cada 10 segundos por IP de origen", "w": ["Bloquea la IP durante 10 segundos", "Solo avisa a partir de 10 coincidencias", "Avisa una vez cada 10 IPs distintas"], "e": "Sirve para no llenar el log con alertas repetidas."}, {"p": "IPS.08", "q": "¿Qué sid deben tener las reglas propias?", "a": "Por encima de 100000", "w": ["Por debajo de 1000", "Exactamente 1", "El mismo que la regla de ETOpen que sustituyen"], "e": "Así no chocan con los identificadores de las reglas descargadas."}, {"p": "IPS.08", "q": "¿Para qué sirve flow:to_server,established?", "a": "Para que solo coincidan conexiones ya establecidas hacia el servidor y evitar falsos positivos", "w": ["Para bloquear la conexión", "Para detectar solo paquetes SYN", "Para analizar el tráfico de salida"], "e": "Evita alertas con paquetes sueltos. El enunciado recomienda añadirlo también a la regla de MySQL."}, {"p": "IPS.08", "q": "¿Qué es el Oinkcode?", "a": "La clave para descargar las reglas Snort Subscriber", "w": ["El sid de una regla propia", "Un tipo de alerta de Suricata", "El nombre del fichero de log de alertas"], "e": "Hace falta registrarse en snort.org e indicar también el fichero snortrules-snapshot-29200.tar.gz."}, {"p": "IPS.08", "q": "¿Qué hace la supresión de una alerta (el + en Alerts)?", "a": "Ignora esa alerta para esa IP sin desactivar la regla", "w": ["Borra la regla", "Bloquea la IP de origen", "Sube la prioridad de la alerta"], "e": "Sirve para quitar falsos positivos. La lista no se puede borrar mientras esté asignada a una interfaz."}, {"p": "IPS.08", "q": "¿Para qué sirve Service Watchdog?", "a": "Para vigilar Suricata y volver a arrancarlo si se cae", "w": ["Para actualizar las reglas cada 12 horas", "Para desbloquear IPs cada hora", "Para enviar las alertas a Wazuh"], "e": "Un IDS parado no avisa de nada."}, {"p": "IPS.09", "q": "¿Qué puerto usa WireGuard?", "a": "51820/UDP", "w": ["1194/UDP", "51820/TCP", "443/TCP"], "e": "Es el puerto estándar de WireGuard; se abre en la WAN con la regla WAN PASS RULE WIREGUARD."}, {"p": "IPS.09", "q": "¿Cómo autentica WireGuard a los clientes?", "a": "Con pares de claves pública y privada; el servidor solo acepta las claves públicas que conoce", "w": ["Con usuario y contraseña de AD", "Con certificados firmados por una CA", "Con RADIUS"], "e": "No hay usuarios, contraseñas ni CA, igual que con las claves de SSH."}, {"p": "IPS.09", "q": "¿Qué algoritmos de cifrado usa WireGuard?", "a": "ChaCha20 y Curve25519", "w": ["AES-256 y RSA", "3DES y SHA1", "AES-128 y Diffie-Hellman clásico"], "e": "Es criptografía moderna; OpenVPN e IPsec usan normalmente AES-256."}, {"p": "IPS.09", "q": "En el peer de pfSense, ¿por qué Allowed IPs es 10.100.0.10/32?", "a": "Para que el servidor solo acepte tráfico de ese cliente con esa IP concreta", "w": ["Para dar acceso a toda la red 10.100.0.0", "Porque /32 es la máscara de la red SIEM", "Para que el cliente salga a internet"], "e": "El /32 es una sola IP, no toda la red."}, {"p": "IPS.09", "q": "En el cliente, AllowedIPs = 10.100.0.0/24, 192.168.30.0/24. ¿Qué indica?", "a": "Las redes que van por el túnel (split tunnel)", "w": ["Las IPs bloqueadas", "Los servidores DNS", "Las IPs que pueden conectarse al cliente"], "e": "Solo el tráfico hacia el túnel y la red SIEM pasa por WireGuard."}, {"p": "IPS.09", "q": "¿Por qué se crea la regla SIEM TO WAN?", "a": "Porque sin reglas el SIEM no saldría a internet y lo necesita para instalar Wazuh", "w": ["Para que la WAN pueda entrar al SIEM", "Para publicar el panel de Wazuh", "Para que el SIEM llegue a la LAN"], "e": "Una interfaz nueva empieza sin reglas y lo bloquea todo."}, {"p": "IPS.09", "q": "¿Qué aporta la pre-shared key del peer?", "a": "Una capa extra de cifrado simétrico", "w": ["Sustituye a la clave privada", "Es la contraseña del usuario", "Define la IP del cliente"], "e": "Es opcional, pero añade seguridad además del par de claves."}, {"p": "IPS.09", "q": "Después de crear el túnel tun_wg0, ¿qué falta para que funcione?", "a": "Activar WireGuard en Settings, porque el servicio se enciende aparte", "w": ["Reiniciar el SIEM", "Crear un usuario local en pfSense", "Instalar una CA"], "e": "Crear el túnel no basta: hay que habilitar el servicio."}, {"p": "IPS.09", "q": "¿Por qué a la red SIEM solo se llega por VPN?", "a": "Porque el SIEM guarda los logs y alertas de toda la infraestructura y no se debe publicar", "w": ["Porque Wazuh no admite conexiones locales", "Porque la red SIEM no tiene IP", "Porque el puerto 443 está ocupado por pfSense"], "e": "Si alguien compromete el SIEM, ve todo lo que pasa en la red."}, {"p": "WZ.01", "q": "Un SIEM es la combinación de…", "a": "SIM (gestión de información) y SEM (gestión de eventos)", "w": ["IDS e IPS", "Firewall y proxy", "VPN y RADIUS"], "e": "SIM guarda y analiza logs a largo plazo; SEM vigila y correlaciona en tiempo real."}, {"p": "WZ.01", "q": "¿Qué hace la opción -a de wazuh-install.sh?", "a": "Instala todo en el mismo servidor: indexer, manager, Filebeat y dashboard", "w": ["Instala solo el agente", "Actualiza Wazuh a la última versión", "Activa la detección de vulnerabilidades"], "e": "Es all-in-one, lo indicado para un laboratorio; en producción se separan."}, {"p": "WZ.01", "q": "¿Qué componente envía las alertas del manager al indexer?", "a": "Filebeat", "w": ["El agente", "El dashboard", "authd"], "e": "El manager genera las alertas, Filebeat las envía y el indexer las guarda e indexa."}, {"p": "WZ.01", "q": "¿En qué está basado el indexer de Wazuh?", "a": "En Elasticsearch / OpenSearch", "w": ["En MariaDB", "En Suricata", "En Squid"], "e": "Guarda e indexa las alertas para poder buscarlas."}, {"p": "WZ.01", "q": "¿Por qué se comenta el repositorio en wazuh.list tras la instalación?", "a": "Para que un apt upgrade no actualice solo una parte de Wazuh y rompa la instalación", "w": ["Para que el SIEM no salga a internet", "Para desinstalar Filebeat", "Para activar el panel web"], "e": "Todos los componentes tienen que ir en la misma versión."}, {"p": "WZ.01", "q": "¿Cómo se activa la detección de vulnerabilidades?", "a": "vulnerability-detection.disable_scan_manager=0 en internal_options.conf y reiniciar wazuh-manager", "w": ["Instalando Suricata en el SIEM", "Con wazuh-install.sh -v", "Marcando una casilla en pfSense"], "e": "El escáner compara los paquetes instalados con bases de datos de CVE."}, {"p": "WZ.01", "q": "¿Dónde se guardan las contraseñas generadas en la instalación?", "a": "En wazuh-passwords.txt, dentro de wazuh-install-files.tar", "w": ["En /etc/shadow", "En internal_options.conf", "En el registro DNS del SIEM"], "e": "Sirve por si se olvida la contraseña del admin."}, {"p": "WZ.01", "q": "¿Qué puerto usan los agentes para enviar eventos al manager?", "a": "1514", "w": ["1515", "55000", "9200"], "e": "1515 es el registro de agentes, 55000 la API del manager y 9200 el indexer."}, {"p": "WZ.01", "q": "¿Cuál es la diferencia entre un IDS como Suricata y un SIEM como Wazuh?", "a": "El IDS analiza el tráfico de red; el SIEM centraliza y correlaciona los logs de todo, incluidas las alertas del IDS", "w": ["Son lo mismo", "El SIEM solo analiza tráfico web", "El IDS guarda los logs a largo plazo y el SIEM no"], "e": "El SIEM recoge eventos de firewalls, servidores, aplicaciones y endpoints."}]}, "names": {"t1": "IPS.01 – IPS.06", "t2": "IPS.07 – WZ.01"}, "pfx": ""}};
+
 /* letras del título en 3D, igual que el portfolio */
 document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
   var t=ln.textContent,n=t.replace(/ /g,"").length,k=0,idx=ln.classList.contains("grad")?document.querySelector(".hero h1 .ln").textContent.length:0;
@@ -1582,60 +2182,97 @@ document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
   h.addEventListener("pointerleave",function(){h1.style.removeProperty("--hx");h1.style.removeProperty("--hy");});
 })();
 
-/* buscador grep */
-(function(){
-  var secs=[].slice.call(document.querySelectorAll(".sec"));
-  var links=[].slice.call(document.querySelectorAll("#nav a:not(.tlink)"));var quizSec=document.getElementById("test");
-  var q=document.getElementById("q"),empty=document.getElementById("empty"),hero=document.querySelector(".hero");
-  secs.forEach(function(s){s._html=s.querySelector(".doc").innerHTML;});
+/* evaluaciones, navegación y buscador */
+var EV=(function(){
+  var evals=[].slice.call(document.querySelectorAll(".eval"));
+  var tabs=[].slice.call(document.querySelectorAll(".evtab,.ev-opt"));
+  var lis=[].slice.call(document.querySelectorAll("#nav li"));
+  var q=document.getElementById("q"),empty=document.getElementById("empty");
+  var hideOnSearch=[].slice.call(document.querySelectorAll(".hero,.ev-sec,.quiz-sec,.ev-banner"));
+  var cur="1";
+  [].forEach.call(document.querySelectorAll(".sec"),function(s){s._html=s.querySelector(".doc").innerHTML;});
+  function set(n){
+    n=String(n); if(n!==cur&&q.value){q.value="";run();}
+    cur=n;
+    evals.forEach(function(e){e.hidden=e.dataset.ev!==n;});
+    lis.forEach(function(l){l.hidden=l.dataset.ev!==n;});
+    tabs.forEach(function(t){var on=t.dataset.ev===n;t.classList.toggle("cur",on);if(t.classList.contains("ev-opt"))t.setAttribute("aria-pressed",on);});
+    try{localStorage.setItem("ev_cur",n);}catch(e){}
+  }
+  function go(id,smooth){
+    var el=id&&document.getElementById(id); if(!el)return false;
+    var ev=el.closest(".eval"); if(ev)set(ev.dataset.ev);
+    requestAnimationFrame(function(){el.scrollIntoView({behavior:smooth?"smooth":"auto",block:"start"});});
+    try{history.replaceState(null,"","#"+id);}catch(e){}
+    return true;
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(){set(t.dataset.ev);
+    if(t.classList.contains("ev-opt"))go("ev"+t.dataset.ev,true);
+    else if(!q.value){var e=document.getElementById("ev"+t.dataset.ev);if(e&&e.getBoundingClientRect().top<0)go("ev"+t.dataset.ev,false);}});});
+  document.addEventListener("click",function(e){
+    var a=e.target.closest('a[href^="#"]'); if(!a)return;
+    var id=a.getAttribute("href").slice(1);
+    if(!id){e.preventDefault();scrollTo({top:0,behavior:"smooth"});return;}
+    if(go(id,true))e.preventDefault();
+  });
+  /* buscador */
   function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
   function mark(node,re){
     if(node.nodeType===3){var t=node.nodeValue;re.lastIndex=0;if(!re.test(t))return;re.lastIndex=0;
       var sp=document.createElement("span");sp.innerHTML=t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(re,"<mark>$&</mark>");node.parentNode.replaceChild(sp,node);}
     else if(node.nodeType===1&&node.tagName!=="MARK"){[].slice.call(node.childNodes).forEach(function(n){mark(n,re);});}
   }
-  var tm;
-  q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,150);});
+  var tm; q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,150);});
   function run(){
     var v=q.value.trim(),shown=0;
-    hero.style.display=v?"none":"";quizSec.style.display=v?"none":"";
-    secs.forEach(function(s,i){
+    hideOnSearch.forEach(function(h){h.style.display=v?"none":"";});
+    var ev=document.querySelector('.eval[data-ev="'+cur+'"]');
+    [].forEach.call(ev.querySelectorAll(".sec"),function(s){
       var d=s.querySelector(".doc");d.innerHTML=s._html;
       var hit=!v||s.textContent.toLowerCase().indexOf(v.toLowerCase())>-1;
-      s.style.display=hit?"":"none";links[i].style.opacity=hit?"":".35";
+      s.style.display=hit?"":"none";
+      var l=document.querySelector('#nav a[href="#'+s.id+'"]'); if(l)l.style.opacity=hit?"":".35";
       if(hit){shown++;if(v.length>1)mark(d,new RegExp(esc(v),"gi"));}
     });
     empty.style.display=shown?"none":"block";
   }
+  /* menú activo */
   if("IntersectionObserver" in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
-      links.forEach(function(a){var on=a.getAttribute("href")==="#"+e.target.id;a.classList.toggle("on",on);
-        if(on&&a.scrollIntoView&&innerWidth<560)a.parentNode.parentNode.scrollTo({left:a.offsetLeft-20,behavior:"smooth"});});}});},
+      [].forEach.call(document.querySelectorAll("#nav a"),function(a){var on=a.getAttribute("href")==="#"+e.target.id;a.classList.toggle("on",on);
+        if(on&&innerWidth<560)a.parentNode.parentNode.scrollTo({left:a.parentNode.offsetLeft-20,behavior:"smooth"});});}});},
       {rootMargin:"-40% 0px -55% 0px"});
-    secs.forEach(function(s){io.observe(s);});
+    [].forEach.call(document.querySelectorAll(".sec,.quiz-sec"),function(s){io.observe(s);});
   }
   var top=document.getElementById("top");
   addEventListener("scroll",function(){top.classList.toggle("show",scrollY>700);},{passive:true});
+  /* arranque */
+  var start="1"; try{start=localStorage.getItem("ev_cur")||"1";}catch(e){}
+  set(start);
+  if(location.hash)setTimeout(function(){go(location.hash.slice(1),false);},60);
+  return {set:set,go:go};
 })();
-/* test de repaso */
-(function(){
-  var DATA={"t1": [{"p": "IPS.01", "q": "¿En qué sistema operativo está basado pfSense?", "a": "FreeBSD", "w": ["Debian", "OpenBSD", "Windows Server Core"], "e": "pfSense es software libre basado en FreeBSD; por eso en VirtualBox se elige el tipo FreeBSD (64-bit)."}, {"p": "IPS.01", "q": "¿Qué hace el comando pfctl -d en la consola de pfSense?", "a": "Desactiva el firewall temporalmente", "w": ["Borra todas las reglas de la WAN", "Reinicia el servicio DHCP", "Activa el modo de depuración del panel"], "e": "Por defecto pfSense bloquea todo lo que entra por la WAN, incluido el panel. pfctl -d lo desactiva un momento para entrar la primera vez; pfctl -e lo vuelve a activar."}, {"p": "IPS.01", "q": "¿Por qué se desmarca «Block RFC1918» en la interfaz WAN?", "a": "Porque la red de clase (172.16.x) es privada y pfSense bloquearía a todo el aula", "w": ["Porque RFC1918 son redes públicas que no se deben bloquear", "Porque esa opción impide el acceso por SSH", "Porque esa opción desactiva el DNS de pfSense"], "e": "RFC1918 son las redes privadas (10.x, 172.16–31.x, 192.168.x). La WAN está en la red de clase 172.16.x, así que con esa opción se bloquearía a los equipos del aula."}, {"p": "IPS.01", "q": "¿Cómo evalúa pfSense las reglas de una interfaz?", "a": "De arriba abajo, y gana la primera que coincide", "w": ["De abajo arriba, y gana la última que coincide", "Se aplican todas y gana la más restrictiva", "Por orden alfabético del nombre de la regla"], "e": "Las reglas van por interfaz, se miran de arriba abajo y se aplica la primera que coincide. Lo que no coincide con ninguna se bloquea."}, {"p": "IPS.01", "q": "¿Qué significa que pfSense sea un firewall stateful?", "a": "Que la respuesta a una conexión permitida vuelve sola, sin otra regla", "w": ["Que guarda la configuración en un archivo de estado", "Que solo filtra por IP de origen", "Que necesita una regla de entrada y otra de salida para cada conexión"], "e": "Un firewall con inspección de estado sigue las conexiones abiertas: si dejas pasar una conexión, la respuesta vuelve sin necesitar otra regla."}, {"p": "IPS.01", "q": "¿Por qué se cambió la LAN a 192.168.10.1/24 en lugar de la 192.168.1.1 por defecto?", "a": "Para que la WAN y la LAN estén en redes distintas y pfSense pueda enrutar", "w": ["Porque 192.168.1.0/24 no es una red privada", "Porque VirtualBox no permite usar la IP .1", "Porque el DHCP Kea solo funciona en 192.168.10.0/24"], "e": "Si la WAN y la LAN se solapan, pfSense no sabe enrutar y no se puede entrar a la web."}, {"p": "IPS.01", "q": "En las reglas de la WAN se usó el origen «WAN subnets» en vez de «any». ¿Por qué?", "a": "Para que solo pueda entrar la red de clase y no cualquiera", "w": ["Porque «any» no admite el protocolo ICMP", "Porque «WAN subnets» incluye también la LAN", "Porque con «any» no funciona la columna States"], "e": "«WAN subnets» limita el acceso al panel y al ping a la red de la WAN (la del aula)."}, {"p": "IPS.02", "q": "Al crear una interfaz nueva como la DMZ, ¿qué reglas trae por defecto?", "a": "Ninguna: todo está bloqueado hasta que crees reglas", "w": ["Default allow to any", "Solo una regla para ICMP", "La regla Anti-Lockout"], "e": "Solo la LAN trae «Default allow LAN to any». Una interfaz nueva empieza sin reglas, así que lo bloquea todo."}, {"p": "IPS.02", "q": "Antes de activar el DHCP, Windows tenía una IP 169.254.x.x. ¿Qué indica esa dirección?", "a": "Que no respondió ningún servidor DHCP (APIPA)", "w": ["Que la IP fija estaba mal configurada", "Que el equipo estaba en la DMZ", "Que el DNS no funcionaba"], "e": "169.254.x.x es una dirección APIPA: la que se asigna Windows cuando nadie responde por DHCP."}, {"p": "IPS.02", "q": "¿Por qué las IP fijas de los servidores se dan por reserva DHCP y fuera del rango dinámico?", "a": "Para centralizar la configuración en pfSense (asociada a la MAC) y que no se asigne a otro equipo", "w": ["Porque las IPs del rango dinámico son públicas", "Porque Kea no permite poner IPs a mano", "Porque así el servidor arranca más rápido"], "e": "La reserva (static mapping) se asocia a la MAC y la IP .2 queda fuera del rango .10–.50 para que no se la den a otro equipo."}, {"p": "IPS.02", "q": "¿Qué cuatro fases de DHCP muestra dhclient -v?", "a": "DISCOVER, OFFER, REQUEST, ACK", "w": ["REQUEST, OFFER, ACCEPT, ACK", "SYN, SYN-ACK, ACK, FIN", "HELLO, OFFER, CONFIRM, LEASE"], "e": "El cliente busca servidor (DISCOVER), recibe una oferta (OFFER), la pide (REQUEST) y el servidor la confirma (ACK)."}, {"p": "IPS.02", "q": "¿Por qué se eligió el backend Kea para el DHCP de pfSense?", "a": "Porque ISC DHCP está obsoleto y se va a eliminar", "w": ["Porque Kea es el único que admite reservas", "Porque ISC no funciona en la DMZ", "Porque Kea incluye el servidor DNS"], "e": "pfSense avisa de que ISC está obsoleto; Kea es su sustituto."}, {"p": "IPS.02", "q": "¿Qué tipo de DMZ se monta en la práctica?", "a": "Con un solo firewall: un pfSense con interfaces WAN, LAN y DMZ", "w": ["Con doble firewall: uno externo y otro interno", "Virtual, con VLANs", "Sin firewall, con la DMZ conectada directamente a la WAN"], "e": "Es la opción barata, pero pfSense es un único punto de fallo. Con doble firewall habría que romper los dos para llegar a la LAN."}, {"p": "IPS.02", "q": "¿Por qué hay que crear el registro A pfsense → 192.168.10.1 en el DNS del dominio?", "a": "Porque el DNS del dominio no conoce a pfSense y con el proxy de IPS.04 solo se entra por nombre", "w": ["Porque sin él no funciona el DHCP", "Porque Active Directory lo exige para promocionar el DC", "Porque así la DMZ puede llegar a la LAN"], "e": "El DNS de qian.lan no sabe quién es pfSense hasta que creas el registro. En IPS.04, tras activar SSL Bump, al panel se entra siempre por pfsense.qian.lan."}, {"p": "IPS.03", "q": "¿Qué cambia el SNAT en un paquete?", "a": "La IP de origen del paquete que sale", "w": ["La IP de destino del paquete que entra", "El puerto de destino del paquete que entra", "La dirección MAC del paquete"], "e": "SNAT (Source NAT) cambia la IP privada de origen por la de la WAN para que la red interna salga a internet."}, {"p": "IPS.03", "q": "La redirección 172.16.19.112:2222 → 192.168.20.2:22 es un ejemplo de…", "a": "DNAT (port forward)", "w": ["SNAT (NAT de salida)", "Proxy transparente", "Split tunnel"], "e": "DNAT cambia el destino del paquete que entra para publicar un servicio interno en la IP de la WAN."}, {"p": "IPS.03", "q": "¿Qué puerto de la WAN se usó para el FTP publicado de la DMZ?", "a": "2121", "w": ["21", "2222", "8080"], "e": "2121/TCP → 192.168.20.2:21. Como con SSH (2222 → 22), se usa un puerto distinto del estándar."}, {"p": "IPS.03", "q": "¿Por qué SMB se publicó en el puerto 445 y no en otro distinto?", "a": "Porque el Explorador de Windows solo usa el 445 y no deja elegir otro", "w": ["Porque el 445 es el único puerto libre de la WAN", "Porque Samba no escucha en otros puertos", "Porque así lo exige la regla BLOCK DMZ TO LAN"], "e": "Para SSH, HTTP y FTP se cambió el puerto, pero el Explorador de Windows no permite indicar otro puerto para SMB."}, {"p": "IPS.03", "q": "¿Qué hace la opción «Add associated filter rule» al crear un port forward?", "a": "Crea la regla de firewall que deja pasar ese tráfico", "w": ["Crea una regla de NAT de salida", "Bloquea el puerto estándar en la WAN", "Añade el servicio al DNS"], "e": "Sin la regla de firewall asociada, el NAT no sirve porque el firewall bloquearía el tráfico."}, {"p": "IPS.03", "q": "¿Por qué la regla BLOCK DMZ TO LAN va encima de ALLOW DMZ?", "a": "Porque pfSense aplica la primera regla que coincide", "w": ["Porque las reglas de bloqueo siempre se evalúan al final", "Porque si no, la DMZ no sale a internet", "Por orden alfabético"], "e": "Con solo ALLOW DMZ (any) la DMZ también llegaba a la LAN. El bloqueo tiene que estar arriba para aplicarse antes."}, {"p": "IPS.03", "q": "¿Qué hay que cambiar para que MariaDB acepte conexiones remotas?", "a": "bind-address = 0.0.0.0 en 50-server.cnf", "w": ["anonymous_enable=YES en vsftpd.conf", "valid users = cristina en smb.conf", "El puerto 3306 por el 3307"], "e": "Por defecto MariaDB solo escucha en 127.0.0.1. Además se crea el usuario 'cristina'@'%' con GRANT ALL PRIVILEGES."}, {"p": "IPS.04", "q": "En el proxy transparente, ¿a dónde se redirige el tráfico HTTPS (443) de la LAN?", "a": "A 127.0.0.1:3129", "w": ["A 127.0.0.1:3128", "A 192.168.10.2:443", "A 127.0.0.1:8080"], "e": "3129 es el puerto de la intercepción SSL. El HTTP (80) va a 127.0.0.1:3128."}, {"p": "IPS.04", "q": "¿Qué hace Squid en modo «Splice All»?", "a": "Deja pasar el HTTPS sin descifrar y solo lee el dominio (SNI)", "w": ["Descifra todo el tráfico HTTPS", "Bloquea todo el tráfico HTTPS", "Redirige el HTTPS a HTTP"], "e": "Con Splice All el cliente hace el handshake con la web real y en el log aparece TCP_TUNNEL/200."}, {"p": "IPS.04", "q": "Con «Splice Whitelist, Bump Otherwise», ¿por qué hay que instalar la CA en los clientes?", "a": "Porque Squid presenta certificados firmados por nuestra CA y, si el navegador no confía en ella, da errores", "w": ["Porque sin la CA el DNS no funciona", "Porque la CA cifra el tráfico entre el cliente y la web", "Porque Windows la necesita para unirse al dominio"], "e": "Con Bump hay un MITM: el cliente habla con Squid, que genera certificados al vuelo firmados por nuestra CA autofirmada."}, {"p": "IPS.04", "q": "¿Qué CA usa Squid para firmar los certificados que genera para cada web?", "a": "CA_Proxy_Firma, la CA intermedia", "w": ["CA_Proxy, la CA raíz", "CA_OPENVPN", "El certificado de Microsoft"], "e": "La raíz (CA_Proxy) no se expone: firma la intermedia, y la intermedia firma los certificados del día a día."}, {"p": "IPS.04", "q": "¿Por qué pfsense.qian.lan está en la whitelist de SSL Bump?", "a": "Porque si Squid intercepta el panel de pfSense, deja de funcionar", "w": ["Porque es la web que se quiere bloquear", "Porque así se puede entrar por la IP 192.168.10.1", "Porque es el servidor DNS"], "e": "Por eso, después de activar Bump, se entra siempre por el nombre y no por la IP."}, {"p": "IPS.04", "q": "¿Por qué se deshabilita la regla «Default allow LAN to any»?", "a": "Para que la navegación tenga que pasar obligatoriamente por Squid", "w": ["Para bloquear el ping", "Porque impide que funcione el DNS", "Porque está duplicada con la Anti-Lockout"], "e": "Si esa regla queda por encima, el tráfico sale por ella y no pasa por el proxy. Al deshabilitarla hubo que añadir reglas para DNS e ICMP."}, {"p": "IPS.04", "q": "¿Cuál es la diferencia entre un proxy normal y uno transparente?", "a": "En el transparente no hay que configurar nada en el navegador: una regla desvía el tráfico al proxy", "w": ["El transparente no guarda registros", "El normal solo funciona con HTTPS", "El transparente necesita la IP del proxy en cada navegador"], "e": "Con un proxy normal hay que poner la IP y el puerto del proxy en cada cliente; con el transparente el cliente ni se entera."}, {"p": "IPS.05", "q": "¿Cómo bloquea webs SquidGuard?", "a": "Por categorías, usando una lista negra descargada", "w": ["Escribiendo cada dominio a mano", "Inspeccionando el contenido de los paquetes con firmas", "Bloqueando puertos en la WAN"], "e": "Usa la blacklist de la Universidad de Toulouse, con unas 69 categorías de dominios ya clasificados."}, {"p": "IPS.05", "q": "¿Por qué SquidGuard no funciona sin el Squid de IPS.04?", "a": "Porque es un redirector: Squid le pasa cada URL para que decida", "w": ["Porque usa el mismo puerto que Squid", "Porque necesita la CA del proxy para descargar listas", "Porque comparte la base de datos de caché"], "e": "Sin proxy transparente no le llega ninguna petición a SquidGuard."}, {"p": "IPS.05", "q": "En la Common ACL, ¿qué valor tiene «Default access [all]»?", "a": "allow, para permitir todo lo que no esté en una categoría bloqueada", "w": ["deny, para bloquear todo por defecto", "white, para usar solo la whitelist", "none, para desactivar el filtro"], "e": "Si estuviera en deny, se bloquearía toda la navegación."}, {"p": "IPS.05", "q": "¿Por qué se bloquea la categoría de acortadores de URL (shortener)?", "a": "Porque sirven para saltarse el filtro escondiendo la URL real", "w": ["Porque consumen mucho ancho de banda", "Porque contienen malware siempre", "Porque son redes sociales"], "e": "Con bit.ly o tinyurl se podría llegar a una web bloqueada sin que aparezca su dominio."}, {"p": "IPS.05", "q": "Al entrar a una web HTTPS bloqueada por SquidGuard, ¿qué ve el usuario?", "a": "Un error de conexión, no la página de bloqueo", "w": ["La página de bloqueo personalizada", "La web cargada sin imágenes", "Una advertencia de certificado de Microsoft"], "e": "SquidGuard corta la conexión cifrada y el navegador no puede mostrar una página de aviso en su lugar."}, {"p": "IPS.05", "q": "Después de cambiar la configuración de SquidGuard, ¿qué hay que hacer?", "a": "Pulsar Apply", "w": ["Reiniciar pfSense", "Volver a descargar la blacklist", "Desactivar Squid"], "e": "SquidGuard no carga la configuración nueva hasta pulsar Apply."}, {"p": "IPS.06", "q": "¿Qué puerto y protocolo usa el servidor OpenVPN de la práctica?", "a": "1194/UDP", "w": ["1194/TCP", "1195/UDP", "51820/UDP"], "e": "1194 es el puerto oficial de OpenVPN. El 1195 es el del servidor con RADIUS (IPS.07)."}, {"p": "IPS.06", "q": "¿Por qué se usa UDP y no TCP para OpenVPN?", "a": "Es más rápido y evita el problema de TCP dentro de TCP", "w": ["Porque TCP no se puede cifrar", "Porque pfSense no admite OpenVPN por TCP", "Porque UDP garantiza la entrega de los paquetes"], "e": "Encapsular TCP dentro de TCP provoca retransmisiones dobles."}, {"p": "IPS.06", "q": "¿Qué pide el modo «Remote Access (SSL/TLS + User Auth)»?", "a": "El certificado del usuario y además su usuario y contraseña", "w": ["Solo usuario y contraseña de AD", "Solo una clave precompartida", "Un par de claves pública y privada"], "e": "Pide dos factores a la vez, más seguro que usar solo uno. El usuario clockworker tiene su propio certificado firmado por CA_OPENVPN."}, {"p": "IPS.06", "q": "La VPN de la práctica es split tunnel. ¿Qué significa?", "a": "Que solo pasa por la VPN el tráfico que va a la red privada (192.168.10.0/24)", "w": ["Que todo el tráfico, internet incluido, pasa por la VPN", "Que hay dos túneles a la vez", "Que se reparte el tráfico entre TCP y UDP"], "e": "Solo se envía la ruta de la Local network. En full tunnel pasaría todo, más seguro pero más lento."}, {"p": "IPS.06", "q": "¿Qué IP recibe el cliente clockworker dentro del túnel?", "a": "1.1.1.2", "w": ["1.1.1.1", "1.1.2.2", "10.100.0.10"], "e": "La red del túnel es 1.1.1.0/24: el servidor es la .1 y el cliente recibe la .2."}, {"p": "IPS.06", "q": "¿Por qué se usa la VPN para el RDP en lugar de publicar el 3389 en la WAN?", "a": "Porque publicar el RDP en la WAN sería muy peligroso; por la VPN va cifrado y autenticado", "w": ["Porque el puerto 3389 ya lo usa pfSense", "Porque RDP no funciona con NAT", "Porque Windows Server no permite RDP desde otra red"], "e": "Con la VPN se administra el DC como si estuvieras dentro, sin exponer el RDP a internet."}], "t2": [{"p": "IPS.07", "q": "¿Qué significan las siglas AAA de RADIUS?", "a": "Autenticación, autorización y contabilización (accounting)", "w": ["Acceso, auditoría y administración", "Autenticación, auditoría y alertas", "Acceso, autorización y antivirus"], "e": "Quién eres, qué puedes hacer y qué has hecho (duración, tráfico)."}, {"p": "IPS.07", "q": "¿Qué es NPS?", "a": "La implementación de RADIUS de Windows Server", "w": ["Un cliente VPN de Microsoft", "El servidor DNS de Active Directory", "Un paquete de pfSense para gestionar usuarios"], "e": "Network Policy Server comprueba las credenciales contra AD y aplica directivas (grupo, hora, tipo de conexión)."}, {"p": "IPS.07", "q": "En la práctica, ¿quién es el cliente RADIUS?", "a": "pfSense", "w": ["NPS en el DC", "El usuario alice", "OpenVPN Connect"], "e": "El cliente RADIUS es quien pregunta (pfSense); el servidor RADIUS es quien responde (NPS en el DC)."}, {"p": "IPS.07", "q": "¿Qué puerto usa RADIUS para la autenticación?", "a": "1812/UDP", "w": ["1813/UDP", "1195/UDP", "389/TCP"], "e": "1812 es autenticación y 1813 es accounting."}, {"p": "IPS.07", "q": "¿Para qué sirve el secreto compartido Cursos123456?", "a": "Autentica a pfSense frente a NPS y tiene que ser igual en los dos lados", "w": ["Es la contraseña de alice", "Cifra el túnel OpenVPN", "Es la clave para exportar el .ovpn"], "e": "NPS solo acepta preguntas de clientes RADIUS dados de alta y con el secreto correcto."}, {"p": "IPS.07", "q": "¿Por qué el OpenVPN con RADIUS usa el puerto 1195 y el túnel 1.1.2.0/24?", "a": "Para no coincidir con el servidor de IPS.06, porque los dos funcionan a la vez", "w": ["Porque RADIUS solo admite el 1195", "Porque 1194 es exclusivo de WireGuard", "Porque NPS lo exige"], "e": "El servidor OpenVPN local usa 1194 y 1.1.1.0/24."}, {"p": "IPS.07", "q": "bob intenta conectarse a la VPN pero no es del grupo VPNUsers. ¿Qué evento aparece en el Visor de eventos?", "a": "6273, acceso denegado", "w": ["6272, acceso concedido", "4624, inicio de sesión correcto", "1194, conexión VPN"], "e": "6272 = acceso concedido (alice) y 6273 = acceso denegado (bob)."}, {"p": "IPS.07", "q": "¿Qué es el NAS IP que se configura en el servidor RADIUS de pfSense?", "a": "La IP con la que pfSense se presenta a NPS; debe coincidir con el cliente RADIUS dado de alta", "w": ["La IP del servidor NPS", "La IP que recibe el cliente VPN", "La IP pública de la WAN"], "e": "Se puso la LAN 192.168.10.1, que es la que NPS tiene registrada como cliente."}, {"p": "IPS.07", "q": "¿Por qué no se usa PAP como método de autenticación?", "a": "Porque manda la contraseña sin cifrar", "w": ["Porque pfSense no lo admite", "Porque solo funciona con certificados", "Porque es exclusivo de WireGuard"], "e": "Se usa MS-CHAPv2 / EAP-MSCHAP v2, que es lo que habla pfSense."}, {"p": "IPS.07", "q": "¿Para qué se usa Diagnostics → Authentication antes de montar la VPN?", "a": "Para probar alice contra RADIUS y separar los problemas de RADIUS de los de OpenVPN", "w": ["Para generar el certificado del usuario", "Para exportar el perfil .ovpn", "Para ver los eventos 6272 y 6273"], "e": "Si la prueba da OK, cualquier fallo posterior estará en OpenVPN y no en RADIUS."}, {"p": "IPS.08", "q": "¿En qué modo funciona Suricata en la práctica?", "a": "IDS: solo genera alertas", "w": ["IPS: bloquea el tráfico malicioso", "PCAP: analiza capturas guardadas", "Proxy: intercepta la navegación"], "e": "Como IDS no corta nada legítimo, pero tampoco para el ataque."}, {"p": "IPS.08", "q": "¿Cuál es la diferencia principal entre un IDS y un IPS?", "a": "El IDS solo avisa; el IPS además bloquea el tráfico malicioso", "w": ["El IDS bloquea y el IPS solo avisa", "El IDS analiza logs y el IPS analiza tráfico", "No hay diferencia"], "e": "Un IPS para el ataque, pero un falso positivo puede cortar tráfico legítimo."}, {"p": "IPS.08", "q": "¿Por qué se desactiva el offloading de la tarjeta de red?", "a": "Porque la tarjeta junta o modifica paquetes antes de que Suricata los vea y la detección falla", "w": ["Porque consume demasiada memoria", "Porque bloquea el puerto 1194", "Porque impide descargar las reglas ETOpen"], "e": "Se desactivan checksum, TCP segmentation y large receive offload, y hay que reiniciar pfSense."}, {"p": "IPS.08", "q": "¿Por qué se deja desactivado Block Offenders?", "a": "Porque bloquear automáticamente puede cortar tráfico legítimo por falsos positivos", "w": ["Porque no funciona en la WAN", "Porque llena el disco", "Porque solo funciona con reglas de Snort"], "e": "Primero se revisan las alertas a mano."}, {"p": "IPS.08", "q": "En una regla de Suricata, ¿qué indica itype:8?", "a": "ICMP Echo Request, es decir, el ping", "w": ["ICMP Echo Reply", "Destino inalcanzable", "TTL agotado (traceroute)"], "e": "0 = respuesta, 3 = destino inalcanzable, 11 = TTL agotado."}, {"p": "IPS.08", "q": "¿Qué detecta la opción flags:S en la regla del escaneo Nmap?", "a": "Paquetes SYN, los que envía nmap -sS", "w": ["Paquetes con el contenido «SSH-»", "Paquetes ICMP", "Conexiones ya establecidas"], "e": "La regla avisa a partir de 5 SYN en 10 segundos."}, {"p": "IPS.08", "q": "¿Qué hace threshold: type limit, track by_src, count 1, seconds 10?", "a": "Genera como mucho una alerta cada 10 segundos por IP de origen", "w": ["Bloquea la IP durante 10 segundos", "Solo avisa a partir de 10 coincidencias", "Avisa una vez cada 10 IPs distintas"], "e": "Sirve para no llenar el log con alertas repetidas."}, {"p": "IPS.08", "q": "¿Qué sid deben tener las reglas propias?", "a": "Por encima de 100000", "w": ["Por debajo de 1000", "Exactamente 1", "El mismo que la regla de ETOpen que sustituyen"], "e": "Así no chocan con los identificadores de las reglas descargadas."}, {"p": "IPS.08", "q": "¿Para qué sirve flow:to_server,established?", "a": "Para que solo coincidan conexiones ya establecidas hacia el servidor y evitar falsos positivos", "w": ["Para bloquear la conexión", "Para detectar solo paquetes SYN", "Para analizar el tráfico de salida"], "e": "Evita alertas con paquetes sueltos. El enunciado recomienda añadirlo también a la regla de MySQL."}, {"p": "IPS.08", "q": "¿Qué es el Oinkcode?", "a": "La clave para descargar las reglas Snort Subscriber", "w": ["El sid de una regla propia", "Un tipo de alerta de Suricata", "El nombre del fichero de log de alertas"], "e": "Hace falta registrarse en snort.org e indicar también el fichero snortrules-snapshot-29200.tar.gz."}, {"p": "IPS.08", "q": "¿Qué hace la supresión de una alerta (el + en Alerts)?", "a": "Ignora esa alerta para esa IP sin desactivar la regla", "w": ["Borra la regla", "Bloquea la IP de origen", "Sube la prioridad de la alerta"], "e": "Sirve para quitar falsos positivos. La lista no se puede borrar mientras esté asignada a una interfaz."}, {"p": "IPS.08", "q": "¿Para qué sirve Service Watchdog?", "a": "Para vigilar Suricata y volver a arrancarlo si se cae", "w": ["Para actualizar las reglas cada 12 horas", "Para desbloquear IPs cada hora", "Para enviar las alertas a Wazuh"], "e": "Un IDS parado no avisa de nada."}, {"p": "IPS.09", "q": "¿Qué puerto usa WireGuard?", "a": "51820/UDP", "w": ["1194/UDP", "51820/TCP", "443/TCP"], "e": "Es el puerto estándar de WireGuard; se abre en la WAN con la regla WAN PASS RULE WIREGUARD."}, {"p": "IPS.09", "q": "¿Cómo autentica WireGuard a los clientes?", "a": "Con pares de claves pública y privada; el servidor solo acepta las claves públicas que conoce", "w": ["Con usuario y contraseña de AD", "Con certificados firmados por una CA", "Con RADIUS"], "e": "No hay usuarios, contraseñas ni CA, igual que con las claves de SSH."}, {"p": "IPS.09", "q": "¿Qué algoritmos de cifrado usa WireGuard?", "a": "ChaCha20 y Curve25519", "w": ["AES-256 y RSA", "3DES y SHA1", "AES-128 y Diffie-Hellman clásico"], "e": "Es criptografía moderna; OpenVPN e IPsec usan normalmente AES-256."}, {"p": "IPS.09", "q": "En el peer de pfSense, ¿por qué Allowed IPs es 10.100.0.10/32?", "a": "Para que el servidor solo acepte tráfico de ese cliente con esa IP concreta", "w": ["Para dar acceso a toda la red 10.100.0.0", "Porque /32 es la máscara de la red SIEM", "Para que el cliente salga a internet"], "e": "El /32 es una sola IP, no toda la red."}, {"p": "IPS.09", "q": "En el cliente, AllowedIPs = 10.100.0.0/24, 192.168.30.0/24. ¿Qué indica?", "a": "Las redes que van por el túnel (split tunnel)", "w": ["Las IPs bloqueadas", "Los servidores DNS", "Las IPs que pueden conectarse al cliente"], "e": "Solo el tráfico hacia el túnel y la red SIEM pasa por WireGuard."}, {"p": "IPS.09", "q": "¿Por qué se crea la regla SIEM TO WAN?", "a": "Porque sin reglas el SIEM no saldría a internet y lo necesita para instalar Wazuh", "w": ["Para que la WAN pueda entrar al SIEM", "Para publicar el panel de Wazuh", "Para que el SIEM llegue a la LAN"], "e": "Una interfaz nueva empieza sin reglas y lo bloquea todo."}, {"p": "IPS.09", "q": "¿Qué aporta la pre-shared key del peer?", "a": "Una capa extra de cifrado simétrico", "w": ["Sustituye a la clave privada", "Es la contraseña del usuario", "Define la IP del cliente"], "e": "Es opcional, pero añade seguridad además del par de claves."}, {"p": "IPS.09", "q": "Después de crear el túnel tun_wg0, ¿qué falta para que funcione?", "a": "Activar WireGuard en Settings, porque el servicio se enciende aparte", "w": ["Reiniciar el SIEM", "Crear un usuario local en pfSense", "Instalar una CA"], "e": "Crear el túnel no basta: hay que habilitar el servicio."}, {"p": "IPS.09", "q": "¿Por qué a la red SIEM solo se llega por VPN?", "a": "Porque el SIEM guarda los logs y alertas de toda la infraestructura y no se debe publicar", "w": ["Porque Wazuh no admite conexiones locales", "Porque la red SIEM no tiene IP", "Porque el puerto 443 está ocupado por pfSense"], "e": "Si alguien compromete el SIEM, ve todo lo que pasa en la red."}, {"p": "WZ.01", "q": "Un SIEM es la combinación de…", "a": "SIM (gestión de información) y SEM (gestión de eventos)", "w": ["IDS e IPS", "Firewall y proxy", "VPN y RADIUS"], "e": "SIM guarda y analiza logs a largo plazo; SEM vigila y correlaciona en tiempo real."}, {"p": "WZ.01", "q": "¿Qué hace la opción -a de wazuh-install.sh?", "a": "Instala todo en el mismo servidor: indexer, manager, Filebeat y dashboard", "w": ["Instala solo el agente", "Actualiza Wazuh a la última versión", "Activa la detección de vulnerabilidades"], "e": "Es all-in-one, lo indicado para un laboratorio; en producción se separan."}, {"p": "WZ.01", "q": "¿Qué componente envía las alertas del manager al indexer?", "a": "Filebeat", "w": ["El agente", "El dashboard", "authd"], "e": "El manager genera las alertas, Filebeat las envía y el indexer las guarda e indexa."}, {"p": "WZ.01", "q": "¿En qué está basado el indexer de Wazuh?", "a": "En Elasticsearch / OpenSearch", "w": ["En MariaDB", "En Suricata", "En Squid"], "e": "Guarda e indexa las alertas para poder buscarlas."}, {"p": "WZ.01", "q": "¿Por qué se comenta el repositorio en wazuh.list tras la instalación?", "a": "Para que un apt upgrade no actualice solo una parte de Wazuh y rompa la instalación", "w": ["Para que el SIEM no salga a internet", "Para desinstalar Filebeat", "Para activar el panel web"], "e": "Todos los componentes tienen que ir en la misma versión."}, {"p": "WZ.01", "q": "¿Cómo se activa la detección de vulnerabilidades?", "a": "vulnerability-detection.disable_scan_manager=0 en internal_options.conf y reiniciar wazuh-manager", "w": ["Instalando Suricata en el SIEM", "Con wazuh-install.sh -v", "Marcando una casilla en pfSense"], "e": "El escáner compara los paquetes instalados con bases de datos de CVE."}, {"p": "WZ.01", "q": "¿Dónde se guardan las contraseñas generadas en la instalación?", "a": "En wazuh-passwords.txt, dentro de wazuh-install-files.tar", "w": ["En /etc/shadow", "En internal_options.conf", "En el registro DNS del SIEM"], "e": "Sirve por si se olvida la contraseña del admin."}, {"p": "WZ.01", "q": "¿Qué puerto usan los agentes para enviar eventos al manager?", "a": "1514", "w": ["1515", "55000", "9200"], "e": "1515 es el registro de agentes, 55000 la API del manager y 9200 el indexer."}, {"p": "WZ.01", "q": "¿Cuál es la diferencia entre un IDS como Suricata y un SIEM como Wazuh?", "a": "El IDS analiza el tráfico de red; el SIEM centraliza y correlaciona los logs de todo, incluidas las alertas del IDS", "w": ["Son lo mismo", "El SIEM solo analiza tráfico web", "El IDS guarda los logs a largo plazo y el SIEM no"], "e": "El SIEM recoge eventos de firewalls, servidores, aplicaciones y endpoints."}]};
-  var NAMES={t1:"IPS.01 – IPS.06",t2:"IPS.07 – WZ.01"};var PFX="";
-  var box=document.getElementById("qz"),pick=document.getElementById("qzPick");
-  var st=null;
+
+/* tests de repaso */
+var activeQuiz=null;
+function initQuiz(root,cfg){
+  var DATA=cfg.data,NAMES=cfg.names,PFX=cfg.pfx;
+  var box=root.querySelector(".qz-box"),pick=root.querySelector(".qz-pick");
+  var shQ=root.querySelector(".qz-shq"),shA=root.querySelector(".qz-sha");
+  var st=null,api={};
   function h(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function getBest(t){try{return localStorage.getItem("qz_best_"+PFX+t);}catch(e){return null;}}
   function setBest(t,v){try{var b=+getBest(t)||0;if(v>b)localStorage.setItem("qz_best_"+PFX+t,v);}catch(e){}}
-  function paintBest(){["t1","t2"].forEach(function(t){var b=getBest(t),el=document.querySelector('[data-best="'+t+'"]');el.innerHTML=b?"mejor<br>"+b+"%":"40<br>preguntas";});}
+  function paintBest(){["t1","t2"].forEach(function(t){var b=getBest(t),el=root.querySelector('[data-best="'+t+'"]');el.innerHTML=b?"mejor<br>"+b+"%":DATA[t].length+"<br>preguntas";});}
   paintBest();
+  function show(el){el.scrollIntoView({behavior:"smooth",block:"start"});}
   function start(t,only){
-    var qs=only||DATA[t];
-    if(document.getElementById("qzShuffle").checked)qs=shuf(qs);
-    var mix=document.getElementById("qzShuffleA").checked;
+    var qs=only||DATA[t]; if(shQ.checked)qs=shuf(qs);
+    var mix=shA.checked;
     st={t:t,qs:qs.map(function(q){var o=[q.a].concat(q.w);return{d:q,o:mix?shuf(o):o};}),i:0,ok:0,bad:0,fails:[],partial:!!only};
     [].forEach.call(pick.children,function(b){b.setAttribute("aria-pressed",b.dataset.t===t);});
-    draw();box.scrollIntoView({behavior:"smooth",block:"start"});
+    activeQuiz=api; draw(); show(box);
   }
   function draw(){
     var x=st.qs[st.i],n=st.qs.length;
@@ -1643,7 +2280,7 @@ document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
       '<div class="qz-bar"><i style="width:'+(st.i/n*100)+'%"></i></div>'+
       '<div class="qz-q">'+h(x.d.q)+'</div><div class="qz-ans">'+
       x.o.map(function(o,k){return '<button type="button" class="qz-a" data-k="'+k+'"><span class="k">'+"ABCD"[k]+'</span><span>'+h(o)+'</span></button>';}).join("")+
-      '</div><div id="qzFb"></div><div class="qz-nav"><button type="button" class="btn ghost" data-act="exit">Salir</button><span class="qz-hint">teclas 1-4 para responder · Enter para seguir</span><button type="button" class="btn primary" data-act="next" hidden>'+(st.i+1<n?'Siguiente →':'Ver resultado')+'</button></div></div>';
+      '</div><div class="qz-fbx"></div><div class="qz-nav"><button type="button" class="btn ghost" data-act="exit">Salir</button><span class="qz-hint">teclas 1-4 para responder · Enter para seguir</span><button type="button" class="btn primary" data-act="next" hidden>'+(st.i+1<n?'Siguiente →':'Ver resultado')+'</button></div></div>';
     st.answered=false;
   }
   function answer(k){
@@ -1652,7 +2289,7 @@ document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
     [].forEach.call(box.querySelectorAll(".qz-a"),function(b,i){b.disabled=true;
       if(x.o[i]===x.d.a)b.classList.add("ok");else if(i===k)b.classList.add("bad");else b.classList.add("dim");});
     if(right)st.ok++;else{st.bad++;st.fails.push({d:x.d,y:chosen});}
-    document.getElementById("qzFb").innerHTML='<div class="qz-fb '+(right?'g':'r')+'"><strong>'+(right?'¡Correcto!':'Incorrecto')+'</strong>'+(right?'':'La respuesta correcta es: <b style="color:var(--fg)">'+h(x.d.a)+'</b><br>')+h(x.d.e)+'</div>';
+    box.querySelector(".qz-fbx").innerHTML='<div class="qz-fb '+(right?'g':'r')+'"><strong>'+(right?'¡Correcto!':'Incorrecto')+'</strong>'+(right?'':'La respuesta correcta es: <b style="color:var(--fg)">'+h(x.d.a)+'</b><br>')+h(x.d.e)+'</div>';
     box.querySelector(".qz-score").innerHTML='<span class="g">✓ '+st.ok+'</span> &nbsp; <span class="r">✗ '+st.bad+'</span>';
     var nb=box.querySelector('[data-act="next"]');nb.hidden=false;nb.focus({preventScroll:true});
   }
@@ -1662,13 +2299,12 @@ document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
     var by={};st.qs.forEach(function(x){by[x.d.p]=by[x.d.p]||[0,0];by[x.d.p][1]++;});
     st.qs.forEach(function(x){if(!st.fails.some(function(f){return f.d===x.d;}))by[x.d.p][0]++;});
     var msg=pct>=90?"¡Lo tienes dominado!":pct>=70?"Muy bien, repasa las falladas y listo.":pct>=50?"Aprobado, pero repasa las prácticas con más fallos.":"Toca repasar el resumen y volver a intentarlo.";
-    var keys=Object.keys(by).sort();
     box.innerHTML='<div class="qz-card qz-res"><div class="qz-top" style="justify-content:center"><span>'+h(NAMES[st.t])+(st.partial?' · solo falladas':'')+'</span></div>'+
       '<div class="qz-big">'+pct+'%</div><p><b style="color:var(--fg)">'+st.ok+' de '+n+'</b> correctas · '+msg+'</p>'+
-      '<div class="qz-break">'+keys.map(function(p){return '<div><b>'+by[p][0]+'/'+by[p][1]+'</b>'+h(p)+'</div>';}).join("")+'</div>'+
+      '<div class="qz-break">'+Object.keys(by).sort().map(function(p){return '<div><b>'+by[p][0]+'/'+by[p][1]+'</b>'+h(p)+'</div>';}).join("")+'</div>'+
       '<div class="qz-nav"><button type="button" class="btn primary" data-act="again">Repetir test</button>'+(st.fails.length?'<button type="button" class="btn ghost" data-act="fails">Repetir las '+st.fails.length+' falladas</button>':'')+'<button type="button" class="btn ghost" data-act="other">Hacer el otro test</button></div>'+
       (st.fails.length?'<div class="qz-fail"><h3>Preguntas falladas</h3>'+st.fails.map(function(f){return '<article><div class="fq">'+h(f.d.p)+' · '+h(f.d.q)+'</div><div class="fy">✗ Tu respuesta: '+h(f.y)+'</div><div class="fa">✓ '+h(f.d.a)+'</div><div class="fe">'+h(f.d.e)+'</div></article>';}).join("")+'</div>':'')+'</div>';
-    box.scrollIntoView({behavior:"smooth",block:"start"});
+    show(box);
   }
   pick.addEventListener("click",function(e){var b=e.target.closest(".qz-opt");if(b)start(b.dataset.t);});
   box.addEventListener("click",function(e){
@@ -1681,13 +2317,18 @@ document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
     else if(act==="fails")start(st.t,st.fails.map(function(f){return f.d;}));
     else if(act==="other")start(st.t==="t1"?"t2":"t1");
   });
-  document.addEventListener("keydown",function(e){
-    if(!st||!box.querySelector(".qz-a")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  api.key=function(e){
+    if(!st||!box.querySelector(".qz-a")||root.offsetParent===null)return;
     var k="1234".indexOf(e.key);if(k<0)k="abcd".indexOf(e.key.toLowerCase());
     if(k>-1&&!st.answered){answer(k);e.preventDefault();}
     else if(e.key==="Enter"&&st.answered){var nb=box.querySelector('[data-act="next"]');if(nb){nb.click();e.preventDefault();}}
-  });
-})();
+  };
+}
+[].forEach.call(document.querySelectorAll(".quiz-sec"),function(s){initQuiz(s,QUIZZES[s.dataset.quiz]);});
+document.addEventListener("keydown",function(e){
+  if(!activeQuiz||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  activeQuiz.key(e);
+});
 </script>
 </body>
 </html>
