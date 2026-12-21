@@ -334,7 +334,7 @@ nav ul li[hidden]{display:none}
         <div class="face"><b>16</b>Prácticas</div>
         <div class="face"><b>2</b>Evaluaciones</div>
         <div class="face"><b>4</b>Tests</div>
-        <div class="face"><b>160</b>Preguntas</div>
+        <div class="face"><b>200</b>Preguntas</div>
         <div class="face"><b>30+</b>Puertos</div>
         <div class="face"><b>1</b>SIEM</div>
       </div></div>
@@ -349,7 +349,7 @@ nav ul li[hidden]{display:none}
   IPS.01 – IPS.05  pfsense · dmz · nat · squid
   IPS.06 – IPS.09  openvpn · radius · suricata · wg
   WZ.01            wazuh manager
-<span class="d">16 prácticas · 4 tests · 160 preguntas</span></div>
+<span class="d">16 prácticas · 4 tests · 200 preguntas</span></div>
       </div>
     </div>
   </header>
@@ -358,7 +358,7 @@ nav ul li[hidden]{display:none}
     <div class="sec-head"><span class="port">EVAL</span><h2>Elige evaluación</h2></div>
     <div class="ev-pick">
       <button type="button" class="ev-opt" data-ev="1" data-c="fucsia" aria-pressed="false"><span class="ev-num">1ª</span><span><small>1ª evaluación</small><b>Servicios de red e Internet</b><span class="d">6 prácticas · 2 tests · 80 preguntas</span></span><span class="chev" aria-hidden="true"></span></button>
-      <button type="button" class="ev-opt" data-ev="2" data-c="violeta" aria-pressed="false"><span class="ev-num">2ª</span><span><small>2ª evaluación</small><b>IPS y Wazuh</b><span class="d">10 prácticas · 2 tests · 80 preguntas</span></span><span class="chev" aria-hidden="true"></span></button>
+      <button type="button" class="ev-opt" data-ev="2" data-c="violeta" aria-pressed="false"><span class="ev-num">2ª</span><span><small>2ª evaluación</small><b>IPS y Wazuh</b><span class="d">10 prácticas · 2 tests · 120 preguntas</span></span><span class="chev" aria-hidden="true"></span></button>
     </div>
   </section>
 
@@ -916,12 +916,12 @@ nav ul li[hidden]{display:none}
       <span class="tag">2ª evaluación</span>
       <h2>IPS y Wazuh</h2>
       <p>Diez prácticas de seguridad perimetral con pfSense: DMZ, NAT, proxy Squid, VPN con OpenVPN, RADIUS y WireGuard, IDS con Suricata y SIEM con Wazuh.</p>
-      <div class="row"><a href="#ips01">IPS.01 · pfSense</a><a href="#ips02">IPS.02 · LAN &amp; DMZ</a><a href="#ips03">IPS.03 · SNAT &amp; DNAT</a><a href="#ips04">IPS.04 · Squid Proxy Transparente</a><a href="#ips05">IPS.05 · SquidGuard</a><a href="#ips06">IPS.06 · OpenVPN</a><a href="#ips07">IPS.07 · RADIUS + OpenVPN</a><a href="#ips08">IPS.08 · Suricata</a><a href="#ips09">IPS.09 · WireGuard</a><a href="#wz01">WZ.01 · Wazuh Manager</a></div>
+      <div class="row"><a href="#ips01">IPS.01 · Instalación de pfSense</a><a href="#ips02">IPS.02 · LAN y DMZ (DHCP, reservas y DNS/AD)</a><a href="#ips03">IPS.03 · SNAT y DNAT (port forwarding y segmentación)</a><a href="#ips04">IPS.04 · Squid proxy transparente + SSL Bump</a><a href="#ips05">IPS.05 · SquidGuard (blacklists por categorías)</a><a href="#ips06">IPS.06 · OpenVPN (acceso remoto a la LAN + RDP)</a><a href="#ips07">IPS.07 · RADIUS + OpenVPN</a><a href="#ips08">IPS.08 · Suricata</a><a href="#ips09">IPS.09 · WireGuard</a><a href="#wz01">WZ.01 · Wazuh Manager</a></div>
     </div>
     <section id="test-ev2" class="quiz-sec" data-c="fucsia" data-quiz="ev2">
-      <div class="sec-head"><span class="port">TEST</span><h2>Test de repaso</h2><p class="sub-l">Dos tests de 40 preguntas sacadas de los resúmenes de la 2ª evaluación. Corrige al momento, explica cada respuesta y al final puedes repetir solo las que has fallado.</p></div>
+      <div class="sec-head"><span class="port">TEST</span><h2>Test de repaso</h2><p class="sub-l">Dos tests: 80 preguntas de IPS.01–IPS.06 (64 de las prácticas y 16 de teoría general) y 40 de IPS.07–WZ.01. Corrige al momento, explica cada respuesta y al final puedes repetir solo las que has fallado.</p></div>
       <div class="qz-pick">
-        <button type="button" class="qz-opt" data-t="t1" aria-pressed="false"><span class="qz-num">1</span><span><b>IPS.01 – IPS.06</b><small>pfSense · DMZ · NAT · Squid · SquidGuard · OpenVPN</small></span><span class="best" data-best="t1"></span></button>
+        <button type="button" class="qz-opt" data-t="t1" aria-pressed="false"><span class="qz-num">1</span><span><b>IPS.01 – IPS.06</b><small>pfSense · DMZ · NAT · Squid · SquidGuard · OpenVPN + teoría</small></span><span class="best" data-best="t1"></span></button>
         <button type="button" class="qz-opt" data-t="t2" aria-pressed="false"><span class="qz-num">2</span><span><b>IPS.07 – WZ.01</b><small>RADIUS · Suricata · WireGuard · Wazuh</small></span><span class="best" data-best="t2"></span></button>
       </div>
       <div class="qz-cfg">
@@ -933,125 +933,126 @@ nav ul li[hidden]{display:none}
 
     <section id="ev2-mapa-de-la-red" data-c="violeta" class="sec">
       <div class="sec-head"><span class="port">PORT 01</span><h2>Mapa de la red</h2></div>
-      <div class="doc"><p>pfSense está en el centro y separa cuatro redes. En cada una, pfSense es la IP <code>.1</code> y hace de puerta de enlace, DNS y DHCP. Cada red interna es una "Red interna" de VirtualBox, porque así las máquinas solo se ven a través de pfSense.</p>
+      <div class="doc"><p>pfSense está en el centro y separa las zonas. En las seis primeras prácticas hay tres: <strong>WAN</strong> (hacia el router), <strong>LAN</strong> (red interna de confianza) y <strong>DMZ</strong> (servicios publicados). Cada práctica añade una capa sobre la anterior: instalación → zonas y DHCP → NAT → proxy → filtrado por categorías → VPN.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
+<th>Zona / equipo</th>
 <th>Red</th>
-<th>Interfaz pfSense</th>
-<th>Rango</th>
+<th>IP clave</th>
 <th>Adaptador VirtualBox</th>
-<th>Máquina y IP fija</th>
 <th>Para qué</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>WAN</td>
-<td>em0 · 172.16.19.112/22 (gw 172.16.19.253)</td>
-<td>Red de clase</td>
+<td>WAN de pfSense</td>
+<td>192.168.1.0/24 (red del router)</td>
+<td>192.168.1.235, gateway 192.168.1.1</td>
 <td>Adaptador puente</td>
-<td>Equipo anfitrión</td>
-<td>Simula internet / el exterior</td>
+<td>Salida a internet y entrada desde «fuera»</td>
 </tr>
 <tr>
 <td>LAN</td>
-<td>em1 · 192.168.10.1/24</td>
-<td>DHCP .10–.50</td>
-<td>Red interna LAN</td>
-<td>DC01, Windows Server 2025 · 192.168.10.2</td>
-<td>Red interna de confianza: dominio, usuarios</td>
+<td>192.168.10.0/24</td>
+<td>pfSense 192.168.10.1</td>
+<td>Red interna</td>
+<td>Red de confianza (Windows Server)</td>
 </tr>
 <tr>
-<td>DMZ (OPT1)</td>
-<td>em2 · 192.168.20.1/24</td>
-<td>DHCP .10–.50</td>
-<td>Red interna DMZ</td>
-<td>serverdmz, Debian 13 · 192.168.20.2</td>
-<td>Servicios publicados hacia fuera</td>
+<td>DMZ</td>
+<td>192.168.20.0/24</td>
+<td>pfSense 192.168.20.1</td>
+<td>Red interna (otra)</td>
+<td>Servicios expuestos (Linux)</td>
 </tr>
 <tr>
-<td>SIEM (OPT2)</td>
-<td>em3 · 192.168.30.1/24</td>
-<td>DHCP .10–.20</td>
-<td>Red interna SIEM</td>
-<td>siem, Ubuntu · 192.168.30.2</td>
-<td>Servidor de seguridad (Wazuh), solo por VPN</td>
+<td>Windows Server 2025 (dc01)</td>
+<td>LAN</td>
+<td>192.168.10.2 (reserva por MAC)</td>
+<td>—</td>
+<td>Controlador del dominio <code>clockwork.lan</code>, DNS y RDP</td>
+</tr>
+<tr>
+<td>Linux Ubuntu / Debian</td>
+<td>DMZ</td>
+<td>192.168.20.2 (reserva por MAC)</td>
+<td>—</td>
+<td>SSH, HTTP, FTP, SMB y MySQL</td>
+</tr>
+<tr>
+<td>Túnel OpenVPN</td>
+<td>11.1.0.0/24</td>
+<td>el cliente recibe 11.1.1.2 (en el vídeo)</td>
+<td>—</td>
+<td>Clientes VPN remotos</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li><strong>Dominio:</strong> <code>qian.lan</code>, con NetBIOS <code>QIAN</code>. Registro A <code>pfsense.qian.lan</code> → 192.168.10.1.</li>
-<li><strong>Usuarios:</strong> <code>cristina</code> (admin de pfSense, Samba, MariaDB), <code>clockworker</code> (OpenVPN local), <code>alice</code> (dominio, grupo VPNUsers), <code>cqian</code> (SSH al SIEM). Contraseña <code>Cursos1</code>.</li>
-<li><strong>Túneles VPN:</strong> OpenVPN local 1.1.1.0/24, OpenVPN RADIUS 1.1.2.0/24, WireGuard 10.100.0.0/24.</li>
-<li>En IPS.08 e IPS.09 la WAN de pfSense aparece como 192.168.1.12, porque cambió la red del anfitrión. La lógica es la misma.</li>
+<li><strong>Usuario administrador propio:</strong> <code>clockworker</code> (grupo <em>admins</em>). El usuario <code>admin</code> queda deshabilitado.</li>
+<li><strong>Dominio interno:</strong> <code>clockwork.lan</code>, con el registro A <code>pfsense.clockwork.lan</code> → 192.168.10.1.</li>
+<li><strong>Por qué la LAN es 192.168.10.0/24:</strong> la LAN por defecto coincidía con la red del router (192.168.1.0/24). Con WAN y LAN en la misma red no se puede enrutar ni entrar al panel.</li>
+<li><strong>En clase</strong> la WAN en puente recibe una IP 172.16.x. La lógica es la misma; solo cambia el direccionamiento de la WAN.</li>
+<li><strong>A partir de IPS.07</strong> tu documentación usa el dominio <code>qian.lan</code>, la WAN 172.16.19.112 (192.168.1.12 en IPS.08 e IPS.09) y añade la red <strong>SIEM</strong> 192.168.30.0/24 (servidor Wazuh en .2). Túneles: OpenVPN con RADIUS 1.1.2.0/24 y WireGuard 10.100.0.0/24.</li>
 </ul></div>
     </section>
     <section id="ips01" data-c="indigo" class="sec">
-      <div class="sec-head"><span class="port">PORT 02</span><h2>pfSense</h2><span class="pcode">IPS.01</span></div>
-      <div class="doc"><p>pfSense es el cortafuegos y router que separa todas las redes. Es software libre basado en FreeBSD y lo mantiene Netgate. El profe lo elige porque es gratis, se gestiona desde una web y con paquetes añade todo lo que usamos después: Squid, SquidGuard, OpenVPN, WireGuard, Suricata. Con eso sustituye a equipos caros de Cisco o Fortinet.</p>
-<p><strong class="lbl">Conceptos de firewall que entran</strong></p>
+      <div class="sec-head"><span class="port">PORT 02</span><h2>Instalación de pfSense</h2><span class="pcode">IPS.01</span></div>
+      <div class="doc"><p>Se instala pfSense CE 2.7.2 (basado en FreeBSD y desarrollado por Netgate) en VirtualBox. Queda administrable desde la WAN por HTTPS (TCP 443), con ICMP permitido y un usuario administrador propio.</p>
+<p><strong class="lbl">Pasos de la práctica</strong></p>
+<ol>
+<li>Descargar la ISO del repositorio de Netgate y crear la VM con dos adaptadores: WAN = adaptador puente, LAN = red interna.</li>
+<li>Instalar con particionado automático <strong>ZFS en modo stripe</strong> (un solo disco, sin redundancia).</li>
+<li>En la consola, asignar las interfaces y cambiar la IP de la LAN a <strong>192.168.10.1/24</strong>, porque la LAN por defecto chocaba con la red del router 192.168.1.0/24.</li>
+<li>Activar el servidor DHCP en la LAN.</li>
+<li>Desactivar temporalmente el filtro con <code>pfctl -d</code> para poder entrar al panel desde la WAN (por defecto pfSense bloquea la administración desde la WAN).</li>
+<li>Entrar en <code>https://IP_WAN</code> con <code>admin</code> / <code>pfsense</code> y completar el asistente. En el paso 4: IP estática de WAN 192.168.1.235, gateway 192.168.1.1, y desmarcar <em>Block RFC1918 private networks</em> y <em>Block bogon networks</em>.</li>
+<li>Crear la regla en <em>Firewall → Rules → WAN</em>: origen = red WAN, destino = IP de pfSense, puerto 443. Volver a activar el filtro con <code>pfctl -e</code> y comprobar que el acceso sigue.</li>
+<li>Comprobar que el ping a pfSense no responde, crear una regla ICMP y verificar que ahora sí responde.</li>
+<li>Crear el usuario <code>clockworker</code>, añadirlo al grupo <em>admins</em>, entrar con él y deshabilitar <code>admin</code>.</li>
+</ol>
+<p><strong class="lbl">Por qué de cada decisión</strong></p>
 <ul>
-<li><strong>Firewall:</strong> filtra el tráfico entre redes de confianza (LAN) y no confiables (internet) según reglas.</li>
-<li><strong>Funciones:</strong> filtrado de paquetes, control de acceso, monitorización, prevención de intrusiones, NAT y VPN.</li>
-<li><strong>Según el nivel en que trabaja:</strong> de filtrado de paquetes (capa de red: mira IP, puerto y protocolo; rápido pero limitado), de inspección con estado (<em>stateful</em>: sigue las conexiones abiertas y sabe si un paquete pertenece a una conexión autorizada) y de capa de aplicación (entiende HTTP, FTP...).</li>
-<li><strong>Según cómo se implementa:</strong> de hardware (aparato dedicado), de software (pfSense, iptables, el de Windows) o en la nube (AWS, Azure).</li>
-<li><strong>pfSense es stateful:</strong> si dejas entrar una conexión, la respuesta sale sola sin otra regla.</li>
-<li><strong>Cómo evalúa:</strong> las reglas van por interfaz, se miran de arriba abajo y gana la primera que coincide. Lo que no coincide con ninguna se bloquea.</li>
-<li><strong>Requisitos:</strong> CPU de 64 bits, 1 GB de RAM como mínimo (mejor 2 GB), 4 GB de disco y dos tarjetas de red (WAN y LAN).</li>
+<li><strong><code>pfctl -d</code> / <code>pfctl -e</code>:</strong> pf es el filtro de paquetes de FreeBSD. <code>-d</code> lo desactiva (todo pasa) y <code>-e</code> lo activa. Se usa solo para llegar al panel la primera vez; después se crea una regla explícita y se vuelve a activar.</li>
+<li><strong>Desmarcar RFC1918 en la WAN:</strong> en el laboratorio la WAN es una red privada (192.168.1.x). Si se deja marcado, pfSense descarta todo lo que llega a la WAN desde IPs privadas, incluido nuestro equipo anfitrión. En producción, con IP pública, se deja marcado.</li>
+<li><strong>IP estática en la WAN:</strong> la regla de acceso apunta a la IP de pfSense. Si cambiara por DHCP, la URL y las reglas dejarían de valer.</li>
+<li><strong>Regla ICMP:</strong> el firewall bloquea por defecto todo lo que no está permitido en la WAN (política de denegación implícita), incluido el ping. Sirve para entender que cada servicio necesita su regla.</li>
+<li><strong>Usuario propio y <code>admin</code> deshabilitado:</strong> <code>admin</code>/<code>pfsense</code> son un usuario y una contraseña conocidos por todo el mundo. Deshabilitarlo reduce la superficie de ataque.</li>
 </ul>
-<p><strong class="lbl">Por qué se hizo así</strong></p>
+<p><strong class="lbl">Teoría que conviene saber</strong></p>
 <ul>
-<li><strong>Tipo FreeBSD (64-bit) en VirtualBox:</strong> porque pfSense está basado en FreeBSD.</li>
-<li><strong>2 GB de RAM, 2 CPU, disco de 50 GB y sin EFI:</strong> cumple los requisitos con margen para los paquetes que vienen después.</li>
-<li><strong>Adaptador 1 en puente (WAN) y adaptador 2 en red interna (LAN):</strong> el puente pone pfSense en la red de clase como si fuera un equipo más. La red interna aísla la LAN, así que la única salida es pfSense.</li>
-<li><strong>Particionado ZFS en modo <em>stripe</em>:</strong> ZFS es el sistema de archivos que recomienda el instalador. Stripe porque solo hay un disco y no hay redundancia posible.</li>
-<li><strong>Elegir Shell y <code>poweroff</code> al acabar:</strong> para apagar y quitar la ISO. Si no, vuelve a arrancar el instalador.</li>
-<li><strong>LAN en 192.168.10.1/24 en vez de la 192.168.1.1 por defecto:</strong> la WAN y la LAN tienen que estar en redes distintas, porque si se solapan pfSense no sabe enrutar y no puedes entrar a la web.</li>
-<li><strong>WAN estática 172.16.19.112/22 con gateway 172.16.19.253:</strong> una IP fija para que el panel y los port forwards de después no cambien de dirección.</li>
-<li><strong><code>pfctl -d</code>:</strong> desactiva el firewall un momento. Por defecto pfSense bloquea todo lo que entra por la WAN, incluido el panel, así que es la única forma de entrar la primera vez. <code>pfctl -e</code> lo vuelve a activar.</li>
-<li><strong>Desmarcar <em>Block RFC1918</em> y <em>Block bogon networks</em>:</strong> RFC1918 son las redes privadas (10.x, 172.16–31.x, 192.168.x). La red de clase es 172.16.x, así que con esa opción pfSense bloquearía a todo el aula. Las <em>bogon</em> son rangos que no deberían existir en internet.</li>
-<li><strong>Hostname, dominio <code>qian.lan</code> y DNS 8.8.8.8 y 8.8.4.4:</strong> pfSense necesita DNS para resolver nombres y actualizar paquetes. Son los servidores de Google.</li>
-<li><strong>Crear <code>cristina</code> en el grupo <em>admins</em> y deshabilitar <code>admin</code>:</strong> <code>admin</code>/<code>pfsense</code> es lo primero que prueba un atacante. Deshabilitarlo, en vez de borrarlo, deja la opción de reactivarlo.</li>
-<li><strong>El grupo <em>admins</em> tiene el privilegio <em>WebCfg – All pages</em>:</strong> acceso a todo el panel.</li>
-</ul>
-<p><strong class="lbl">Reglas en la WAN</strong></p>
-<div class="tbl"><table>
-<thead>
-<tr>
-<th>Regla</th>
-<th>Protocolo y puerto</th>
-<th>Origen → destino</th>
-<th>Para qué</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ACCESS HTTPS</td>
-<td>TCP 443</td>
-<td>WAN subnets → This Firewall</td>
-<td>Entrar al panel web con el firewall activo</td>
-</tr>
-<tr>
-<td>ICMP</td>
-<td>ICMP, cualquier subtipo</td>
-<td>WAN subnets → This Firewall</td>
-<td>Que pfSense responda al ping</td>
-</tr>
-</tbody>
-</table></div>
-<ul>
-<li><strong>Origen <em>WAN subnets</em> en vez de <em>any</em>:</strong> solo deja entrar a la red de clase, no a cualquiera.</li>
-<li><strong>ICMP no usa puertos:</strong> por eso se elige protocolo y subtipo, no un puerto.</li>
-<li><strong>La columna <em>States</em>:</strong> muestra las conexiones vivas que han pasado por la regla. Sirve para comprobar que la regla funciona.</li>
-</ul>
-<p><strong class="lbl">Comprobaciones:</strong> entrar a <code>https://172.16.19.112</code> con el firewall activo, ping antes de la regla (sin respuesta) y después (con respuesta), y login como <code>cristina</code>.</p>
-<p><strong class="lbl">Extras del dashboard:</strong> tres columnas y los widgets <em>Traffic Graphs</em> y <em>Services Status</em> (dpinger, ntpd, syslogd, unbound).</p></div>
+<li><strong>Firewall:</strong> filtra el tráfico según reglas (IP, puerto, protocolo).</li>
+<li><strong>Tipos según el nivel en que trabaja:</strong> de filtrado de paquetes (capa de red; rápido pero limitado), de inspección con estado o <em>stateful</em> (sigue las conexiones, como pfSense) y de capa de aplicación (entiende HTTP, FTP…).</li>
+<li><strong>Tipos según la implementación:</strong> de hardware, de software (pfSense, iptables) y en la nube (AWS, Azure).</li>
+<li><strong>Qué integra pfSense:</strong> firewall stateful, NAT, enrutamiento estático y dinámico (OSPF, BGP), VPN (IPsec, OpenVPN, WireGuard), balanceo y failover, IDS/IPS (Snort, Suricata), portal cautivo, logs y Syslog, y paquetes como pfBlockerNG, Squid o ntopng.</li>
+<li><strong>Requisitos mínimos:</strong> CPU de 64 bits a 1 GHz, 1 GB de RAM (2 GB recomendados), 4 GB de disco y al menos dos tarjetas de red (WAN y LAN).</li>
+<li><strong>Normativas que exigen firewall:</strong> PCI DSS e ISO 27001.</li>
+</ul></div>
     </section>
     <section id="ips02" data-c="fucsia" class="sec">
-      <div class="sec-head"><span class="port">PORT 03</span><h2>LAN &amp; DMZ</h2><span class="pcode">IPS.02</span></div>
-      <div class="doc"><p>La idea es segmentar la red: lo interno va a la LAN y lo que se publica hacia fuera va a una DMZ aislada. Así, si atacan el servidor público, el atacante no llega a la red interna.</p>
-<p><strong class="lbl">LAN y DMZ</strong></p>
+      <div class="sec-head"><span class="port">PORT 03</span><h2>LAN y DMZ (DHCP, reservas y DNS/AD)</h2><span class="pcode">IPS.02</span></div>
+      <div class="doc"><p>Se añade una tercera interfaz (DMZ, 192.168.20.1/24). pfSense reparte IPs por DHCP (Kea) en la LAN y la DMZ, se fijan por MAC las IPs de los dos servidores y Windows Server pasa a ser controlador del dominio <code>clockwork.lan</code>.</p>
+<p><strong class="lbl">Pasos de la práctica</strong></p>
+<ol>
+<li>Añadir un tercer adaptador a la VM de pfSense (otra red interna), asignarlo y renombrarlo <strong>DMZ</strong> con IP 192.168.20.1/24.</li>
+<li>Habilitar el servidor DHCP en la LAN y la DMZ con su rango (<em>pool</em>). pfSense avisa de que ISC DHCP está obsoleto y se cambia a <strong>Kea DHCP</strong> (<em>System → Advanced → Networking</em>).</li>
+<li>Arrancar Windows Server 2025 en la LAN, comprobar que recibe IP y verla en <em>Status → DHCP Leases</em>.</li>
+<li>Crear una reserva estática por MAC: Windows Server → 192.168.10.2, hostname <code>dc01</code>; Linux → 192.168.20.2. La IP fija se elige <strong>fuera del pool</strong> dinámico.</li>
+<li>En Windows, <code>ipconfig /release</code> e <code>ipconfig /renew</code> para que tome la IP reservada. Gateway y DNS los entrega el propio DHCP de pfSense.</li>
+<li>Promover Windows Server a controlador del dominio <code>clockwork.lan</code>.</li>
+<li>En el DNS del DC, crear el registro A <code>pfsense.clockwork.lan</code> → 192.168.10.1 y comprobarlo con <code>ping</code> y <code>nslookup</code>.</li>
+<li>Configurar la DMZ igual que la LAN (adaptador + DHCP) con su direccionamiento para el servidor Linux.</li>
+</ol>
+<p><strong class="lbl">Por qué de cada decisión</strong></p>
+<ul>
+<li><strong>Segmentar LAN / DMZ / WAN:</strong> si comprometen un servicio expuesto de la DMZ, el atacante no llega directamente a la LAN.</li>
+<li><strong>Reservas por MAC:</strong> las reglas de firewall y NAT apuntan a IPs concretas (192.168.20.2). Si la IP cambiara al reiniciar, las reglas dejarían de funcionar. La reserva mantiene la gestión centralizada en el DHCP.</li>
+<li><strong>IP reservada fuera del pool:</strong> evita que el DHCP entregue esa misma IP a otro equipo (conflicto).</li>
+<li><strong>Kea en vez de ISC:</strong> ISC DHCP está descontinuado; Kea es su sustituto mantenido.</li>
+<li><strong>Registro A <code>pfsense.clockwork.lan</code>:</strong> al promover el DC, Windows se usa a sí mismo como DNS (127.0.0.1) y reenvía lo externo a pfSense. Sin ese registro, la LAN no resuelve el nombre del firewall, y en IPS.04 hará falta entrar al panel por nombre.</li>
+</ul>
+<p><strong class="lbl">Teoría que conviene saber</strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1062,216 +1063,137 @@ nav ul li[hidden]{display:none}
 </thead>
 <tbody>
 <tr>
-<td>Qué hay</td>
-<td>Equipos y servidores internos (DC01)</td>
-<td>Servidores públicos: web, FTP, DNS público, proxy inverso (serverdmz)</td>
-</tr>
-<tr>
 <td>Confianza</td>
 <td>Alta (<em>trusted</em>)</td>
-<td>Baja (<em>untrusted</em>)</td>
+<td>Baja: zona intermedia para servidores públicos</td>
 </tr>
 <tr>
-<td>Hacia la WAN</td>
-<td>Sale libremente (NAT)</td>
-<td>Solo entran los servicios publicados</td>
+<td>Qué hay</td>
+<td>Equipos y servidores internos</td>
+<td>Web, FTP, DNS público, proxy inverso</td>
 </tr>
 <tr>
-<td>Hacia la otra red</td>
-<td>La LAN puede entrar a la DMZ</td>
-<td>La DMZ <strong>no</strong> puede entrar a la LAN</td>
+<td>Por defecto en pfSense</td>
+<td>Sale todo a internet (<em>Default allow LAN to any</em> + NAT)</td>
+<td>Ninguna regla: todo bloqueado</td>
 </tr>
 <tr>
-<td>Reglas por defecto en pfSense</td>
-<td><em>Default allow LAN to any</em> (todo permitido)</td>
-<td>Ninguna: todo bloqueado hasta que crees reglas</td>
+<td>Regla de oro</td>
+<td>Puede entrar a la DMZ</td>
+<td>Sale a internet, pero <strong>no</strong> inicia conexiones hacia la LAN</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li><strong>Tipos de DMZ:</strong> con un solo firewall (la nuestra: un pfSense con interfaces LAN, WAN y DMZ; barata, pero es un único punto de fallo), con doble firewall (uno externo WAN↔DMZ y otro interno DMZ↔LAN; hay que romper los dos para llegar a la LAN) y virtual (con VLANs).</li>
-<li><strong>Por qué una DMZ:</strong> si comprometen un servidor expuesto, el aislamiento protege la LAN. Además, normas como PCI DSS la recomiendan.</li>
-</ul>
-<p><strong class="lbl">Por qué se hizo así</strong></p>
-<ul>
-<li><strong>Un tercer adaptador en pfSense (em2 → OPT1, renombrada DMZ) con 192.168.20.1/24:</strong> cada zona necesita su propia interfaz y una subred distinta para que pfSense pueda enrutar y filtrar entre ellas.</li>
-<li><strong>Windows Server en la LAN y Debian en la DMZ:</strong> el DC guarda el dominio, que es lo valioso, así que va protegido. El Linux da los servicios públicos.</li>
-<li><strong>DHCP de pfSense en cada red</strong> (LAN .10–.50, DMZ .10–.50): reparte automáticamente IP, máscara, puerta de enlace (pfSense) y DNS. Antes de activarlo, Windows tenía una 169.254.x.x (APIPA), que es lo que sale cuando nadie responde por DHCP.</li>
-<li><strong>DNS de la LAN = 192.168.10.1 y 192.168.10.2:</strong> pfSense resuelve internet y el DC resuelve el dominio <code>qian.lan</code>.</li>
-<li><strong>Backend Kea en vez de ISC DHCP:</strong> pfSense avisa de que ISC está obsoleto y se va a eliminar. Kea es su sustituto.</li>
-<li><strong>IP fija por reserva DHCP (<em>static mapping</em>)</strong> en vez de configurarla a mano en el servidor: la configuración sigue centralizada en pfSense y se asocia a la MAC. La IP elegida (.2) queda <strong>fuera del rango</strong> para que no se la den a otro equipo.</li>
-<li><strong><code>ipconfig /release</code> + <code>/renew</code> y <code>sudo dhclient -v</code>:</strong> obligan a pedir la IP de nuevo. <code>dhclient -v</code> muestra las cuatro fases de DHCP: DISCOVER, OFFER, REQUEST y ACK.</li>
-<li><strong><code>hostnamectl set-hostname serverdmz</code>:</strong> el nombre del servidor Linux.</li>
-</ul>
-<p><strong class="lbl">Active Directory y DNS</strong></p>
-<ul>
-<li><strong>Rol AD DS y promoción a DC con un bosque nuevo <code>qian.lan</code>:</strong> a partir de aquí el servidor es el DNS del dominio y gestiona usuarios y grupos. Se usa después para RADIUS (IPS.07).</li>
-<li><strong>Opciones de la promoción:</strong> nivel funcional Windows Server 2025, DNS y Catálogo global marcados, contraseña DSRM <code>Cursos1</code> (es el modo de restauración de servicios de directorio). El NetBIOS queda en <code>QIAN</code>.</li>
-<li><strong>Registro A <code>pfsense</code> → 192.168.10.1:</strong> el DNS del dominio no conoce a pfSense hasta que lo creas. Ese nombre es imprescindible en IPS.04, porque con el proxy solo se entra a pfSense por nombre.</li>
-</ul>
-<p><strong class="lbl">Comprobaciones:</strong> <code>ipconfig /all</code>, <code>ping google.es</code>, <code>nslookup google.es</code> y <code>nslookup pfsense.qian.lan</code>. Ping de la LAN a la DMZ (responde). Ping de la DMZ a la LAN (<strong>no responde</strong>, porque la DMZ no tiene reglas). Entrar a <code>https://pfsense.qian.lan</code> desde el DC.</p></div>
+<li><strong>Arquitecturas de DMZ:</strong> un firewall con tres interfaces (barata, pero punto único de fallo), doble firewall (externo WAN–DMZ e interno DMZ–LAN; hay que comprometer los dos) y DMZ virtual con VLAN.</li>
+<li><strong>DHCP:</strong> proceso <strong>DORA</strong> (Discover, Offer, Request, Acknowledge). El servidor escucha en UDP 67 y el cliente en UDP 68. Entrega IP, máscara, gateway, DNS y tiempo de concesión (<em>lease</em>).</li>
+<li><strong>DNS usa el puerto 53:</strong> UDP para las consultas normales y TCP para respuestas grandes y transferencias de zona.</li>
+<li><strong>PCI DSS</strong> recomienda segmentar con DMZ.</li>
+</ul></div>
     </section>
     <section id="ips03" data-c="azul" class="sec">
-      <div class="sec-head"><span class="port">PORT 04</span><h2>SNAT &amp; DNAT</h2><span class="pcode">IPS.03</span></div>
-      <div class="doc"><p>Con NAT se publican los servicios de la DMZ hacia fuera (DNAT) y se deja a la DMZ salir a internet (SNAT), sin que pueda llegar a la LAN. Desde fuera solo se ve una IP, la WAN de pfSense, y los puertos deciden a qué servicio interno va cada conexión.</p>
-<p><strong class="lbl">SNAT y DNAT</strong></p>
-<div class="tbl"><table>
-<thead>
-<tr>
-<th></th>
-<th>SNAT (Source NAT)</th>
-<th>DNAT (Destination NAT)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Qué cambia</td>
-<td>La IP de <strong>origen</strong> del paquete que sale</td>
-<td>La IP (y el puerto) de <strong>destino</strong> del paquete que entra</td>
-</tr>
-<tr>
-<td>Para qué</td>
-<td>Que redes privadas salgan a internet con la IP de la WAN</td>
-<td>Publicar un servicio interno en la IP pública</td>
-</tr>
-<tr>
-<td>En pfSense</td>
-<td>Automático: <em>Firewall → NAT → Outbound</em> (modo manual si quieres reglas propias)</td>
-<td><em>Firewall → NAT → Port Forward</em></td>
-</tr>
-<tr>
-<td>Ejemplo de la práctica</td>
-<td>La DMZ hace <code>ping 8.8.8.8</code></td>
-<td><code>172.16.19.112:2222</code> → <code>192.168.20.2:22</code></td>
-</tr>
-</tbody>
-</table></div>
-<ul>
-<li><strong>Cómo funciona SNAT:</strong> pfSense cambia la IP privada por la de la WAN y lo apunta en la <em>state table</em>. Cuando llega la respuesta, consulta esa tabla y se la devuelve al equipo interno. Así varios equipos comparten una IP y las direcciones internas no se ven desde fuera.</li>
-<li><strong>Las IPs privadas</strong> (192.168.x, 10.x, 172.16–31.x) no se enrutan en internet. Por eso hace falta SNAT.</li>
-<li><strong>Cómo funciona DNAT:</strong> el paquete llega a la WAN, pfSense cambia el destino por la IP interna y lo reenvía. En la respuesta hace el proceso inverso.</li>
-<li><strong>Seguridad en DNAT:</strong> abrir solo los puertos necesarios, restringir los orígenes cuando se pueda, mantener los servicios actualizados y usar IPs fijas en los servidores (por eso hicimos las reservas en IPS.02).</li>
-</ul>
-<p><strong class="lbl">Redirecciones de la práctica</strong></p>
+      <div class="sec-head"><span class="port">PORT 04</span><h2>SNAT y DNAT (port forwarding y segmentación)</h2><span class="pcode">IPS.03</span></div>
+      <div class="doc"><p>Se publican los cinco servicios del Linux de la DMZ (SSH, FTP, HTTP, SMB y MySQL) hacia la WAN y la LAN con DNAT. La DMZ sale a internet con SNAT y se bloquea el tráfico DMZ → LAN.</p>
+<p><strong class="lbl">Pasos de la práctica</strong></p>
+<ol>
+<li>Revisar <em>Firewall → NAT → Outbound</em>: en modo automático pfSense ya hace SNAT de la LAN y la DMZ hacia la IP WAN (192.168.1.235).</li>
+<li>Crear reglas en <em>Firewall → NAT → Port Forward</em> (interfaz WAN, destino <em>WAN address</em>) hacia 192.168.20.2. Al crear cada port forward se marca la opción de crear la regla de firewall asociada.</li>
+<li>Ejemplo inicial con RDP 3389 hacia el Windows Server, que después <strong>se elimina</strong>: el Windows está en la LAN y nunca debe ser accesible desde la WAN.</li>
+<li>Probar desde el anfitrión (WAN): <code>ssh clockworker@IP_WAN -p 2222</code>, <code>ftp</code> + <code>open IP_WAN 2121</code>, el navegador a <code>http://IP_WAN:8080</code>, el recurso SMB y <code>mysqlsh</code> al 3306.</li>
+<li>Crear las reglas de la interfaz DMZ: primero una regla de paso/salida (sin ella <code>mysqlsh</code> perdía la conexión) y después un <em>block</em> DMZ net → LAN net situado <strong>por encima</strong> del permiso general.</li>
+<li>Comprobar: LAN → DMZ funciona; DMZ → internet funciona; DMZ → LAN falla.</li>
+</ol>
+<p><strong class="lbl">Puertos publicados y por qué</strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
 <th>Servicio</th>
-<th>Puerto en pfSense (WAN)</th>
-<th>Destino</th>
-<th>Para qué sirve el servicio</th>
+<th>Puerto WAN</th>
+<th>Destino DMZ</th>
 <th>Por qué ese puerto</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>SSH</td>
-<td>2222/TCP</td>
+<td>TCP 2222</td>
 <td>192.168.20.2:22</td>
-<td>Administrar Linux por terminal cifrada</td>
-<td>El 22 de la WAN se deja libre para pfSense y no se anuncia el puerto estándar</td>
+<td>No chocar con un SSH de gestión del propio firewall y evitar los escaneos automáticos que buscan el 22</td>
 </tr>
 <tr>
 <td>HTTP</td>
-<td>8080/TCP</td>
+<td>TCP 8080</td>
 <td>192.168.20.2:80</td>
-<td>Web (Apache)</td>
-<td>8080 es el puerto HTTP alternativo típico. El 80 de la WAN lo dejamos para pfSense</td>
-</tr>
-<tr>
-<td>SMB</td>
-<td>445/TCP</td>
-<td>192.168.20.2:445</td>
-<td>Compartir carpetas (Samba)</td>
-<td>El Explorador de Windows solo usa el 445 y no deja elegir otro puerto</td>
-</tr>
-<tr>
-<td>MySQL</td>
-<td>3306/TCP</td>
-<td>192.168.20.2:3306</td>
-<td>Base de datos MariaDB</td>
-<td>Puerto estándar, MySQL Shell lo usa por defecto</td>
+<td>El 80/443 de la WAN los usa el panel web de pfSense; el 8080 evita la colisión</td>
 </tr>
 <tr>
 <td>FTP</td>
-<td>2121/TCP</td>
+<td>TCP 2121</td>
 <td>192.168.20.2:21</td>
-<td>Transferir ficheros (vsftpd)</td>
-<td>Igual que SSH: un puerto distinto del estándar</td>
+<td>Puerto alternativo de control. FTP además abre canales de datos (20 en activo o puertos altos en pasivo): es el más problemático tras NAT</td>
 </tr>
 <tr>
-<td>SMB desde la LAN</td>
-<td>445 (interfaz LAN)</td>
+<td>SMB / Samba</td>
+<td>TCP 445</td>
 <td>192.168.20.2:445</td>
-<td>El DC entra a la carpeta con <code>\\192.168.10.1</code></td>
-<td>Port forward en la interfaz LAN</td>
+<td>Mismo puerto; acceso a recursos compartidos desde WAN y LAN</td>
+</tr>
+<tr>
+<td>MySQL / MariaDB</td>
+<td>TCP 3306</td>
+<td>192.168.20.2:3306</td>
+<td>Mismo puerto; necesita que el servidor pueda responder (regla de salida en la DMZ)</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong class="lbl">Por qué de cada decisión</strong></p>
 <ul>
-<li><strong>Puerto externo distinto del interno:</strong> se llama traducción de puertos. Permite publicar varios servicios en una sola IP y no usar los puertos estándar en la WAN.</li>
-<li><strong>Add associated filter rule:</strong> al crear el port forward, pfSense crea también la regla de firewall que deja pasar ese tráfico. Sin ella el NAT no sirve, porque el firewall lo bloquearía.</li>
-<li><strong>Lo que escucha el servidor</strong> (<code>nmap localhost</code>): 21 FTP, 22 SSH, 80 HTTP, 139 y 445 SMB, 3306 MySQL. El 139 es SMB sobre NetBIOS, el antiguo.</li>
+<li><strong>SNAT:</strong> las IPs privadas (192.168.10.x, 192.168.20.x) no se enrutan en internet. pfSense cambia la IP de origen por la IP WAN y guarda la conexión en la tabla de estados para devolver la respuesta al equipo correcto. Muchos equipos comparten una sola IP (también se llama NAT overload o PAT).</li>
+<li><strong>DNAT / port forward:</strong> cambia la IP (y el puerto) de destino. Permite publicar solo los servicios necesarios sin exponer la red entera, y usar puertos externos distintos de los internos.</li>
+<li><strong>Orden de las reglas:</strong> pfSense evalúa las reglas de cada interfaz de arriba abajo y aplica la primera que coincide. El <em>block</em> DMZ → LAN tiene que estar encima del permiso a <em>any</em>.</li>
+<li><strong>Reglas en la interfaz DMZ:</strong> las reglas se aplican en la interfaz por la que entra el tráfico. Una interfaz nueva (OPT/DMZ) no trae ninguna regla y lo bloquea todo; por eso hay que permitir la salida de la DMZ explícitamente.</li>
+<li><strong>RDP eliminado:</strong> exponer el 3389 de un equipo de la LAN en la WAN rompe la segmentación y es un objetivo habitual de ataques. En IPS.06 se resuelve con VPN.</li>
 </ul>
-<p><strong class="lbl">Configuración de los servicios en el servidor</strong></p>
+<p><strong class="lbl">Teoría que conviene saber</strong></p>
 <ul>
-<li><strong>Samba:</strong> <code>smbpasswd -a cristina</code>, porque Samba tiene sus propias contraseñas, distintas de las de Linux. La carpeta <code>/srv/compartida</code> se crea con <code>chown cristina</code>. En <code>smb.conf</code> el recurso <code>[compartida]</code> se configura con <code>browseable = yes</code>, <code>read only = no</code> y <code>valid users = cristina</code>. <code>testparm -s</code> valida la sintaxis.</li>
-<li><strong>MariaDB:</strong> por defecto solo escucha en 127.0.0.1. Con <code>bind-address = 0.0.0.0</code> en <code>50-server.cnf</code> acepta conexiones remotas. El usuario <code>'cristina'@'%'</code> puede conectar desde cualquier host (<code>%</code>). Se completa con <code>GRANT ALL PRIVILEGES</code> y <code>FLUSH PRIVILEGES</code>.</li>
-<li><strong>vsftpd:</strong> <code>anonymous_enable=YES</code> para entrar como <code>anonymous</code> (respuesta <code>230 Login successful</code>).</li>
-</ul>
-<p><strong class="lbl">Reglas de la interfaz DMZ (el orden importa)</strong></p>
-<div class="tbl"><table>
-<thead>
-<tr>
-<th>Orden</th>
-<th>Regla</th>
-<th>Acción</th>
-<th>Destino</th>
-<th>Para qué</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>BLOCK DMZ TO LAN</td>
-<td>Block</td>
-<td>LAN subnets</td>
-<td>Que la DMZ nunca llegue a la LAN</td>
-</tr>
-<tr>
-<td>2</td>
-<td>ALLOW DMZ</td>
-<td>Pass</td>
-<td>any</td>
-<td>Que la DMZ salga a internet (con SNAT)</td>
-</tr>
-</tbody>
-</table></div>
-<ul>
-<li>Sin reglas, la DMZ lo tenía todo bloqueado. Con solo <code>ALLOW DMZ</code> también llegaba a la LAN (el ping a 192.168.10.2 respondía). El bloqueo va <strong>encima</strong> porque pfSense aplica la primera regla que coincide.</li>
-<li>Deshabilitar <code>ALLOW DMZ</code> un momento sirve para demostrar que la salida a internet depende de esa regla.</li>
-</ul>
-<p><strong class="lbl">Comprobaciones:</strong> <code>ssh cristina@172.16.19.112 -p 2222</code> (sin <code>-p</code> no conecta), <code>http://172.16.19.112:8080</code> (página de Apache), <code>\\172.16.19.112</code> (carpeta compartida), <code>\connect cristina@172.16.19.112</code> y <code>SELECT USER(), @@hostname;</code>, <code>ftp</code> + <code>open 172.16.19.112 2121</code>, y desde la DMZ <code>ping 8.8.8.8</code> (sí) y <code>ping 192.168.10.2</code> (no).</p></div>
+<li><strong>SNAT</strong> modifica el origen de los paquetes salientes; <strong>DNAT</strong> modifica el destino de los paquetes entrantes.</li>
+<li><strong>Modos de Outbound NAT:</strong> Automatic, Hybrid, Manual y Disabled.</li>
+<li><strong>Seguridad en DNAT:</strong> abrir solo lo necesario, restringir los orígenes cuando se pueda, mantener actualizados los servicios expuestos y usar IPs fijas en los servidores destino.</li>
+</ul></div>
     </section>
     <section id="ips04" data-c="rosa" class="sec">
-      <div class="sec-head"><span class="port">PORT 05</span><h2>Squid Proxy Transparente</h2><span class="pcode">IPS.04</span></div>
-      <div class="doc"><p>Squid es un proxy y caché web. En modo <strong>transparente</strong> intercepta la navegación de la LAN sin configurar nada en los clientes, y con <strong>SSL Bump</strong> también puede leer el HTTPS para filtrarlo. Sirve para controlar y registrar el acceso a internet; aquí, para bloquear Amazon, Netflix y YouTube.</p>
-<p><strong class="lbl">Qué hace Squid</strong></p>
+      <div class="sec-head"><span class="port">PORT 05</span><h2>Squid proxy transparente + SSL Bump</h2><span class="pcode">IPS.04</span></div>
+      <div class="doc"><p>Squid intercepta el tráfico web de la LAN sin configurar nada en el cliente: el 80 se redirige al 3128 y el 443 al 3129. Con SSL Bump y la CA instalada en Windows se descifra el HTTPS y se bloquean netflix.com, youtube.com y amazon.com.</p>
+<p><strong class="lbl">Pasos de la práctica</strong></p>
+<ol>
+<li>En <em>System → Cert. Manager → CAs</em>, crear la CA raíz autofirmada (<strong>CA_Proxy</strong>) y una CA intermedia (<strong>CA_Firma_Proxy</strong>) firmada por la raíz, con su FQDN.</li>
+<li>Instalar el paquete squid (<em>System → Package Manager</em>). Queda instalado pero parado.</li>
+<li><em>Local Cache</em>: no se habilita en el laboratorio, porque con fibra hay ancho de banda de sobra.</li>
+<li><em>General</em>: habilitar Squid, <em>Proxy interface</em> = <strong>LAN y loopback</strong>, salida por WAN y marcar <em>Transparent HTTP Proxy</em>.</li>
+<li><em>SSL Man-in-the-Middle Filtering</em>: activarlo, elegir la CA intermedia y empezar con el modo <strong>Splice All</strong>.</li>
+<li>Logs activados con rotación de 15 días; hostname visible, idioma de las páginas de error y ocultar la versión de Squid en esas páginas.</li>
+<li><em>Firewall → NAT → Port Forward</em> en la LAN: <strong>80 → 127.0.0.1:3128</strong> y, copiando la regla, <strong>443 → 127.0.0.1:3129</strong>.</li>
+<li>En <em>Rules → LAN</em>: subir las dos reglas de redirección arriba del todo, deshabilitar la regla por defecto <em>allow LAN to any</em>, añadir una regla para DNS (53) hacia pfSense y volver a habilitar ICMP.</li>
+<li>Comprobar en <em>Squid → Real Time → Access log</em>: en Splice All se ve <code>TCP_TUNNEL/200</code> y el certificado del sitio es el original.</li>
+<li>Añadir <code>pfsense.clockwork.lan</code> y <code>clockwork.lan</code> a la whitelist de las ACL y entrar al panel por nombre, no por IP.</li>
+<li>Cambiar el modo a <strong>Splice Whitelist, Bump Otherwise</strong>.</li>
+<li>Descargar la CA de pfSense e importarla en Windows Server en <strong>Entidades de certificación raíz de confianza</strong>. El certificado de los sitios ya aparece emitido por nuestra CA.</li>
+<li>Añadir netflix.com, youtube.com y amazon.com a la blacklist de Squid y comprobar el bloqueo.</li>
+</ol>
+<p><strong class="lbl">Por qué de cada decisión</strong></p>
 <ul>
-<li><strong>Caché:</strong> guarda copias de páginas e imágenes para ahorrar ancho de banda. Funciona mejor con contenido estático; las redes sociales o el streaming apenas se benefician.</li>
-<li><strong>Filtrado y control de acceso:</strong> bloquea webs o categorías y limita el ancho de banda.</li>
-<li><strong>Registro:</strong> apunta cada petición. Se ve en <em>Real Time</em> / <em>Access log</em>.</li>
-<li><strong>Proxy normal frente a transparente:</strong> con uno normal hay que poner la IP y el puerto del proxy en cada navegador. Con el transparente, una regla de pfSense desvía el tráfico al proxy y el cliente ni se entera.</li>
-<li><strong>Limitaciones:</strong> para HTTPS hay que instalar la CA en los clientes, algunas apps (sobre todo móviles) no aceptan certificados propios, hay un tema de privacidad (se descifran contraseñas y datos) y es complejo de configurar.</li>
+<li><strong>Proxy transparente:</strong> el cliente no sabe que hay proxy; el firewall redirige el tráfico con NAT. No hay que tocar los navegadores.</li>
+<li><strong>3128 y 3129:</strong> 3128 es el puerto clásico de Squid para HTTP; 3129 es el que pfSense usa para la interceptación HTTPS/SSL. Se redirige a 127.0.0.1 porque Squid escucha en el propio pfSense (por eso se marca loopback).</li>
+<li><strong>CA intermedia:</strong> firma los certificados «falsos» que Squid genera para cada sitio, y así la clave privada de la raíz no se expone. Si se compromete la intermedia, se revoca sin tocar la raíz.</li>
+<li><strong>Instalar la CA en «raíz de confianza»:</strong> al ser autofirmada, el cliente no confía en ella. Sin instalarla, cada web HTTPS da error de certificado.</li>
+<li><strong>Splice All primero:</strong> solo lee el SNI del <em>Client Hello</em> y deja pasar la conexión cifrada (<code>TCP_TUNNEL</code>). Sirve para comprobar la redirección sin romper nada.</li>
+<li><strong>Bump Otherwise:</strong> el handshake se hace entre el cliente y el proxy (MITM). Solo así se pueden ver y filtrar las rutas y los contenidos de HTTPS.</li>
+<li><strong>Whitelist con <code>pfsense.clockwork.lan</code>:</strong> al activar Bump, el panel por IP desde la LAN deja de funcionar. Si te quedas fuera, se entra desde la WAN (anfitrión), donde no hay proxy.</li>
+<li><strong>Reglas de DNS e ICMP:</strong> al deshabilitar la regla general solo pasa lo que tiene regla. Sin la de DNS no se resuelven nombres y nada funciona; sin la de ICMP no hay ping.</li>
+<li><strong>Orden de las reglas:</strong> la redirección debe estar encima de cualquier regla que deje salir el 80/443 directamente.</li>
+<li><strong>Sin caché:</strong> el ancho de banda no es un problema y se evita servir contenido antiguo durante las pruebas.</li>
 </ul>
-<p><strong class="lbl">Certificados: por qué una CA raíz y otra intermedia</strong></p>
-<ul>
-<li><strong>CA raíz <code>CA_Proxy</code>:</strong> autofirmada, es la base de la confianza. Clave RSA de 2048 bits, SHA256, 3650 días (10 años). Common Name <code>pfsense.qian.lan</code>.</li>
-<li><strong>CA intermedia <code>CA_Proxy_Firma</code>:</strong> firmada por la raíz. Es la que usa Squid para firmar los certificados "falsos" que genera al vuelo para cada web.</li>
-<li><strong>Por qué dos:</strong> la raíz no se expone. Si comprometen la intermedia, se revoca sin tocar la raíz. Además permite crear una intermedia por servicio (proxy, VPN...). No es obligatorio, pero es buena práctica de PKI.</li>
-<li><strong>Cadena:</strong> CA raíz → firma la CA intermedia → firma los certificados que Squid presenta al cliente.</li>
-</ul>
-<p><strong class="lbl">Splice All y Bump Otherwise</strong></p>
+<p><strong class="lbl">Splice frente a Bump</strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1283,183 +1205,105 @@ nav ul li[hidden]{display:none}
 <tbody>
 <tr>
 <td>Qué hace con el HTTPS</td>
-<td>Lo deja pasar sin descifrar; solo lee el nombre del dominio (SNI) del <em>Client Hello</em></td>
-<td>Descifra todo menos los dominios de la whitelist</td>
+<td>Lo deja pasar sin descifrar; solo lee el SNI</td>
+<td>Lo descifra e inspecciona, salvo la whitelist</td>
 </tr>
 <tr>
-<td>Con quién hace el <em>handshake</em> el cliente</td>
-<td>Con la web real</td>
-<td>Con Squid (certificado firmado por nuestra CA)</td>
+<td>Handshake del cliente</td>
+<td>Directo con la web real</td>
+<td>Con Squid (MITM)</td>
 </tr>
 <tr>
 <td>Certificado que ve el navegador</td>
-<td>El de la web (por ejemplo, Microsoft)</td>
-<td>Uno emitido por <code>pfsense.qian.lan</code> (CRISTINA QIAN)</td>
+<td>El original del sitio</td>
+<td>Uno emitido por nuestra CA</td>
 </tr>
 <tr>
-<td>En el log</td>
+<td>En el Access log</td>
 <td><code>TCP_TUNNEL/200</code></td>
 <td>Las URLs completas</td>
 </tr>
 <tr>
 <td>Necesita la CA en el cliente</td>
 <td>No</td>
-<td>Sí, si no salen errores de certificado</td>
-</tr>
-<tr>
-<td>Para qué</td>
-<td>Registrar dominios sin tocar el cifrado</td>
-<td>Filtrar y analizar el contenido</td>
+<td>Sí</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong class="lbl">Teoría que conviene saber</strong></p>
 <ul>
-<li><strong>Por qué primero Splice All:</strong> para ver el funcionamiento normal (el handshake directo con la web) antes de interceptar. Luego se pasa a Bump para poder filtrar.</li>
-<li><strong>MITM (<em>man in the middle</em>):</strong> con Bump hay dos conexiones cifradas, cliente↔Squid y Squid↔web. El cliente cree que habla con la web; el servidor nunca sabe que el tráfico se ha inspeccionado.</li>
-<li><strong>Whitelist <code>pfsense.qian.lan</code> y <code>qian.lan</code>:</strong> si Squid intercepta el panel de pfSense, deja de funcionar. Por eso, después de activar Bump, se entra siempre por el nombre y nunca por la IP 192.168.10.1 (que da error). Si algo falla, se puede entrar por la WAN desde el anfitrión.</li>
-<li><strong>Instalar la CA en el cliente:</strong> se exporta <code>CA_Proxy_Firma.crt</code> y se importa en <strong>Entidades de certificación raíz de confianza</strong>. Al ser autofirmada, Windows no confía en ella si no se le dice explícitamente.</li>
-</ul>
-<p><strong class="lbl">Configuración de Squid y por qué</strong></p>
-<ul>
-<li><strong>Disable caching completely:</strong> con fibra no hace falta caché. Hay que guardar esta pestaña <strong>antes</strong> de activar Squid; si no, el servicio no arranca.</li>
-<li><strong>Proxy interface LAN + loopback:</strong> Squid escucha en la LAN y en 127.0.0.1, que es a donde apuntan las redirecciones.</li>
-<li><strong>Allow Users on Interface:</strong> permite usar el proxy a los equipos de la LAN.</li>
-<li><strong>Logs con rotación de 15 días:</strong> para comprobar el funcionamiento sin llenar el disco.</li>
-<li><strong>Ocultar la versión de Squid en las páginas de error:</strong> no dar pistas a un atacante.</li>
-<li><strong>DNS: se añade 1.1.1.1 (Cloudflare) y <em>Forwarding Mode</em> en el DNS Resolver:</strong> pfSense reenvía las consultas a 8.8.8.8, 8.8.4.4 y 1.1.1.1 en vez de resolverlas él solo desde los servidores raíz.</li>
-</ul>
-<p><strong class="lbl">Puertos y reglas de la LAN (orden de arriba abajo)</strong></p>
-<div class="tbl"><table>
-<thead>
-<tr>
-<th>Regla</th>
-<th>Qué hace</th>
-<th>Por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Anti-Lockout</td>
-<td>Siempre deja entrar al panel desde la LAN</td>
-<td>Viene por defecto, para no quedarte fuera</td>
-</tr>
-<tr>
-<td>DNS: TCP/UDP 53 → This Firewall</td>
-<td>Los clientes preguntan el DNS a pfSense</td>
-<td>Al desactivar la regla por defecto, el DNS se cortó (error en msn.com)</td>
-</tr>
-<tr>
-<td>NAT SQUID PROXY HTTP: 80 → 127.0.0.1:3128</td>
-<td>Desvía la web sin cifrar a Squid</td>
-<td>3128 es el puerto clásico de Squid</td>
-</tr>
-<tr>
-<td>NAT SQUID PROXY HTTPS: 443 → 127.0.0.1:3129</td>
-<td>Desvía el HTTPS a Squid</td>
-<td>3129 es el puerto de la intercepción SSL</td>
-</tr>
-<tr>
-<td>ICMP, LAN subnets → any</td>
-<td>Deja hacer ping</td>
-<td>El ICMP no pasa por el proxy</td>
-</tr>
-<tr>
-<td><em>Default allow LAN to any</em> (deshabilitada)</td>
-<td>Antes lo dejaba pasar todo</td>
-<td>Se deshabilita para que la web tenga que pasar sí o sí por Squid</td>
-</tr>
-</tbody>
-</table></div>
-<ul>
-<li>Las reglas de Squid se arrastran arriba, justo debajo de Anti-Lockout. Si estaban debajo de <em>Default allow</em>, el tráfico salía por esa regla y no pasaba por el proxy.</li>
-<li>La regla HTTPS se crea duplicando la HTTP (<em>Add a new NAT based on this one</em>) y cambiando 80 por 443 y 3128 por 3129.</li>
-</ul>
-<p><strong class="lbl">Bloqueo:</strong> en <em>ACLs → Blacklist</em> se pone <code>amazon</code>, <code>netflix</code> y <code>youtube</code>, uno por línea. Al entrar sale la página de Squid <em>Access Denied</em> (en español, porque cambiamos el idioma).</p>
-<p><strong class="lbl">Comprobaciones:</strong> en las reglas, <em>States</em> con tráfico. En Real Time, <code>TCP_TUNNEL</code> con Splice. El certificado de microsoft.com (emitido por Microsoft) frente al de temu.com (emitido por pfsense.qian.lan). Las tres webs bloqueadas.</p></div>
+<li><strong>Squid:</strong> proxy y caché, con funciones de caché, filtrado, control de ancho de banda y registro.</li>
+<li><strong>MITM en SSL Bump:</strong> hay dos conexiones TLS: cliente–proxy (con un certificado generado al vuelo) y proxy–servidor (con el certificado real).</li>
+<li><strong>Limitaciones:</strong> hay que distribuir la CA, algunas apps fallan (<em>certificate pinning</em>, móviles), implica privacidad y el contenido dinámico se cachea mal.</li>
+</ul></div>
     </section>
     <section id="ips05" data-c="purpura" class="sec">
-      <div class="sec-head"><span class="port">PORT 06</span><h2>SquidGuard</h2><span class="pcode">IPS.05</span></div>
-      <div class="doc"><p>SquidGuard es un complemento de Squid que bloquea webs <strong>por categorías</strong>, usando una lista negra descargada con miles de dominios ya clasificados. Así no hay que escribir las webs a mano como en IPS.04. Aquí bloquea redes sociales y acortadores de URL.</p>
-<p><strong class="lbl">Cómo funciona</strong></p>
+      <div class="sec-head"><span class="port">PORT 06</span><h2>SquidGuard (blacklists por categorías)</h2><span class="pcode">IPS.05</span></div>
+      <div class="doc"><p>SquidGuard se instala sobre el Squid transparente de IPS.04 y bloquea categorías enteras (redes sociales, acortadores) usando la blacklist de la Universidad de Toulouse. No abre ningún puerto nuevo: reutiliza 3128/3129.</p>
+<p><strong class="lbl">Pasos de la práctica</strong></p>
+<ol>
+<li>Instalar el paquete squidGuard (requiere Squid funcionando).</li>
+<li>En <em>General settings</em>: activar el servicio, marcar <em>Blacklist</em> y pegar la URL <code>https://dsi.ut-capitole.fr/blacklists/download/blacklists_for_pfsense.tar.gz</code>.</li>
+<li>En la pestaña <em>Blacklist</em>: pulsar <em>Download</em> y esperar a que termine la actualización (unas <strong>66 categorías</strong>).</li>
+<li><em>Common ACL</em>: el <em>Default access [all]</em> venía en <strong>deny</strong>; se cambia a <strong>allow</strong> para no cortar toda la navegación.</li>
+<li>En la lista de categorías, poner en deny <code>social_networks</code> (y en la entrega también <code>shortener</code>, acortadores de URL).</li>
+<li>Guardar, pulsar <em>Apply</em> y esperar a que los servicios se reinicien en segundo plano. Borrar la caché del navegador.</li>
+<li>Probar Instagram, Facebook y LinkedIn: aparecen bloqueados.</li>
+</ol>
+<p><strong class="lbl">Por qué de cada decisión</strong></p>
 <ul>
-<li><strong>Es un redirector de Squid:</strong> Squid le pasa cada URL, SquidGuard la compara con sus reglas y la deja pasar o la bloquea. Por eso depende de Squid y no funciona solo.</li>
-<li><strong>Listas negras y blancas:</strong> la negra bloquea y la blanca hace excepciones, aunque el dominio sea de una categoría bloqueada.</li>
-<li><strong>Más opciones:</strong> página de bloqueo personalizada, reglas distintas por grupo de usuarios o rango de IP (con AD o LDAP), filtrado por palabras clave y logs.</li>
-<li><strong>Componentes:</strong> la base de datos de listas, las políticas (<em>Rulesets</em>: qué hacer; <em>Targets</em>: a quién se aplica), la página de redirección y los logs.</li>
-<li><strong>Limitaciones:</strong> las listas hay que actualizarlas, configurarlo en redes grandes es complejo y con HTTPS el filtrado es más limitado.</li>
+<li><strong>SquidGuard en vez de la blacklist de Squid:</strong> mantener dominios uno a uno no escala. Una categoría trae miles de dominios ya clasificados y actualizados.</li>
+<li><strong>Default access en allow:</strong> con deny global y sin excepciones se bloquea todo el tráfico web de la LAN, incluido el acceso al panel desde la LAN. La lógica correcta es permitir por defecto y denegar categorías concretas.</li>
+<li><strong>Esperar y limpiar la caché:</strong> los cambios tardan en aplicarse porque Squid y SquidGuard se reinician en segundo plano, y el navegador puede mostrar una página guardada y hacer creer que el bloqueo no funciona.</li>
+<li><strong>Depende de IPS.04:</strong> SquidGuard solo ve lo que Squid le pasa. Para filtrar HTTPS con detalle hace falta SSL Bump y la CA instalada.</li>
 </ul>
-<p><strong class="lbl">Por qué se hizo así</strong></p>
+<p><strong class="lbl">Teoría que conviene saber</strong></p>
 <ul>
-<li><strong>Requisito previo, el Squid de IPS.04:</strong> sin proxy transparente no le llega ninguna petición a SquidGuard.</li>
-<li><strong>Blacklist de la Universidad de Toulouse</strong> (<code>blacklists.tar.gz</code>): es gratuita, se actualiza y tiene unas 69 categorías (adult, social_networks, shortener, malware, ads...).</li>
-<li><strong>Common ACL con <em>Default access [all]</em> en allow:</strong> todo lo que no está en una categoría bloqueada se permite. Si estuviera en deny, se bloquearía toda la navegación.</li>
-<li><strong>Categorías en deny: <code>blk_blacklists_social_networks</code> y <code>blk_blacklists_shortener</code>:</strong> son las que pide el enunciado. Los acortadores (bit.ly, tinyurl) se bloquean porque sirven para saltarse el filtro escondiendo la URL real.</li>
-<li><strong>Pulsar <em>Apply</em> después de cada cambio:</strong> SquidGuard no carga la configuración nueva hasta entonces.</li>
-<li><strong>Con HTTPS no sale la página de bloqueo, solo un error:</strong> SquidGuard corta la conexión cifrada y el navegador no puede mostrar una página de aviso en su lugar.</li>
-</ul>
-<p><strong class="lbl">Puertos:</strong> ninguno nuevo. Usa los de Squid (3128 y 3129).</p>
-<p><strong class="lbl">Comprobaciones:</strong> Instagram carga antes del bloqueo. Después, facebook.com e instagram.com no cargan y wikipedia.org sí. En el log de descarga sale <em>Blacklist update complete</em>.</p></div>
+<li><strong>Es un redirector de Squid:</strong> Squid le pasa cada URL y SquidGuard la compara con sus listas para permitirla, denegarla o redirigirla a una página de aviso.</li>
+<li><strong>Componentes:</strong> la base de datos de blacklists, <em>Target categories</em> (categorías propias), <em>Groups ACL</em> (políticas por IP, subred o usuario, por ejemplo con LDAP/AD), <em>Common ACL</em> (la política por defecto), la página de redirección y los logs.</li>
+<li><strong>Blacklist</strong> = lo que se bloquea; <strong>whitelist</strong> = excepciones que se permiten aunque estén en una categoría bloqueada.</li>
+<li><strong>Categorías típicas:</strong> adult, social_networks, shortener, malware, ads y games.</li>
+<li><strong>Limitaciones:</strong> hay que actualizar las listas, hay falsos positivos, no detecta sitios nuevos que no estén listados, el HTTPS requiere certificados y no funciona sin Squid.</li>
+</ul></div>
     </section>
     <section id="ips06" data-c="naranja" class="sec">
-      <div class="sec-head"><span class="port">PORT 07</span><h2>OpenVPN</h2><span class="pcode">IPS.06</span></div>
-      <div class="doc"><p>Una VPN de acceso remoto crea un túnel cifrado por internet hasta la LAN. Así, desde fuera se puede administrar el DC por RDP como si estuvieras dentro, sin publicar el 3389 en la WAN (que sería muy peligroso). Se usa OpenVPN porque viene integrado en pfSense, es gratis, va con certificados y tiene cliente para cualquier sistema.</p>
-<p><strong class="lbl">Conceptos de VPN</strong></p>
+      <div class="sec-head"><span class="port">PORT 07</span><h2>OpenVPN (acceso remoto a la LAN + RDP)</h2><span class="pcode">IPS.06</span></div>
+      <div class="doc"><p>Se monta un servidor OpenVPN de acceso remoto en UDP 1194 para que un usuario externo (<code>bob</code>) entre cifrado a la LAN y administre el Windows Server por RDP (TCP 3389) sin exponer el RDP en la WAN.</p>
+<p><strong class="lbl">Pasos de la práctica</strong></p>
+<ol>
+<li>En Windows Server (192.168.10.2), habilitar el Escritorio remoto (RDP).</li>
+<li>En <em>Cert. Manager</em>, crear una CA para OpenVPN y un certificado de servidor firmado por ella.</li>
+<li><em>VPN → OpenVPN → Servers → Add</em>: modo <strong>Remote Access (SSL/TLS + User Auth)</strong>, backend <em>Local Database</em>, protocolo UDP en IPv4, interfaz WAN y puerto <strong>1194</strong>.</li>
+<li><em>Tunnel network</em> <strong>11.1.0.0/24</strong> (el cliente recibe 11.1.1.2 en el vídeo) y <em>Local network</em> <strong>192.168.10.0/24</strong> (la LAN a la que se da acceso).</li>
+<li>Opciones del cliente: dominio <code>clockwork.lan</code>, servidor DNS <strong>192.168.10.2</strong> y forzar el <em>flush</em> DNS al conectar.</li>
+<li>Reglas de firewall: en la WAN, permitir UDP → <em>WAN address</em>:1194; en la pestaña OpenVPN, permitir el tráfico del túnel hacia la LAN.</li>
+<li>Instalar el paquete <strong>openvpn-client-export</strong>.</li>
+<li>Crear el usuario <code>bob</code> con certificado de usuario (sin añadirlo a <em>admins</em>).</li>
+<li>En <em>Client Export</em>, descargar el perfil (<code>.ovpn</code> o instalador), importarlo en OpenVPN Connect y conectar con usuario y contraseña.</li>
+<li>Con el túnel levantado, abrir <code>mstsc</code> y conectar por RDP a 192.168.10.2 / <code>dc01.clockwork.lan</code>.</li>
+</ol>
+<p><strong class="lbl">Por qué de cada decisión</strong></p>
 <ul>
-<li><strong>Qué es el túnel:</strong> el paquete original se encapsula dentro de otro y se cifra. Viaja por la red pública y al llegar se desencapsula. Garantiza confidencialidad, integridad y autenticidad.</li>
-<li><strong>Tipos de VPN:</strong> de acceso remoto (un usuario contra la red; la nuestra) y sitio a sitio (une dos redes enteras, como una oficina y una sucursal).</li>
-<li><strong>Full tunnel y split tunnel:</strong> en el full tunnel todo el tráfico, internet incluido, pasa por la VPN; es más seguro pero más lento. En el split tunnel solo pasa lo que va a la red privada. El nuestro es split, porque solo se envía 192.168.10.0/24 (<em>Local network</em>).</li>
-<li><strong>Protocolos:</strong> OpenVPN (SSL/TLS, muy configurable), IPsec (capa de red, típico sitio a sitio), L2TP (se combina con IPsec para cifrar) y WireGuard (moderno, rápido, simple).</li>
-<li><strong>Autenticación:</strong> con usuario y contraseña, certificados, claves precompartidas o MFA. El cifrado típico es AES-256.</li>
+<li><strong>VPN en vez de DNAT al 3389:</strong> el RDP expuesto a internet es uno de los servicios más atacados (fuerza bruta, vulnerabilidades). Con VPN solo llega a la LAN quien tiene certificado y contraseña, y todo viaja cifrado.</li>
+<li><strong>SSL/TLS + User Auth:</strong> doble factor: lo que se tiene (certificado) y lo que se sabe (contraseña).</li>
+<li><strong>UDP 1194:</strong> es el puerto oficial de OpenVPN. UDP da menos latencia que TCP y evita el problema de «TCP sobre TCP».</li>
+<li><strong>Tunnel network distinta:</strong> el túnel necesita su propia subred, que no se solape con la LAN, la DMZ ni la red del cliente.</li>
+<li><strong>Local network 192.168.10.0/24:</strong> es la ruta que se empuja al cliente y define qué red alcanza por el túnel (<em>split tunnel</em>).</li>
+<li><strong>DNS 192.168.10.2 + dominio + flush:</strong> el cliente resuelve los nombres de <code>clockwork.lan</code> nada más conectar, sin cachés antiguas.</li>
+<li><strong>Dos reglas:</strong> la de la WAN deja llegar la conexión al servidor VPN; la de la interfaz OpenVPN deja que el tráfico ya descifrado entre a la LAN. Si falta una, no funciona.</li>
+<li><strong><code>bob</code> sin privilegios de admin:</strong> principio de mínimo privilegio. Puede usar la VPN, pero no administrar pfSense.</li>
+<li><strong>openvpn-client-export:</strong> genera el perfil con la configuración, la CA y el certificado del usuario ya incluidos.</li>
+<li><strong>La entrega</strong> pide además un usuario de acceso <code>clockworker</code> para la VPN.</li>
 </ul>
-<p><strong class="lbl">Por qué se hizo así</strong></p>
+<p><strong class="lbl">Teoría que conviene saber</strong></p>
 <ul>
-<li><strong>CA propia <code>CA_OPENVPN</code> y certificado <code>CERT_OPENVPN</code> de tipo <em>Server Certificate</em>:</strong> el cliente comprueba que el servidor es el auténtico porque su certificado lo firma una CA en la que confía. Se hace una CA separada de la del proxy para que cada servicio tenga su propia confianza.</li>
-<li><strong>Modo <em>Remote Access (SSL/TLS + User Auth)</em>:</strong> pide dos cosas a la vez, el certificado del usuario y su usuario y contraseña (base de datos local de pfSense). Es más seguro que usar solo una.</li>
-<li><strong>Usuario <code>clockworker</code> con certificado propio (<em>Clockworker VPN</em>):</strong> el certificado lo firma <code>CA_OPENVPN</code> y va dentro del perfil <code>.ovpn</code>.</li>
-<li><strong>Clave TLS generada automáticamente:</strong> añade una capa más (<em>tls-auth/crypt</em>) para descartar paquetes que no vengan de clientes válidos.</li>
-<li><strong>Red del túnel <code>1.1.1.0/24</code>:</strong> es la red virtual de la VPN, distinta de todas las demás. El servidor es la .1 y el cliente recibe la <code>1.1.1.2</code>.</li>
-<li><strong>Local network <code>192.168.10.0/24</code>:</strong> es la ruta que se envía al cliente, la red a la que deja llegar.</li>
-<li><strong>DNS <code>192.168.10.2</code> y dominio <code>qian.lan</code> para el cliente:</strong> para que por VPN resuelva el dominio (por eso funciona <code>ping qian.lan</code>).</li>
-<li><strong>Paquete <code>openvpn-client-export</code>:</strong> genera el <code>.ovpn</code> con los certificados dentro (<em>Inline Configurations → Most Clients</em>). Ese fichero se importa en OpenVPN Connect.</li>
-<li><strong>Escritorio remoto activado en el DC y regla del Firewall de Windows para el ping:</strong> Windows no responde por defecto a pings que llegan desde otra red.</li>
-</ul>
-<p><strong class="lbl">Puertos y reglas</strong></p>
-<div class="tbl"><table>
-<thead>
-<tr>
-<th>Regla</th>
-<th>Interfaz</th>
-<th>Protocolo y puerto</th>
-<th>Para qué</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ALLOW OPENVPN 1194 UDP</td>
-<td>WAN</td>
-<td>UDP 1194, WAN subnets → WAN address, con <em>Log</em></td>
-<td>Dejar entrar las conexiones VPN a pfSense</td>
-</tr>
-<tr>
-<td>ALLOW OPENVPN ANY</td>
-<td>OpenVPN</td>
-<td>Any → any</td>
-<td>Dejar pasar lo que viene por dentro del túnel hacia la LAN</td>
-</tr>
-<tr>
-<td>(en el DC) RDP</td>
-<td>—</td>
-<td>TCP 3389</td>
-<td>Escritorio remoto, siempre por dentro del túnel</td>
-</tr>
-</tbody>
-</table></div>
-<ul>
-<li><strong>1194</strong> es el puerto oficial de OpenVPN.</li>
-<li><strong>UDP en vez de TCP:</strong> es más rápido. Además, TCP dentro de TCP da problemas de retransmisiones dobles.</li>
-<li><strong>Dos reglas:</strong> la de la WAN deja abrir el túnel y la de la pestaña OpenVPN controla qué se puede hacer una vez dentro.</li>
-</ul>
-<p><strong class="lbl">Comprobaciones:</strong> <em>Securely Connected</em> en OpenVPN Connect. <code>ipconfig</code> muestra un adaptador nuevo con la 1.1.1.2. <code>ping 192.168.10.2</code> y <code>ping qian.lan</code>. <code>mstsc</code> a 192.168.10.2 con el administrador del dominio.</p></div>
+<li><strong>VPN:</strong> túnel cifrado sobre una red pública que garantiza confidencialidad, integridad y autenticación.</li>
+<li><strong>Tipos:</strong> de acceso remoto (un usuario a una red) y sitio a sitio (red a red, sucursales).</li>
+<li><strong>Protocolos:</strong> OpenVPN (SSL/TLS, muy configurable, UDP o TCP), IPsec (capa de red, típico de sitio a sitio), WireGuard (moderno y rápido, por defecto UDP 51820) y L2TP (capa 2, se combina con IPsec).</li>
+<li><strong>Cifrado habitual:</strong> AES-256.</li>
+<li><strong>Full tunnel:</strong> todo el tráfico pasa por la VPN (más seguro, más latencia). <strong>Split tunnel:</strong> solo el tráfico hacia la red privada (menos latencia, menos protección del resto).</li>
+<li><strong>Encapsulación:</strong> el paquete original va dentro de otro paquete cifrado; en el servidor se desencapsula y se descifra.</li>
+</ul></div>
     </section>
     <section id="ips07" data-c="esmeralda" class="sec">
       <div class="sec-head"><span class="port">PORT 08</span><h2>RADIUS + OpenVPN</h2><span class="pcode">IPS.07</span></div>
@@ -1490,7 +1334,7 @@ nav ul li[hidden]{display:none}
 <li><strong>Servidor RADIUS AD en pfSense:</strong> protocolo MS-CHAPv2, IP 192.168.10.2, puertos 1812 y 1813, <em>NAS IP</em> = LAN 192.168.10.1. El NAS IP es la IP con la que pfSense se presenta a NPS; tiene que coincidir con el cliente RADIUS dado de alta.</li>
 <li><strong><em>Diagnostics → Authentication</em>:</strong> prueba alice contra RADIUS antes de montar la VPN, para separar los problemas de RADIUS de los de OpenVPN.</li>
 <li><strong>Asistente de OpenVPN:</strong> pide el tipo de autenticación (RADIUS), la CA y el certificado de servidor nuevos (<code>CA_RADIUSOPENVPN</code>, <code>CERT_RADIUSOPENVPN</code>) y crea las reglas automáticamente.</li>
-<li><strong>Puerto 1195 y túnel 1.1.2.0/24:</strong> no pueden coincidir con el servidor OpenVPN de IPS.06 (1194 y 1.1.1.0/24), porque los dos funcionan a la vez.</li>
+<li><strong>Puerto 1195 y túnel 1.1.2.0/24:</strong> no pueden coincidir con el servidor OpenVPN de IPS.06 (1194 y 11.1.0.0/24), porque los dos funcionan a la vez.</li>
 <li><strong>Exportación <em>Authentication Only (No Cert)</em>:</strong> aquí el usuario no tiene certificado propio; se autentica solo con usuario y contraseña de AD.</li>
 </ul>
 <p><strong class="lbl">Puertos</strong></p>
@@ -1886,153 +1730,161 @@ nav ul li[hidden]{display:none}
     </section>
     <section id="ev2-resumen-de-puertos-y-comparativas" data-c="fucsia" class="sec">
       <div class="sec-head"><span class="port">PORT 12</span><h2>Resumen de puertos y comparativas</h2></div>
-      <div class="doc"><p><strong class="lbl">Todos los puertos</strong></p>
+      <div class="doc"><p><strong class="lbl">Tabla maestra de puertos</strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>Puerto</th>
-<th>Protocolo</th>
-<th>Servicio</th>
-<th>Dónde</th>
 <th>Práctica</th>
+<th>Servicio</th>
+<th>Puerto / protocolo</th>
+<th>Dónde / dirección</th>
+<th>Por qué</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>SSH</td>
-<td>Servidor DMZ (tras el 2222) y SIEM</td>
-<td>03, 09</td>
+<td>01</td>
+<td>HTTPS (WebGUI de pfSense)</td>
+<td>TCP 443</td>
+<td>Regla WAN: red WAN → IP de pfSense:443</td>
+<td>Administrar pfSense desde la WAN; pfSense lo bloquea por defecto</td>
 </tr>
 <tr>
-<td>21</td>
-<td>TCP</td>
-<td>FTP (vsftpd)</td>
-<td>Servidor DMZ (tras el 2121)</td>
-<td>03</td>
+<td>01</td>
+<td>ICMP (ping)</td>
+<td>Sin puerto (protocolo IP 1)</td>
+<td>Regla WAN (y LAN en 04)</td>
+<td>Diagnóstico; bloqueado si no hay regla explícita</td>
 </tr>
 <tr>
-<td>53</td>
-<td>TCP/UDP</td>
-<td>DNS</td>
-<td>pfSense (regla de la LAN con proxy)</td>
-<td>02, 04</td>
-</tr>
-<tr>
-<td>67/68</td>
-<td>UDP</td>
-<td>DHCP (servidor/cliente)</td>
-<td>pfSense</td>
 <td>02</td>
+<td>DHCP</td>
+<td>UDP 67 (servidor) / UDP 68 (cliente)</td>
+<td>LAN y DMZ, servicio Kea</td>
+<td>Proceso DORA; reservas por MAC</td>
 </tr>
 <tr>
-<td>80</td>
-<td>TCP</td>
-<td>HTTP (Apache)</td>
-<td>Servidor DMZ; redirigido a 3128 desde la LAN</td>
-<td>03, 04</td>
+<td>02 / 04 / 06</td>
+<td>DNS</td>
+<td>UDP 53 (consultas), TCP 53 (respuestas grandes, zonas)</td>
+<td>DC 192.168.10.2 y pfSense</td>
+<td>Resolver <code>clockwork.lan</code>; en 04 hace falta regla explícita al quitar la regla general</td>
 </tr>
 <tr>
-<td>139 / 445</td>
-<td>TCP</td>
-<td>SMB antiguo / SMB (Samba)</td>
-<td>Servidor DMZ</td>
 <td>03</td>
+<td>SSH</td>
+<td>WAN TCP 2222 → DMZ TCP 22</td>
+<td>Port forward a 192.168.20.2</td>
+<td>Puerto alternativo: no choca con la gestión y reduce escaneos al 22</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>HTTPS: panel de pfSense y de Wazuh</td>
-<td>WAN de pfSense / SIEM</td>
-<td>01, WZ</td>
-</tr>
-<tr>
-<td>1194</td>
-<td>UDP</td>
-<td>OpenVPN local</td>
-<td>WAN</td>
-<td>06</td>
-</tr>
-<tr>
-<td>1195</td>
-<td>UDP</td>
-<td>OpenVPN con RADIUS</td>
-<td>WAN</td>
-<td>07</td>
-</tr>
-<tr>
-<td>1812 / 1813</td>
-<td>UDP</td>
-<td>RADIUS autenticación / accounting</td>
-<td>NPS en el DC</td>
-<td>07</td>
-</tr>
-<tr>
-<td>2121 → 21</td>
-<td>TCP</td>
-<td>FTP publicado</td>
-<td>WAN → DMZ</td>
 <td>03</td>
+<td>HTTP</td>
+<td>WAN TCP 8080 → DMZ TCP 80</td>
+<td>Port forward a 192.168.20.2</td>
+<td>El 80/443 de la WAN es del panel de pfSense</td>
 </tr>
 <tr>
-<td>2222 → 22</td>
-<td>TCP</td>
-<td>SSH publicado</td>
-<td>WAN → DMZ</td>
 <td>03</td>
+<td>FTP</td>
+<td>WAN TCP 2121 → DMZ TCP 21</td>
+<td>Port forward a 192.168.20.2</td>
+<td>21 = control; datos por el 20 (activo) o puertos altos (pasivo)</td>
 </tr>
 <tr>
-<td>3128</td>
-<td>TCP</td>
+<td>03</td>
+<td>SMB / Samba</td>
+<td>TCP 445</td>
+<td>WAN y LAN → 192.168.20.2:445</td>
+<td>Recursos compartidos</td>
+</tr>
+<tr>
+<td>03</td>
+<td>MySQL / MariaDB</td>
+<td>TCP 3306</td>
+<td>WAN → 192.168.20.2:3306</td>
+<td>Base de datos; exige regla de salida en la DMZ para responder</td>
+</tr>
+<tr>
+<td>03</td>
+<td>RDP (ejemplo eliminado)</td>
+<td>TCP 3389</td>
+<td>Port forward a WS, luego borrado</td>
+<td>Un equipo de la LAN no debe ser accesible desde la WAN</td>
+</tr>
+<tr>
+<td>04 / 05</td>
 <td>Squid HTTP</td>
-<td>pfSense (loopback)</td>
-<td>04</td>
+<td>TCP 80 → 127.0.0.1:3128</td>
+<td>Port forward en la LAN</td>
+<td>Interceptar HTTP de forma transparente</td>
 </tr>
 <tr>
-<td>3129</td>
-<td>TCP</td>
-<td>Squid HTTPS (SSL Bump)</td>
-<td>pfSense (loopback)</td>
-<td>04</td>
+<td>04 / 05</td>
+<td>Squid HTTPS (SSL)</td>
+<td>TCP 443 → 127.0.0.1:3129</td>
+<td>Port forward en la LAN</td>
+<td>Interceptar HTTPS para SSL Bump</td>
 </tr>
 <tr>
-<td>3306</td>
-<td>TCP</td>
-<td>MySQL/MariaDB</td>
-<td>WAN → DMZ</td>
-<td>03</td>
+<td>05</td>
+<td>SquidGuard</td>
+<td>Sin puerto propio</td>
+<td>Dentro de Squid (3128/3129)</td>
+<td>Es un redirector de Squid, no un servicio de red aparte</td>
 </tr>
 <tr>
-<td>3389</td>
-<td>TCP</td>
+<td>06</td>
+<td>OpenVPN</td>
+<td>UDP 1194</td>
+<td>Regla WAN → WAN address:1194 + regla en la pestaña OpenVPN</td>
+<td>Puerto oficial; UDP evita TCP sobre TCP</td>
+</tr>
+<tr>
+<td>06</td>
 <td>RDP</td>
-<td>DC, solo por la VPN</td>
-<td>06, 07</td>
+<td>TCP 3389</td>
+<td>Solo por dentro del túnel hacia 192.168.10.2</td>
+<td>Nunca expuesto en la WAN</td>
 </tr>
 <tr>
-<td>8080 → 80</td>
-<td>TCP</td>
-<td>HTTP publicado</td>
-<td>WAN → DMZ</td>
-<td>03</td>
-</tr>
-<tr>
-<td>51820</td>
-<td>UDP</td>
-<td>WireGuard</td>
+<td>07</td>
+<td>OpenVPN con RADIUS</td>
+<td>UDP 1195</td>
 <td>WAN</td>
-<td>09</td>
+<td>No choca con el 1194 de IPS.06</td>
 </tr>
 <tr>
-<td>ICMP</td>
-<td>—</td>
-<td>Ping (sin puerto)</td>
-<td>WAN y LAN</td>
-<td>01, 04</td>
+<td>07</td>
+<td>RADIUS</td>
+<td>UDP 1812 / 1813</td>
+<td>pfSense → NPS en el DC</td>
+<td>Autenticación / accounting</td>
+</tr>
+<tr>
+<td>09</td>
+<td>WireGuard</td>
+<td>UDP 51820</td>
+<td>WAN</td>
+<td>Túnel hacia la red SIEM</td>
+</tr>
+<tr>
+<td>09 / WZ</td>
+<td>SSH al SIEM</td>
+<td>TCP 22</td>
+<td>Por el túnel WireGuard</td>
+<td>Administrar el servidor Wazuh</td>
+</tr>
+<tr>
+<td>WZ</td>
+<td>Panel de Wazuh</td>
+<td>TCP 443</td>
+<td><code>https://192.168.30.2</code></td>
+<td>Dashboard con certificado autofirmado</td>
 </tr>
 </tbody>
 </table></div>
+<p>Otros puertos de teoría que pueden caer: HTTP 80, HTTPS 443, FTP datos 20, Telnet 23, SMTP 25, NetBIOS 137–139, LDAP 389, Syslog UDP 514, Kerberos 88, IPsec IKE UDP 500 y NAT-T UDP 4500. De Wazuh: 1514 (eventos de los agentes), 1515 (registro), 55000 (API) y 9200 (indexer).</p>
 <p><strong class="lbl">Comparativas que suelen preguntar</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -2068,7 +1920,7 @@ nav ul li[hidden]{display:none}
 </tr>
 <tr>
 <td>OpenVPN local y con RADIUS</td>
-<td>Local: usuarios de pfSense con certificado propio. RADIUS: usuarios de AD validados por NPS según su grupo</td>
+<td>Local: usuarios de pfSense con certificado propio (bob / clockworker). RADIUS: usuarios de AD validados por NPS según su grupo</td>
 </tr>
 <tr>
 <td>OpenVPN y WireGuard</td>
@@ -2105,16 +1957,16 @@ nav ul li[hidden]{display:none}
       <div class="sec-head"><span class="port">PORT 13</span><h2>Resumen rápido</h2></div>
       <div class="doc"><p><strong class="lbl">Tu red (base de todo)</strong></p>
 <ul>
-<li>WAN <code>172.16.19.112/22</code> (gw <code>.253</code>) · LAN <code>192.168.10.0/24</code> · DMZ <code>192.168.20.0/24</code> · SIEM <code>192.168.30.0/24</code>. pfSense es la <code>.1</code> en cada una.</li>
-<li>Servidores con IP fija por reserva DHCP: DC01 (WS2025) en <code>192.168.10.2</code>, serverdmz (Debian) en <code>192.168.20.2</code> y SIEM (Ubuntu) en <code>192.168.30.2</code>.</li>
-<li>Dominio <code>qian.lan</code>. Usuarios: <code>cristina</code>, <code>clockworker</code>, <code>alice</code>, contraseña <code>Cursos1</code>.</li>
+<li><strong>IPS.01–06:</strong> WAN <code>192.168.1.235</code> (gw <code>192.168.1.1</code>; en clase 172.16.x) · LAN <code>192.168.10.0/24</code> · DMZ <code>192.168.20.0/24</code>. pfSense es la <code>.1</code> en LAN y DMZ. Dominio <code>clockwork.lan</code>, admin propio <code>clockworker</code>.</li>
+<li>Servidores con IP fija por reserva DHCP: dc01 (WS2025) en <code>192.168.10.2</code> y Linux de la DMZ en <code>192.168.20.2</code>.</li>
+<li><strong>IPS.07–WZ.01:</strong> se añade la red SIEM <code>192.168.30.0/24</code> (Wazuh en <code>.2</code>); tu documentación usa el dominio <code>qian.lan</code>.</li>
 </ul>
 <hr />
-<p><strong class="lbl">IPS.01 – pfSense.</strong> Instalas el firewall que separa tu red de fuera. Usas <code>pfctl -d</code> para entrar al panel web por primera vez y luego creas reglas WAN para no tener que dejar el firewall apagado. Desmarcas <em>Block RFC1918/bogon</em> porque la red de clase es privada y si no te bloquearía. Creas un admin propio (<code>cristina</code>) y deshabilitas <code>admin</code>, porque es el usuario que todo el mundo conoce.</p>
-<p>Puertos: <strong>443/TCP</strong> (panel web) e <strong>ICMP</strong> (ping), los dos en la WAN.</p>
-<p><strong class="lbl">IPS.02 – LAN &amp; DMZ.</strong> Separas lo interno (LAN) de lo que se expone al exterior (DMZ). Así, si comprometen un servicio público, no llegan a la red interna. El DHCP de pfSense (Kea) reparte IPs y las reservas dejan fijas las de los servidores. WS pasa a ser DC de <code>qian.lan</code> y le añades el registro A <code>pfsense.qian.lan</code> → <code>192.168.10.1</code>.</p>
-<p>Puertos: <strong>53</strong> (DNS) y <strong>67/68 UDP</strong> (DHCP).</p>
-<p><strong class="lbl">IPS.03 – SNAT &amp; DNAT.</strong> Con DNAT (port forward) publicas los servicios de la DMZ hacia fuera. Usas puertos distintos en la WAN para no chocar con los de pfSense y para ocultar los estándar. El SNAT (NAT de salida) es lo que deja a la DMZ salir a internet. La regla <code>BLOCK DMZ TO LAN</code> va <strong>encima</strong> de <code>ALLOW DMZ</code> porque pfSense aplica la primera regla que coincide.</p>
+<p><strong class="lbl">IPS.01 – Instalación de pfSense.</strong> pfSense CE 2.7.2 (FreeBSD, Netgate) con WAN en puente y LAN en red interna, ZFS stripe. La LAN pasa a <code>192.168.10.1/24</code> para no chocar con la red del router. <code>pfctl -d</code> para entrar al panel la primera vez, regla WAN → IP de pfSense:443 y <code>pfctl -e</code>. Desmarcas <em>Block RFC1918/bogon</em> porque la WAN del lab es privada. Regla ICMP para el ping. Usuario <code>clockworker</code> en <em>admins</em> y <code>admin</code> deshabilitado.</p>
+<p>Puertos: <strong>443/TCP</strong> (panel web) e <strong>ICMP</strong>, los dos en la WAN.</p>
+<p><strong class="lbl">IPS.02 – LAN y DMZ.</strong> Tercera interfaz DMZ <code>192.168.20.1/24</code>. DHCP con <strong>Kea</strong> (ISC está obsoleto) en LAN y DMZ. Reservas por MAC fuera del pool: dc01 <code>192.168.10.2</code> y Linux <code>192.168.20.2</code>; <code>ipconfig /release</code> + <code>/renew</code>. WS pasa a DC de <code>clockwork.lan</code> y se crea el registro A <code>pfsense.clockwork.lan</code> → <code>192.168.10.1</code>. La DMZ no inicia conexiones hacia la LAN.</p>
+<p>Puertos: <strong>67/68 UDP</strong> (DHCP, DORA) y <strong>53</strong> (DNS).</p>
+<p><strong class="lbl">IPS.03 – SNAT y DNAT.</strong> El SNAT automático saca LAN y DMZ con la IP WAN <code>192.168.1.235</code>. Con DNAT (port forward + regla asociada) publicas los servicios del Linux de la DMZ. El RDP de ejemplo se borra. En la DMZ, regla de salida y el <em>block</em> DMZ → LAN <strong>encima</strong> del permiso general.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2137,19 +1989,18 @@ nav ul li[hidden]{display:none}
 </tr>
 <tr>
 <td>SMB</td>
-<td>445 → 445 (Windows solo usa el 445). También LAN → DMZ</td>
+<td>445 → 445</td>
 </tr>
 <tr>
 <td>MySQL</td>
-<td>3306 → 3306 (<code>bind-address 0.0.0.0</code>)</td>
+<td>3306 → 3306</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong class="lbl">IPS.04 – Squid proxy transparente.</strong> Interceptas la navegación de la LAN sin configurar nada en los clientes, para poder filtrarla. Creas dos CAs: <code>CA_Proxy</code> (raíz) y <code>CA_Proxy_Firma</code> (intermedia, la que usa Squid). Con <em>Splice All</em> Squid solo deja pasar el HTTPS (TCP_TUNNEL). Con <em>Splice Whitelist, Bump Otherwise</em> lo descifra, y por eso tienes que instalar la CA en el cliente como raíz de confianza. <code>pfsense.qian.lan</code> va en la whitelist para no perder el acceso al panel. Además deshabilitas <em>Default allow LAN</em> y añades reglas para DNS e ICMP. Bloqueas amazon, netflix y youtube.</p>
-<p>Puertos: <strong>80 → 3128</strong> y <strong>443 → 3129</strong>, más <strong>53</strong> TCP/UDP.</p>
-<p><strong class="lbl">IPS.05 – SquidGuard.</strong> Filtra por categorías usando una blacklist descargada (Toulouse, 69 categorías), en vez de ir web a web. Pones en deny <code>social_networks</code> y <code>shortener</code> y dejas <em>Default access</em> en allow. Con HTTPS no se ve la página de bloqueo, solo un error de conexión.</p>
-<p><strong class="lbl">IPS.06 – OpenVPN.</strong> Para acceder a la LAN desde fuera de forma cifrada y administrar el DC por RDP. Creas <code>CA_OPENVPN</code> y el certificado de servidor <code>CERT_OPENVPN</code>. El usuario <code>clockworker</code> tiene su propio certificado. El perfil <code>.ovpn</code> lo sacas con <em>openvpn-client-export</em>. Túnel <code>1.1.1.0/24</code> (el cliente recibe la <code>1.1.1.2</code>), red local <code>192.168.10.0/24</code> y DNS <code>192.168.10.2</code>.</p>
-<p>Puertos: <strong>1194/UDP</strong> en la WAN y <strong>3389</strong> (RDP).</p>
+<p><strong class="lbl">IPS.04 – Squid + SSL Bump.</strong> CA raíz <code>CA_Proxy</code> y CA intermedia <code>CA_Firma_Proxy</code>. Squid en LAN + loopback, transparente y sin caché. Redirecciones <strong>80 → 127.0.0.1:3128</strong> y <strong>443 → 127.0.0.1:3129</strong>. Deshabilitas <em>allow LAN to any</em> y añades reglas de DNS e ICMP. Primero <em>Splice All</em> (<code>TCP_TUNNEL/200</code>, certificado original); luego whitelist <code>pfsense.clockwork.lan</code> y <em>Splice Whitelist, Bump Otherwise</em>, con la CA importada en raíz de confianza. Bloqueas netflix, youtube y amazon.</p>
+<p><strong class="lbl">IPS.05 – SquidGuard.</strong> Blacklist de la Universidad de Toulouse (66 categorías). <em>Default access</em> de deny a <strong>allow</strong>, y deny en <code>social_networks</code> y <code>shortener</code>. <em>Apply</em>, esperar y borrar la caché del navegador. No abre puertos: usa 3128/3129.</p>
+<p><strong class="lbl">IPS.06 – OpenVPN.</strong> Remote Access (SSL/TLS + User Auth) en <strong>UDP 1194</strong>. Túnel <code>11.1.0.0/24</code>, red local <code>192.168.10.0/24</code> (split tunnel), DNS <code>192.168.10.2</code> con dominio y flush. Dos reglas: WAN → 1194 y pestaña OpenVPN → LAN. Usuario <code>bob</code> sin admin, perfil con <em>openvpn-client-export</em> y RDP por el túnel a <code>dc01.clockwork.lan</code>.</p>
+<p>Puertos: <strong>1194/UDP</strong> en la WAN y <strong>3389</strong> (RDP) solo por el túnel.</p>
 <p><strong class="lbl">IPS.07 – RADIUS + OpenVPN.</strong> La VPN valida a los usuarios contra Active Directory, así no tienes que crear usuarios locales en pfSense. Solo entra quien está en el grupo <strong>VPNUsers</strong>. NPS hace de servidor RADIUS y pfSense es su cliente. El secreto compartido es <code>Cursos123456</code> y el método MS-CHAPv2. Usuario de prueba <code>alice</code>. En el visor de eventos, el <strong>6272</strong> es acceso concedido y el <strong>6273</strong> acceso denegado (bob). Túnel <code>1.1.2.0/24</code>.</p>
 <p>Puertos: <strong>1195/UDP</strong> (para no chocar con el 1194), <strong>1812</strong> (autenticación) y <strong>1813</strong> (accounting) RADIUS.</p>
 <p><strong class="lbl">IPS.08 – Suricata.</strong> Es un IDS: analiza el tráfico y genera alertas cuando detecta ataques. Desactivas el offloading de la tarjeta porque si no Suricata no ve bien los paquetes. Lo activas en la WAN y en la LAN con reglas propias (<code>sid</code> ≥ 100000) para ping, 8080, 2222, 3306, escaneo Nmap (<code>flags:S</code>) y LAN → DMZ. Sumas las reglas ETOpen y Snort (con Oinkcode) que se actualizan cada 12 h, y Service Watchdog, que reinicia Suricata si se cae.</p>
@@ -2166,7 +2017,7 @@ nav ul li[hidden]{display:none}
 <a class="top" id="top" href="#">↑ cd ~</a>
 
 <script>
-var QUIZZES={"ev1": {"data": {"t1": [{"p": "LP.01", "q": "¿Qué ventaja aporta DDNS frente a un DNS estático?", "a": "El DHCP actualiza solo el registro DNS de cada equipo cada vez que le da una IP", "w": ["Asigna IPs fijas a todos los equipos", "Cifra las consultas DNS", "Sustituye al servidor DHCP"], "e": "Sin DDNS habría que cambiar los registros a mano cada vez que cambiara una IP. Con DDNS, el equipo siempre se encuentra por su nombre."}, {"p": "LP.01", "q": "¿Para qué sirve la clave TSIG en la práctica?", "a": "Para que BIND9 sepa que las actualizaciones dinámicas vienen de nuestro DHCP y no de un tercero", "w": ["Para cifrar las concesiones DHCP", "Para que los clientes Windows se unan al dominio", "Para firmar la zona con DNSSEC"], "e": "BIND9 y el DHCP comparten la misma clave; funciona como una contraseña compartida entre los dos servicios."}, {"p": "LP.01", "q": "¿Qué comando genera la clave TSIG DDNS_UPDATE?", "a": "ddns-confgen -k DDNS_UPDATE", "w": ["named-checkzone -k DDNS_UPDATE", "dhcpd -t DDNS_UPDATE", "rndc-confgen -a"], "e": "ddns-confgen devuelve el bloque key con el algoritmo y el secreto, que se guarda en ddns.key."}, {"p": "LP.01", "q": "¿Qué algoritmo usa la clave TSIG generada?", "a": "HMAC-SHA256", "w": ["AES-256", "RSA 2048", "MD5"], "e": "El bloque queda como key \"DDNS_UPDATE\" { algorithm hmac-sha256; secret \"...\"; };"}, {"p": "LP.01", "q": "¿Por qué se copia ddns.key a /etc/bind/ y también a /etc/dhcp/?", "a": "Porque los dos servicios necesitan exactamente la misma clave", "w": ["Para tener una copia de seguridad", "Porque BIND9 lee la clave de /etc/dhcp/", "Porque el DHCP genera la zona inversa"], "e": "Si las claves no coinciden, BIND9 rechaza las actualizaciones del DHCP."}, {"p": "LP.01", "q": "¿Qué permisos se dan a los ficheros ddns.key?", "a": "640: lee y escribe el propietario, lee el grupo y nadie más", "w": ["777: todos pueden leer y escribir", "600: solo el propietario", "644: todos pueden leerla"], "e": "La copia de BIND es root:bind (el grupo bind ejecuta named) y la del DHCP root:root."}, {"p": "LP.01", "q": "¿En qué fichero se declaran las zonas propias de BIND9?", "a": "/etc/bind/named.conf.local", "w": ["/etc/bind/named.conf.options", "/etc/dhcp/dhcpd.conf", "/etc/bind/db.empty"], "e": "named.conf.options tiene la configuración global; las zonas propias van en named.conf.local."}, {"p": "LP.01", "q": "¿Qué hace allow-update { key DDNS_UPDATE; } en las zonas?", "a": "Solo deja modificar la zona a quien tenga la clave DDNS_UPDATE", "w": ["Permite que cualquier equipo actualice la zona", "Envía notificaciones a servidores secundarios", "Bloquea todas las actualizaciones"], "e": "Así solo nuestro DHCP, que conoce la clave, puede añadir o cambiar registros."}, {"p": "LP.01", "q": "¿Cómo se llama la zona inversa de la red 172.16.0.0/16?", "a": "16.172.in-addr.arpa", "w": ["172.16.in-addr.arpa", "0.0.16.172.in-addr.arpa", "qian.local.arpa"], "e": "En la zona inversa los octetos de la red se escriben al revés, seguidos de in-addr.arpa."}, {"p": "LP.01", "q": "¿Qué registro de la zona inversa asocia 172.16.1.1 con server.qian.local?", "a": "PTR", "w": ["A", "MX", "CNAME"], "e": "PTR traduce IP → nombre. En la zona directa, el registro A hace lo contrario."}, {"p": "LP.01", "q": "¿Qué plantilla de BIND9 se copió para crear los ficheros de zona?", "a": "/etc/bind/db.empty", "w": ["/etc/bind/db.local", "/etc/bind/named.conf.default-zones", "/etc/bind/zones/db.template"], "e": "Se copia a /etc/bind/zones/db.qian.local y db.172.16, y luego se ajustan el SOA, el NS y los registros."}, {"p": "LP.01", "q": "¿Para qué se usa named-checkzone?", "a": "Para validar la sintaxis de una zona antes de ponerla en marcha", "w": ["Para reiniciar BIND9", "Para crear la zona inversa automáticamente", "Para ver las concesiones del DHCP"], "e": "Si todo está bien, devuelve OK."}, {"p": "LP.01", "q": "¿Por qué se crean enlaces simbólicos de las zonas en /var/cache/bind?", "a": "Porque BIND9 escribe allí las actualizaciones dinámicas, donde named tiene permiso de escritura", "w": ["Para hacer una copia de seguridad de las zonas", "Porque /etc/bind/zones se borra al reiniciar", "Para que el DHCP pueda leer las zonas"], "e": "named no escribe directamente en /etc/bind/zones; por eso se enlazan los ficheros con ln -s."}, {"p": "LP.01", "q": "¿Qué valor de ddns-update-style se usó en dhcpd.conf?", "a": "interim", "w": ["none", "ad-hoc", "static"], "e": "interim activa las actualizaciones dinámicas del DNS desde el DHCP."}, {"p": "LP.01", "q": "¿Qué indica ignore client-updates?", "a": "Que las actualizaciones del DNS las hace el servidor DHCP, no el cliente", "w": ["Que el cliente no recibe la IP", "Que se ignoran las concesiones estáticas", "Que el DHCP no responde a Windows"], "e": "El servidor controla el registro DNS de todos los equipos."}, {"p": "LP.01", "q": "¿Qué tiempos de concesión se configuraron?", "a": "600 s por defecto y 7200 s como máximo", "w": ["7200 s por defecto y 600 s como máximo", "1 hora y 1 día", "86400 s en los dos"], "e": "default-lease-time 600 y max-lease-time 7200."}, {"p": "LP.01", "q": "¿Qué hace la directiva authoritative en dhcpd.conf?", "a": "Hace que el servidor responda con autoridad sobre esta red", "w": ["Activa la zona inversa", "Limita el DHCP a la interfaz interna", "Obliga a usar la clave TSIG"], "e": "El servidor se declara el DHCP oficial de la red."}, {"p": "LP.01", "q": "¿Qué rango de IPs reparte el DHCP?", "a": "172.16.1.50 – 172.16.1.60", "w": ["172.16.1.1 – 172.16.1.50", "172.16.0.10 – 172.16.0.50", "192.168.10.10 – 192.168.10.50"], "e": "Dentro de la subred 172.16.0.0/255.255.0.0, con puerta de enlace 172.16.1.1."}, {"p": "LP.01", "q": "¿Para qué se pone INTERFACESv4=\"enp0s8\" en /etc/default/isc-dhcp-server?", "a": "Para que el DHCP solo atienda en la red interna y nunca en la interfaz de internet", "w": ["Para que el servidor reciba IP por DHCP", "Para activar el DDNS", "Para que enp0s8 salga a internet"], "e": "enp0s3 es la interfaz de NAT hacia internet; repartir IPs por ahí causaría problemas."}, {"p": "LP.01", "q": "¿Qué comando comprueba la sintaxis del DHCP antes de arrancarlo?", "a": "dhcpd -t", "w": ["named-checkzone", "systemctl test isc-dhcp-server", "dhclient -v"], "e": "Evita que un error de sintaxis impida arrancar el servicio."}, {"p": "LP.01", "q": "¿Qué IP fija tiene la interfaz interna del servidor?", "a": "172.16.1.1/16", "w": ["172.16.1.50/16", "192.168.1.1/24", "Ninguna, la recibe por DHCP"], "e": "Es la puerta de enlace, el DNS y el DHCP de toda la red interna; se configura en Netplan."}, {"p": "LP.01", "q": "¿Qué prueba demuestra que el DDNS registró al cliente Windows?", "a": "host W101 desde UD101 resuelve a la IP que le dio el DHCP", "w": ["ipconfig en W101 muestra una IP", "systemctl status bind9 está active", "named-checkzone devuelve OK"], "e": "El nombre W101 aparece en el DNS sin haberlo escrito nadie a mano. Al final, ping por nombre en los dos sentidos."}, {"p": "LP.02", "q": "¿Qué hace el SNAT?", "a": "Cambia la IP de origen de los paquetes que salen de la red privada por la IP pública del servidor", "w": ["Cambia la IP de destino de los paquetes que entran", "Asigna IPs a los clientes", "Resuelve nombres de dominio externos"], "e": "Así varios equipos comparten una IP pública; cuando vuelve la respuesta, se hace la traducción inversa."}, {"p": "LP.02", "q": "¿Qué diferencia hay entre masquerade y un SNAT normal?", "a": "masquerade toma automáticamente la IP que tenga en cada momento la interfaz de salida", "w": ["masquerade solo funciona con IPv6", "masquerade cambia la IP de destino", "No hay diferencia, son comandos distintos para lo mismo"], "e": "Por eso viene bien cuando esa IP puede cambiar, como enp0s3, que la recibe por DHCP."}, {"p": "LP.02", "q": "¿Qué framework sustituye a iptables en el kernel de Linux?", "a": "nftables", "w": ["ufw", "firewalld", "netplan"], "e": "Su herramienta de línea de comandos es nft."}, {"p": "LP.02", "q": "¿Cuál es la jerarquía de nftables?", "a": "Las reglas van dentro de cadenas y las cadenas dentro de tablas", "w": ["Las tablas van dentro de cadenas", "Las reglas van directamente en el kernel", "Las cadenas van dentro de reglas"], "e": "Primero se crea la tabla nat, luego la cadena postrouting y por último la regla."}, {"p": "LP.02", "q": "¿Qué valor tiene ip_forward por defecto en Ubuntu Server?", "a": "0, el reenvío está desactivado", "w": ["1, el reenvío está activado", "2, solo para IPv6", "No existe hasta instalar nftables"], "e": "Un equipo normal no necesita encaminar tráfico ajeno; un gateway sí."}, {"p": "LP.02", "q": "echo 1 > /proc/sys/net/ipv4/ip_forward activa el reenvío. ¿Cuál es su limitación?", "a": "No sobrevive a un reinicio", "w": ["Solo funciona para IPv6", "Desactiva el DNS", "Necesita reiniciar el servidor para aplicarse"], "e": "Para que sea permanente se pone net.ipv4.ip_forward=1 en /etc/sysctl.conf."}, {"p": "LP.02", "q": "¿Dónde se deja permanente el reenvío de paquetes?", "a": "En /etc/sysctl.conf con net.ipv4.ip_forward=1", "w": ["En /etc/nftables.conf", "En /etc/netplan/00-installer-config.yaml", "En /etc/default/isc-dhcp-server"], "e": "sysctl aplica ese valor en cada arranque."}, {"p": "LP.02", "q": "¿Qué comando crea la tabla para la traducción de direcciones?", "a": "nft add table nat", "w": ["nft create nat", "nft add chain nat", "iptables -t nat -A"], "e": "Se comprueba con nft list tables y se borra con nft delete table nat."}, {"p": "LP.02", "q": "¿En qué hook se engancha la cadena del SNAT?", "a": "postrouting", "w": ["prerouting", "input", "forward"], "e": "Es el punto justo antes de que el paquete salga por la interfaz, después de decidir el enrutamiento: el sitio correcto para cambiar la IP de origen."}, {"p": "LP.02", "q": "¿Qué prioridad se dio a la cadena postrouting?", "a": "100", "w": ["0", "-100", "1"], "e": "nft add chain nat postrouting { type nat hook postrouting priority 100 \\; }"}, {"p": "LP.02", "q": "En la regla de SNAT, ¿qué indica oifname \"enp0s3\"?", "a": "Que solo se enmascara lo que sale por la interfaz de internet", "w": ["Que solo se enmascara lo que entra por la red interna", "La interfaz donde escucha el DHCP", "La interfaz donde escucha el DNS"], "e": "Junto con ip saddr 172.16.0.0/16: lo que viene de la red interna y sale hacia internet."}, {"p": "LP.02", "q": "¿Para qué sirve counter en la regla masquerade?", "a": "Cuenta paquetes y bytes para comprobar que la regla se aplica", "w": ["Limita el número de conexiones", "Cuenta los clientes DHCP", "Registra el tráfico en un log"], "e": "El contador se ve con nft list table nat."}, {"p": "LP.02", "q": "Los clientes ya tenían internet, pero nslookup google.es daba SERVFAIL. ¿Por qué?", "a": "BIND9 era autoritativo solo para qian.local y no sabía resolver dominios de fuera", "w": ["Porque el SNAT bloqueaba el puerto 53", "Porque el DHCP no daba DNS", "Porque faltaba la clave TSIG"], "e": "No tenía forwarders configurados, así que no podía reenviar las consultas que no conocía."}, {"p": "LP.02", "q": "¿Cómo se arregló el SERVFAIL?", "a": "Con forwarders 8.8.8.8 y 1.1.1.1 en named.conf.options", "w": ["Añadiendo google.es a la zona qian.local", "Desactivando nftables", "Cambiando el DNS de los clientes a 127.0.0.1"], "e": "Lo que BIND9 no gestiona, lo reenvía a los DNS públicos de Google y Cloudflare."}, {"p": "LP.02", "q": "¿Qué problema tienen las reglas creadas con nft add?", "a": "Solo existen en memoria y se pierden al reiniciar", "w": ["No se aplican hasta reiniciar", "Solo funcionan con IPv6", "Borran las reglas anteriores"], "e": "Hay que volcarlas al fichero que carga el servicio nftables al arrancar."}, {"p": "LP.02", "q": "¿Qué comando guarda las reglas de forma persistente?", "a": "nft list ruleset > /etc/nftables.conf", "w": ["nft save nat", "nft list tables > /etc/sysctl.conf", "systemctl save nftables"], "e": "Sustituye la tabla inet filter de ejemplo que trae el fichero por defecto por la configuración real."}, {"p": "LP.02", "q": "¿Qué hace nft list ruleset?", "a": "Muestra todo lo cargado en el kernel: tablas, cadenas y reglas", "w": ["Muestra solo la tabla nat", "Borra todas las reglas", "Muestra las IPs de los clientes"], "e": "Equivale a listar todas las tablas a la vez."}, {"p": "LP.02", "q": "¿Qué falta para que las reglas se carguen solas en cada arranque?", "a": "systemctl enable nftables", "w": ["systemctl enable bind9", "netplan apply", "echo 1 > ip_forward"], "e": "El servicio nftables lee /etc/nftables.conf al arrancar."}], "t2": [{"p": "LP.03", "q": "¿Qué papel tiene Postfix en la práctica?", "a": "Es el MTA: envía y recibe el correo por SMTP", "w": ["Da acceso a los buzones por IMAP", "Es el webmail", "Es el cliente de escritorio"], "e": "Dovecot da el acceso a los buzones, Roundcube es el webmail y Thunderbird el cliente de escritorio."}, {"p": "LP.03", "q": "¿Qué tipo de configuración se eligió al instalar Postfix?", "a": "Sitio de Internet", "w": ["Solo local", "Sin configuración", "Satélite"], "e": "El correo se envía y recibe directamente por SMTP. El System mail name es qian.local."}, {"p": "LP.03", "q": "¿Dónde queda guardado el nombre del dominio de correo?", "a": "/etc/mailname", "w": ["/etc/hostname", "/etc/postfix/master.cf", "/etc/dovecot/dovecot.conf"], "e": "Si se cambia, hay que reiniciar Postfix."}, {"p": "LP.03", "q": "¿Por qué se añade 172.16.0.0/16 a mynetworks en main.cf?", "a": "Para que Postfix confíe en los clientes de la red local y les deje hacer relay", "w": ["Para que Postfix escuche en IPv6", "Para bloquear la red interna", "Para que Dovecot use Maildir"], "e": "Sin eso, Postfix no dejaría enviar correo a los equipos de la red."}, {"p": "LP.03", "q": "¿Para qué se descomenta auth_allow_cleartext = yes en 10-auth.conf?", "a": "Para permitir autenticarse en texto plano dentro de la red local", "w": ["Para obligar a usar TLS", "Para desactivar la autenticación", "Para usar el formato Maildir"], "e": "Es necesario para Roundcube y Thunderbird sin cifrado."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre mbox y Maildir?", "a": "mbox guarda todo el buzón en un fichero; Maildir guarda cada correo en un fichero aparte", "w": ["mbox es para IMAP y Maildir para POP3", "Maildir cifra los correos", "No hay diferencia"], "e": "Se pasa a mail_driver = maildir y mail_path = ~/Maildir. Los correos nuevos quedan en ~/Maildir/new/."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre POP3 e IMAP?", "a": "POP3 descarga el correo al cliente; IMAP lo deja en el servidor y sincroniza todos los clientes", "w": ["POP3 envía correo e IMAP lo recibe", "IMAP es más antiguo que POP3", "POP3 es cifrado e IMAP no"], "e": "Por eso lo que se ve en Roundcube también aparece en Thunderbird."}, {"p": "LP.03", "q": "¿Qué indica el registro MX de la zona qian.local?", "a": "Qué servidor recibe el correo del dominio", "w": ["El alias del webmail", "La IP del cliente Thunderbird", "El servidor DHCP"], "e": "Apunta a server.qian.local. Se comprueba con dig -t MX qian.local."}, {"p": "LP.03", "q": "¿Qué alias (CNAME) se crearon en la zona DNS?", "a": "pop3, imap, mail y smtp", "w": ["www, ftp y ns1", "correo y web", "mx1 y mx2"], "e": "Todos apuntan a server.qian.local. Gracias a ellos Thunderbird detecta solo los servidores."}, {"p": "LP.03", "q": "¿Por qué se instaló MySQL para Roundcube?", "a": "Roundcube necesita una base de datos para guardar su configuración", "w": ["Para guardar los correos", "Porque Postfix lo necesita", "Para el DNS"], "e": "El asistente de dbconfig-common crea la base de datos automáticamente."}, {"p": "LP.03", "q": "En round.conf, ¿para qué sirve el bloque <Directory /var/lib/roundcube> con Require all granted?", "a": "Para dar permiso de acceso al directorio y evitar el error 403", "w": ["Para activar HTTPS", "Para cambiar el puerto a 8080", "Para limitar el acceso a la red local"], "e": "El virtual host tiene ServerName correo.qian.local y DocumentRoot /var/lib/roundcube, y se activa con a2ensite."}, {"p": "LP.03", "q": "¿Qué valores se ponen en config.inc.php de Roundcube?", "a": "imap_host = 'localhost:143' y smtp_host = 'localhost:25'", "w": ["imap_host = 'localhost:110' y smtp_host = 'localhost:587'", "imap_host = '172.16.1.50' y smtp_host = '172.16.1.60'", "imap_host = 'mail.qian.local:993' y smtp_host = 'mail.qian.local:465'"], "e": "Roundcube corre en el mismo servidor que Dovecot y Postfix, así que apunta a localhost."}, {"p": "LP.04", "q": "¿Qué protocolo usa Ejabberd?", "a": "XMPP (Jabber)", "w": ["SIP", "IRC", "SMTP"], "e": "Es un protocolo abierto de mensajería instantánea."}, {"p": "LP.04", "q": "¿Cómo se instaló Ejabberd 23.01?", "a": "Descargando el .deb oficial de GitHub con wget e instalándolo con dpkg -i", "w": ["Con apt install ejabberd desde los repositorios de Ubuntu", "Con pip install ejabberd", "Compilándolo desde el código fuente"], "e": "wget del release 23.01 de processone/ejabberd y dpkg -i ejabberd*.deb."}, {"p": "LP.04", "q": "¿Dónde está el fichero principal de configuración de Ejabberd?", "a": "/opt/ejabberd/conf/ejabberd.yml", "w": ["/etc/ejabberd/ejabberd.conf", "/etc/default/ejabberd", "/var/lib/ejabberd/config.yml"], "e": "Ahí se configuran mod_muc y la acl del administrador."}, {"p": "LP.04", "q": "¿Para qué sirve mod_muc con host: muc.qian.local?", "a": "Para gestionar las salas de chat multiusuario en ese subdominio", "w": ["Para el panel web de administración", "Para cifrar los mensajes", "Para registrar usuarios"], "e": "MUC = multi-user chat (salas de conferencia)."}, {"p": "LP.04", "q": "¿Qué se define en el bloque acl de ejabberd.yml?", "a": "Al usuario admin como administrador del servidor", "w": ["La lista de puertos abiertos", "Los amigos de cada usuario", "La contraseña de todos los usuarios"], "e": "admin: user: \"admin\" le da privilegios de administración."}, {"p": "LP.04", "q": "¿Qué hace ejabberdctl register admin qian.local Cursos1?", "a": "Crea el usuario admin@qian.local con esa contraseña", "w": ["Reinicia el servidor", "Borra el usuario admin", "Muestra los usuarios conectados"], "e": "Sin ese usuario no se podría entrar al panel web."}, {"p": "LP.04", "q": "¿En qué puerto está el panel Ejabberd Web Admin?", "a": "5280", "w": ["5222", "8000", "1935"], "e": "Se entra en http://172.16.1.1:5280/admin."}, {"p": "LP.04", "q": "¿Qué puerto usan los clientes XMPP como Pidgin?", "a": "5222", "w": ["5280", "25", "143"], "e": "Se indica en la pestaña Avanzadas de la cuenta."}, {"p": "LP.04", "q": "¿Por qué en Pidgin se puso el servidor 172.16.1.1 en Avanzadas?", "a": "Porque el cliente Windows no resolvía el dominio por DNS", "w": ["Porque Pidgin no admite nombres", "Para usar el puerto 5280", "Para conectarse al panel web"], "e": "Sin eso, Pidgin no encontraba el servidor de qian.local."}, {"p": "LP.04", "q": "¿Qué hay que hacer para que cristina y daniel se vean conectados en Pidgin?", "a": "Añadirse como amigos y que el otro autorice la solicitud, en los dos sentidos", "w": ["Nada, se ven automáticamente", "Crear una sala con mod_muc", "Reiniciar Ejabberd"], "e": "Amigos → Añadir un amigo con el JID del otro usuario (daniel@qian.local)."}, {"p": "LP.05", "q": "¿Qué hace Icecast2?", "a": "Recibe una fuente de audio y la reparte en streaming a todos los oyentes", "w": ["Descarga canciones de YouTube", "Convierte el audio a Ogg", "Reproduce el audio en el servidor"], "e": "La fuente aquí es ffmpeg; los oyentes, el navegador, VLC o Audacious."}, {"p": "LP.05", "q": "¿En qué puerto escucha Icecast2 en la práctica?", "a": "8000", "w": ["1935", "8080", "5222"], "e": "Se configura en el bloque <listen-socket> de icecast.xml, junto con la dirección 172.16.1.1."}, {"p": "LP.05", "q": "¿Por qué se pone ENABLE=true en /etc/default/icecast2?", "a": "Porque en Ubuntu el servicio viene deshabilitado por defecto", "w": ["Para activar el modo administrador", "Para abrir el puerto en el firewall", "Para habilitar el formato Ogg"], "e": "Después se arranca con systemctl enable --now icecast2."}, {"p": "LP.05", "q": "¿Qué hace systemctl enable --now icecast2?", "a": "Lo habilita en el arranque y lo inicia en el mismo comando", "w": ["Solo lo inicia una vez", "Solo lo habilita para el próximo arranque", "Lo reinicia"], "e": "--now une enable y start."}, {"p": "LP.05", "q": "¿Qué contraseñas se configuran en icecast.xml?", "a": "Las de fuente (source), relay y administrador", "w": ["Las de los oyentes", "La del usuario root", "La de yt-dlp"], "e": "La de fuente es la que usa ffmpeg para emitir."}, {"p": "LP.05", "q": "¿Qué hace la opción -x de yt-dlp?", "a": "Extrae solo el audio del vídeo", "w": ["Descarga en máxima calidad de vídeo", "Borra el fichero original", "Emite el audio al servidor"], "e": "Con --audio-format vorbis se convierte a Ogg Vorbis y se genera cancion.ogg."}, {"p": "LP.05", "q": "En ffmpeg, ¿qué hace la opción -re?", "a": "Lee el fichero a su velocidad real, como una emisión en directo", "w": ["Recodifica el audio", "Repite el fichero en bucle", "Reduce la calidad"], "e": "Sin -re, ffmpeg enviaría el fichero entero lo más rápido posible."}, {"p": "LP.05", "q": "En icecast://source:Cursos1@172.16.1.1:8000/stream.ogg, ¿qué es /stream.ogg?", "a": "El mountpoint: la ruta del stream dentro del servidor", "w": ["El nombre del fichero en el disco del cliente", "El usuario de Icecast", "El puerto"], "e": "Los clientes lo escuchan en http://172.16.1.1:8000/stream.ogg."}, {"p": "LP.05", "q": "¿Dónde se ve en el navegador el mountpoint disponible?", "a": "En http://172.16.1.1:8000/status.xsl", "w": ["En http://172.16.1.1:5280/admin", "En http://172.16.1.1/roundcube", "En rtmp://172.16.1.1/live/stream"], "e": "Desde esa página se puede escuchar el stream con el reproductor integrado."}, {"p": "LP.06", "q": "¿Qué protocolo y puerto usa el servidor de vídeo?", "a": "RTMP en el puerto 1935", "w": ["HTTP en el puerto 8000", "XMPP en el puerto 5222", "RTMP en el puerto 8080"], "e": "Los clientes se conectan a rtmp://172.16.1.1/live/stream."}, {"p": "LP.06", "q": "¿Qué paquete añade a NGINX la función de streaming RTMP?", "a": "libnginx-mod-rtmp", "w": ["icecast2", "nginx-extras-video", "ffmpeg"], "e": "Se instala con apt install nginx libnginx-mod-rtmp."}, {"p": "LP.06", "q": "¿Dónde va el bloque rtmp en nginx.conf?", "a": "Al final del fichero, fuera del bloque http", "w": ["Dentro del bloque http", "En sites-available/default", "En /etc/default/nginx"], "e": "rtmp { server { listen 1935; application live { live on; } } }. Es un servicio distinto de la web."}, {"p": "LP.06", "q": "¿Qué comando comprueba la sintaxis de NGINX antes de reiniciarlo?", "a": "nginx -t", "w": ["nginx -V", "systemctl check nginx", "named-checkzone"], "e": "Responde syntax is ok / test is successful."}, {"p": "LP.06", "q": "¿Por qué se movió el sitio web por defecto de NGINX al puerto 8080?", "a": "Para evitar conflictos con el puerto 80", "w": ["Porque RTMP usa el 80", "Porque Icecast usa el 8080", "Porque VLC solo lee el 8080"], "e": "Se cambia en /etc/nginx/sites-available/default."}, {"p": "LP.06", "q": "En rtmp://172.16.1.1/live/stream, ¿qué es live?", "a": "La aplicación definida en nginx.conf donde se publica el directo", "w": ["El nombre del fichero de vídeo", "El usuario de NGINX", "El códec de vídeo"], "e": "La URL es rtmp://IP/aplicación/nombre_del_stream."}, {"p": "LP.06", "q": "¿Por qué yt-dlp descarga el vídeo en avc1 (H.264) y el audio en mp4a (AAC)?", "a": "Porque son códecs que admite FLV/RTMP y así se puede emitir sin recodificar", "w": ["Porque son los únicos que tiene YouTube", "Porque Icecast solo admite esos", "Porque así ocupa menos que en Ogg"], "e": "Con -c copy, ffmpeg envía el vídeo tal cual, sin volver a codificarlo."}, {"p": "LP.06", "q": "¿Qué hace -f flv en ffmpeg -re -i laquinta.mp4 -c copy -f flv rtmp://...?", "a": "Empaqueta la salida en formato FLV, el que se usa para enviar por RTMP", "w": ["Convierte el vídeo a Flash para el navegador", "Baja la calidad del vídeo", "Guarda una copia en el servidor"], "e": "-re envía al ritmo real y -c copy no recodifica."}, {"p": "LP.06", "q": "¿Qué se comprobó al conectar a la vez Ubuntu Desktop y Windows 11 a la misma URL?", "a": "Que el servidor admite varios clientes simultáneos", "w": ["Que RTMP solo admite un cliente", "Que hace falta un stream por cliente", "Que Windows no reproduce RTMP"], "e": "NGINX-RTMP reparte el mismo directo a todos los clientes conectados."}]}, "names": {"t1": "Semana 1 · LP.01 – LP.02", "t2": "Semana 2 · LP.03 – LP.06"}, "pfx": "srv_"}, "ev2": {"data": {"t1": [{"p": "IPS.01", "q": "¿En qué sistema operativo está basado pfSense?", "a": "FreeBSD", "w": ["Debian", "OpenBSD", "Windows Server Core"], "e": "pfSense es software libre basado en FreeBSD; por eso en VirtualBox se elige el tipo FreeBSD (64-bit)."}, {"p": "IPS.01", "q": "¿Qué hace el comando pfctl -d en la consola de pfSense?", "a": "Desactiva el firewall temporalmente", "w": ["Borra todas las reglas de la WAN", "Reinicia el servicio DHCP", "Activa el modo de depuración del panel"], "e": "Por defecto pfSense bloquea todo lo que entra por la WAN, incluido el panel. pfctl -d lo desactiva un momento para entrar la primera vez; pfctl -e lo vuelve a activar."}, {"p": "IPS.01", "q": "¿Por qué se desmarca «Block RFC1918» en la interfaz WAN?", "a": "Porque la red de clase (172.16.x) es privada y pfSense bloquearía a todo el aula", "w": ["Porque RFC1918 son redes públicas que no se deben bloquear", "Porque esa opción impide el acceso por SSH", "Porque esa opción desactiva el DNS de pfSense"], "e": "RFC1918 son las redes privadas (10.x, 172.16–31.x, 192.168.x). La WAN está en la red de clase 172.16.x, así que con esa opción se bloquearía a los equipos del aula."}, {"p": "IPS.01", "q": "¿Cómo evalúa pfSense las reglas de una interfaz?", "a": "De arriba abajo, y gana la primera que coincide", "w": ["De abajo arriba, y gana la última que coincide", "Se aplican todas y gana la más restrictiva", "Por orden alfabético del nombre de la regla"], "e": "Las reglas van por interfaz, se miran de arriba abajo y se aplica la primera que coincide. Lo que no coincide con ninguna se bloquea."}, {"p": "IPS.01", "q": "¿Qué significa que pfSense sea un firewall stateful?", "a": "Que la respuesta a una conexión permitida vuelve sola, sin otra regla", "w": ["Que guarda la configuración en un archivo de estado", "Que solo filtra por IP de origen", "Que necesita una regla de entrada y otra de salida para cada conexión"], "e": "Un firewall con inspección de estado sigue las conexiones abiertas: si dejas pasar una conexión, la respuesta vuelve sin necesitar otra regla."}, {"p": "IPS.01", "q": "¿Por qué se cambió la LAN a 192.168.10.1/24 en lugar de la 192.168.1.1 por defecto?", "a": "Para que la WAN y la LAN estén en redes distintas y pfSense pueda enrutar", "w": ["Porque 192.168.1.0/24 no es una red privada", "Porque VirtualBox no permite usar la IP .1", "Porque el DHCP Kea solo funciona en 192.168.10.0/24"], "e": "Si la WAN y la LAN se solapan, pfSense no sabe enrutar y no se puede entrar a la web."}, {"p": "IPS.01", "q": "En las reglas de la WAN se usó el origen «WAN subnets» en vez de «any». ¿Por qué?", "a": "Para que solo pueda entrar la red de clase y no cualquiera", "w": ["Porque «any» no admite el protocolo ICMP", "Porque «WAN subnets» incluye también la LAN", "Porque con «any» no funciona la columna States"], "e": "«WAN subnets» limita el acceso al panel y al ping a la red de la WAN (la del aula)."}, {"p": "IPS.02", "q": "Al crear una interfaz nueva como la DMZ, ¿qué reglas trae por defecto?", "a": "Ninguna: todo está bloqueado hasta que crees reglas", "w": ["Default allow to any", "Solo una regla para ICMP", "La regla Anti-Lockout"], "e": "Solo la LAN trae «Default allow LAN to any». Una interfaz nueva empieza sin reglas, así que lo bloquea todo."}, {"p": "IPS.02", "q": "Antes de activar el DHCP, Windows tenía una IP 169.254.x.x. ¿Qué indica esa dirección?", "a": "Que no respondió ningún servidor DHCP (APIPA)", "w": ["Que la IP fija estaba mal configurada", "Que el equipo estaba en la DMZ", "Que el DNS no funcionaba"], "e": "169.254.x.x es una dirección APIPA: la que se asigna Windows cuando nadie responde por DHCP."}, {"p": "IPS.02", "q": "¿Por qué las IP fijas de los servidores se dan por reserva DHCP y fuera del rango dinámico?", "a": "Para centralizar la configuración en pfSense (asociada a la MAC) y que no se asigne a otro equipo", "w": ["Porque las IPs del rango dinámico son públicas", "Porque Kea no permite poner IPs a mano", "Porque así el servidor arranca más rápido"], "e": "La reserva (static mapping) se asocia a la MAC y la IP .2 queda fuera del rango .10–.50 para que no se la den a otro equipo."}, {"p": "IPS.02", "q": "¿Qué cuatro fases de DHCP muestra dhclient -v?", "a": "DISCOVER, OFFER, REQUEST, ACK", "w": ["REQUEST, OFFER, ACCEPT, ACK", "SYN, SYN-ACK, ACK, FIN", "HELLO, OFFER, CONFIRM, LEASE"], "e": "El cliente busca servidor (DISCOVER), recibe una oferta (OFFER), la pide (REQUEST) y el servidor la confirma (ACK)."}, {"p": "IPS.02", "q": "¿Por qué se eligió el backend Kea para el DHCP de pfSense?", "a": "Porque ISC DHCP está obsoleto y se va a eliminar", "w": ["Porque Kea es el único que admite reservas", "Porque ISC no funciona en la DMZ", "Porque Kea incluye el servidor DNS"], "e": "pfSense avisa de que ISC está obsoleto; Kea es su sustituto."}, {"p": "IPS.02", "q": "¿Qué tipo de DMZ se monta en la práctica?", "a": "Con un solo firewall: un pfSense con interfaces WAN, LAN y DMZ", "w": ["Con doble firewall: uno externo y otro interno", "Virtual, con VLANs", "Sin firewall, con la DMZ conectada directamente a la WAN"], "e": "Es la opción barata, pero pfSense es un único punto de fallo. Con doble firewall habría que romper los dos para llegar a la LAN."}, {"p": "IPS.02", "q": "¿Por qué hay que crear el registro A pfsense → 192.168.10.1 en el DNS del dominio?", "a": "Porque el DNS del dominio no conoce a pfSense y con el proxy de IPS.04 solo se entra por nombre", "w": ["Porque sin él no funciona el DHCP", "Porque Active Directory lo exige para promocionar el DC", "Porque así la DMZ puede llegar a la LAN"], "e": "El DNS de qian.lan no sabe quién es pfSense hasta que creas el registro. En IPS.04, tras activar SSL Bump, al panel se entra siempre por pfsense.qian.lan."}, {"p": "IPS.03", "q": "¿Qué cambia el SNAT en un paquete?", "a": "La IP de origen del paquete que sale", "w": ["La IP de destino del paquete que entra", "El puerto de destino del paquete que entra", "La dirección MAC del paquete"], "e": "SNAT (Source NAT) cambia la IP privada de origen por la de la WAN para que la red interna salga a internet."}, {"p": "IPS.03", "q": "La redirección 172.16.19.112:2222 → 192.168.20.2:22 es un ejemplo de…", "a": "DNAT (port forward)", "w": ["SNAT (NAT de salida)", "Proxy transparente", "Split tunnel"], "e": "DNAT cambia el destino del paquete que entra para publicar un servicio interno en la IP de la WAN."}, {"p": "IPS.03", "q": "¿Qué puerto de la WAN se usó para el FTP publicado de la DMZ?", "a": "2121", "w": ["21", "2222", "8080"], "e": "2121/TCP → 192.168.20.2:21. Como con SSH (2222 → 22), se usa un puerto distinto del estándar."}, {"p": "IPS.03", "q": "¿Por qué SMB se publicó en el puerto 445 y no en otro distinto?", "a": "Porque el Explorador de Windows solo usa el 445 y no deja elegir otro", "w": ["Porque el 445 es el único puerto libre de la WAN", "Porque Samba no escucha en otros puertos", "Porque así lo exige la regla BLOCK DMZ TO LAN"], "e": "Para SSH, HTTP y FTP se cambió el puerto, pero el Explorador de Windows no permite indicar otro puerto para SMB."}, {"p": "IPS.03", "q": "¿Qué hace la opción «Add associated filter rule» al crear un port forward?", "a": "Crea la regla de firewall que deja pasar ese tráfico", "w": ["Crea una regla de NAT de salida", "Bloquea el puerto estándar en la WAN", "Añade el servicio al DNS"], "e": "Sin la regla de firewall asociada, el NAT no sirve porque el firewall bloquearía el tráfico."}, {"p": "IPS.03", "q": "¿Por qué la regla BLOCK DMZ TO LAN va encima de ALLOW DMZ?", "a": "Porque pfSense aplica la primera regla que coincide", "w": ["Porque las reglas de bloqueo siempre se evalúan al final", "Porque si no, la DMZ no sale a internet", "Por orden alfabético"], "e": "Con solo ALLOW DMZ (any) la DMZ también llegaba a la LAN. El bloqueo tiene que estar arriba para aplicarse antes."}, {"p": "IPS.03", "q": "¿Qué hay que cambiar para que MariaDB acepte conexiones remotas?", "a": "bind-address = 0.0.0.0 en 50-server.cnf", "w": ["anonymous_enable=YES en vsftpd.conf", "valid users = cristina en smb.conf", "El puerto 3306 por el 3307"], "e": "Por defecto MariaDB solo escucha en 127.0.0.1. Además se crea el usuario 'cristina'@'%' con GRANT ALL PRIVILEGES."}, {"p": "IPS.04", "q": "En el proxy transparente, ¿a dónde se redirige el tráfico HTTPS (443) de la LAN?", "a": "A 127.0.0.1:3129", "w": ["A 127.0.0.1:3128", "A 192.168.10.2:443", "A 127.0.0.1:8080"], "e": "3129 es el puerto de la intercepción SSL. El HTTP (80) va a 127.0.0.1:3128."}, {"p": "IPS.04", "q": "¿Qué hace Squid en modo «Splice All»?", "a": "Deja pasar el HTTPS sin descifrar y solo lee el dominio (SNI)", "w": ["Descifra todo el tráfico HTTPS", "Bloquea todo el tráfico HTTPS", "Redirige el HTTPS a HTTP"], "e": "Con Splice All el cliente hace el handshake con la web real y en el log aparece TCP_TUNNEL/200."}, {"p": "IPS.04", "q": "Con «Splice Whitelist, Bump Otherwise», ¿por qué hay que instalar la CA en los clientes?", "a": "Porque Squid presenta certificados firmados por nuestra CA y, si el navegador no confía en ella, da errores", "w": ["Porque sin la CA el DNS no funciona", "Porque la CA cifra el tráfico entre el cliente y la web", "Porque Windows la necesita para unirse al dominio"], "e": "Con Bump hay un MITM: el cliente habla con Squid, que genera certificados al vuelo firmados por nuestra CA autofirmada."}, {"p": "IPS.04", "q": "¿Qué CA usa Squid para firmar los certificados que genera para cada web?", "a": "CA_Proxy_Firma, la CA intermedia", "w": ["CA_Proxy, la CA raíz", "CA_OPENVPN", "El certificado de Microsoft"], "e": "La raíz (CA_Proxy) no se expone: firma la intermedia, y la intermedia firma los certificados del día a día."}, {"p": "IPS.04", "q": "¿Por qué pfsense.qian.lan está en la whitelist de SSL Bump?", "a": "Porque si Squid intercepta el panel de pfSense, deja de funcionar", "w": ["Porque es la web que se quiere bloquear", "Porque así se puede entrar por la IP 192.168.10.1", "Porque es el servidor DNS"], "e": "Por eso, después de activar Bump, se entra siempre por el nombre y no por la IP."}, {"p": "IPS.04", "q": "¿Por qué se deshabilita la regla «Default allow LAN to any»?", "a": "Para que la navegación tenga que pasar obligatoriamente por Squid", "w": ["Para bloquear el ping", "Porque impide que funcione el DNS", "Porque está duplicada con la Anti-Lockout"], "e": "Si esa regla queda por encima, el tráfico sale por ella y no pasa por el proxy. Al deshabilitarla hubo que añadir reglas para DNS e ICMP."}, {"p": "IPS.04", "q": "¿Cuál es la diferencia entre un proxy normal y uno transparente?", "a": "En el transparente no hay que configurar nada en el navegador: una regla desvía el tráfico al proxy", "w": ["El transparente no guarda registros", "El normal solo funciona con HTTPS", "El transparente necesita la IP del proxy en cada navegador"], "e": "Con un proxy normal hay que poner la IP y el puerto del proxy en cada cliente; con el transparente el cliente ni se entera."}, {"p": "IPS.05", "q": "¿Cómo bloquea webs SquidGuard?", "a": "Por categorías, usando una lista negra descargada", "w": ["Escribiendo cada dominio a mano", "Inspeccionando el contenido de los paquetes con firmas", "Bloqueando puertos en la WAN"], "e": "Usa la blacklist de la Universidad de Toulouse, con unas 69 categorías de dominios ya clasificados."}, {"p": "IPS.05", "q": "¿Por qué SquidGuard no funciona sin el Squid de IPS.04?", "a": "Porque es un redirector: Squid le pasa cada URL para que decida", "w": ["Porque usa el mismo puerto que Squid", "Porque necesita la CA del proxy para descargar listas", "Porque comparte la base de datos de caché"], "e": "Sin proxy transparente no le llega ninguna petición a SquidGuard."}, {"p": "IPS.05", "q": "En la Common ACL, ¿qué valor tiene «Default access [all]»?", "a": "allow, para permitir todo lo que no esté en una categoría bloqueada", "w": ["deny, para bloquear todo por defecto", "white, para usar solo la whitelist", "none, para desactivar el filtro"], "e": "Si estuviera en deny, se bloquearía toda la navegación."}, {"p": "IPS.05", "q": "¿Por qué se bloquea la categoría de acortadores de URL (shortener)?", "a": "Porque sirven para saltarse el filtro escondiendo la URL real", "w": ["Porque consumen mucho ancho de banda", "Porque contienen malware siempre", "Porque son redes sociales"], "e": "Con bit.ly o tinyurl se podría llegar a una web bloqueada sin que aparezca su dominio."}, {"p": "IPS.05", "q": "Al entrar a una web HTTPS bloqueada por SquidGuard, ¿qué ve el usuario?", "a": "Un error de conexión, no la página de bloqueo", "w": ["La página de bloqueo personalizada", "La web cargada sin imágenes", "Una advertencia de certificado de Microsoft"], "e": "SquidGuard corta la conexión cifrada y el navegador no puede mostrar una página de aviso en su lugar."}, {"p": "IPS.05", "q": "Después de cambiar la configuración de SquidGuard, ¿qué hay que hacer?", "a": "Pulsar Apply", "w": ["Reiniciar pfSense", "Volver a descargar la blacklist", "Desactivar Squid"], "e": "SquidGuard no carga la configuración nueva hasta pulsar Apply."}, {"p": "IPS.06", "q": "¿Qué puerto y protocolo usa el servidor OpenVPN de la práctica?", "a": "1194/UDP", "w": ["1194/TCP", "1195/UDP", "51820/UDP"], "e": "1194 es el puerto oficial de OpenVPN. El 1195 es el del servidor con RADIUS (IPS.07)."}, {"p": "IPS.06", "q": "¿Por qué se usa UDP y no TCP para OpenVPN?", "a": "Es más rápido y evita el problema de TCP dentro de TCP", "w": ["Porque TCP no se puede cifrar", "Porque pfSense no admite OpenVPN por TCP", "Porque UDP garantiza la entrega de los paquetes"], "e": "Encapsular TCP dentro de TCP provoca retransmisiones dobles."}, {"p": "IPS.06", "q": "¿Qué pide el modo «Remote Access (SSL/TLS + User Auth)»?", "a": "El certificado del usuario y además su usuario y contraseña", "w": ["Solo usuario y contraseña de AD", "Solo una clave precompartida", "Un par de claves pública y privada"], "e": "Pide dos factores a la vez, más seguro que usar solo uno. El usuario clockworker tiene su propio certificado firmado por CA_OPENVPN."}, {"p": "IPS.06", "q": "La VPN de la práctica es split tunnel. ¿Qué significa?", "a": "Que solo pasa por la VPN el tráfico que va a la red privada (192.168.10.0/24)", "w": ["Que todo el tráfico, internet incluido, pasa por la VPN", "Que hay dos túneles a la vez", "Que se reparte el tráfico entre TCP y UDP"], "e": "Solo se envía la ruta de la Local network. En full tunnel pasaría todo, más seguro pero más lento."}, {"p": "IPS.06", "q": "¿Qué IP recibe el cliente clockworker dentro del túnel?", "a": "1.1.1.2", "w": ["1.1.1.1", "1.1.2.2", "10.100.0.10"], "e": "La red del túnel es 1.1.1.0/24: el servidor es la .1 y el cliente recibe la .2."}, {"p": "IPS.06", "q": "¿Por qué se usa la VPN para el RDP en lugar de publicar el 3389 en la WAN?", "a": "Porque publicar el RDP en la WAN sería muy peligroso; por la VPN va cifrado y autenticado", "w": ["Porque el puerto 3389 ya lo usa pfSense", "Porque RDP no funciona con NAT", "Porque Windows Server no permite RDP desde otra red"], "e": "Con la VPN se administra el DC como si estuvieras dentro, sin exponer el RDP a internet."}], "t2": [{"p": "IPS.07", "q": "¿Qué significan las siglas AAA de RADIUS?", "a": "Autenticación, autorización y contabilización (accounting)", "w": ["Acceso, auditoría y administración", "Autenticación, auditoría y alertas", "Acceso, autorización y antivirus"], "e": "Quién eres, qué puedes hacer y qué has hecho (duración, tráfico)."}, {"p": "IPS.07", "q": "¿Qué es NPS?", "a": "La implementación de RADIUS de Windows Server", "w": ["Un cliente VPN de Microsoft", "El servidor DNS de Active Directory", "Un paquete de pfSense para gestionar usuarios"], "e": "Network Policy Server comprueba las credenciales contra AD y aplica directivas (grupo, hora, tipo de conexión)."}, {"p": "IPS.07", "q": "En la práctica, ¿quién es el cliente RADIUS?", "a": "pfSense", "w": ["NPS en el DC", "El usuario alice", "OpenVPN Connect"], "e": "El cliente RADIUS es quien pregunta (pfSense); el servidor RADIUS es quien responde (NPS en el DC)."}, {"p": "IPS.07", "q": "¿Qué puerto usa RADIUS para la autenticación?", "a": "1812/UDP", "w": ["1813/UDP", "1195/UDP", "389/TCP"], "e": "1812 es autenticación y 1813 es accounting."}, {"p": "IPS.07", "q": "¿Para qué sirve el secreto compartido Cursos123456?", "a": "Autentica a pfSense frente a NPS y tiene que ser igual en los dos lados", "w": ["Es la contraseña de alice", "Cifra el túnel OpenVPN", "Es la clave para exportar el .ovpn"], "e": "NPS solo acepta preguntas de clientes RADIUS dados de alta y con el secreto correcto."}, {"p": "IPS.07", "q": "¿Por qué el OpenVPN con RADIUS usa el puerto 1195 y el túnel 1.1.2.0/24?", "a": "Para no coincidir con el servidor de IPS.06, porque los dos funcionan a la vez", "w": ["Porque RADIUS solo admite el 1195", "Porque 1194 es exclusivo de WireGuard", "Porque NPS lo exige"], "e": "El servidor OpenVPN local usa 1194 y 1.1.1.0/24."}, {"p": "IPS.07", "q": "bob intenta conectarse a la VPN pero no es del grupo VPNUsers. ¿Qué evento aparece en el Visor de eventos?", "a": "6273, acceso denegado", "w": ["6272, acceso concedido", "4624, inicio de sesión correcto", "1194, conexión VPN"], "e": "6272 = acceso concedido (alice) y 6273 = acceso denegado (bob)."}, {"p": "IPS.07", "q": "¿Qué es el NAS IP que se configura en el servidor RADIUS de pfSense?", "a": "La IP con la que pfSense se presenta a NPS; debe coincidir con el cliente RADIUS dado de alta", "w": ["La IP del servidor NPS", "La IP que recibe el cliente VPN", "La IP pública de la WAN"], "e": "Se puso la LAN 192.168.10.1, que es la que NPS tiene registrada como cliente."}, {"p": "IPS.07", "q": "¿Por qué no se usa PAP como método de autenticación?", "a": "Porque manda la contraseña sin cifrar", "w": ["Porque pfSense no lo admite", "Porque solo funciona con certificados", "Porque es exclusivo de WireGuard"], "e": "Se usa MS-CHAPv2 / EAP-MSCHAP v2, que es lo que habla pfSense."}, {"p": "IPS.07", "q": "¿Para qué se usa Diagnostics → Authentication antes de montar la VPN?", "a": "Para probar alice contra RADIUS y separar los problemas de RADIUS de los de OpenVPN", "w": ["Para generar el certificado del usuario", "Para exportar el perfil .ovpn", "Para ver los eventos 6272 y 6273"], "e": "Si la prueba da OK, cualquier fallo posterior estará en OpenVPN y no en RADIUS."}, {"p": "IPS.08", "q": "¿En qué modo funciona Suricata en la práctica?", "a": "IDS: solo genera alertas", "w": ["IPS: bloquea el tráfico malicioso", "PCAP: analiza capturas guardadas", "Proxy: intercepta la navegación"], "e": "Como IDS no corta nada legítimo, pero tampoco para el ataque."}, {"p": "IPS.08", "q": "¿Cuál es la diferencia principal entre un IDS y un IPS?", "a": "El IDS solo avisa; el IPS además bloquea el tráfico malicioso", "w": ["El IDS bloquea y el IPS solo avisa", "El IDS analiza logs y el IPS analiza tráfico", "No hay diferencia"], "e": "Un IPS para el ataque, pero un falso positivo puede cortar tráfico legítimo."}, {"p": "IPS.08", "q": "¿Por qué se desactiva el offloading de la tarjeta de red?", "a": "Porque la tarjeta junta o modifica paquetes antes de que Suricata los vea y la detección falla", "w": ["Porque consume demasiada memoria", "Porque bloquea el puerto 1194", "Porque impide descargar las reglas ETOpen"], "e": "Se desactivan checksum, TCP segmentation y large receive offload, y hay que reiniciar pfSense."}, {"p": "IPS.08", "q": "¿Por qué se deja desactivado Block Offenders?", "a": "Porque bloquear automáticamente puede cortar tráfico legítimo por falsos positivos", "w": ["Porque no funciona en la WAN", "Porque llena el disco", "Porque solo funciona con reglas de Snort"], "e": "Primero se revisan las alertas a mano."}, {"p": "IPS.08", "q": "En una regla de Suricata, ¿qué indica itype:8?", "a": "ICMP Echo Request, es decir, el ping", "w": ["ICMP Echo Reply", "Destino inalcanzable", "TTL agotado (traceroute)"], "e": "0 = respuesta, 3 = destino inalcanzable, 11 = TTL agotado."}, {"p": "IPS.08", "q": "¿Qué detecta la opción flags:S en la regla del escaneo Nmap?", "a": "Paquetes SYN, los que envía nmap -sS", "w": ["Paquetes con el contenido «SSH-»", "Paquetes ICMP", "Conexiones ya establecidas"], "e": "La regla avisa a partir de 5 SYN en 10 segundos."}, {"p": "IPS.08", "q": "¿Qué hace threshold: type limit, track by_src, count 1, seconds 10?", "a": "Genera como mucho una alerta cada 10 segundos por IP de origen", "w": ["Bloquea la IP durante 10 segundos", "Solo avisa a partir de 10 coincidencias", "Avisa una vez cada 10 IPs distintas"], "e": "Sirve para no llenar el log con alertas repetidas."}, {"p": "IPS.08", "q": "¿Qué sid deben tener las reglas propias?", "a": "Por encima de 100000", "w": ["Por debajo de 1000", "Exactamente 1", "El mismo que la regla de ETOpen que sustituyen"], "e": "Así no chocan con los identificadores de las reglas descargadas."}, {"p": "IPS.08", "q": "¿Para qué sirve flow:to_server,established?", "a": "Para que solo coincidan conexiones ya establecidas hacia el servidor y evitar falsos positivos", "w": ["Para bloquear la conexión", "Para detectar solo paquetes SYN", "Para analizar el tráfico de salida"], "e": "Evita alertas con paquetes sueltos. El enunciado recomienda añadirlo también a la regla de MySQL."}, {"p": "IPS.08", "q": "¿Qué es el Oinkcode?", "a": "La clave para descargar las reglas Snort Subscriber", "w": ["El sid de una regla propia", "Un tipo de alerta de Suricata", "El nombre del fichero de log de alertas"], "e": "Hace falta registrarse en snort.org e indicar también el fichero snortrules-snapshot-29200.tar.gz."}, {"p": "IPS.08", "q": "¿Qué hace la supresión de una alerta (el + en Alerts)?", "a": "Ignora esa alerta para esa IP sin desactivar la regla", "w": ["Borra la regla", "Bloquea la IP de origen", "Sube la prioridad de la alerta"], "e": "Sirve para quitar falsos positivos. La lista no se puede borrar mientras esté asignada a una interfaz."}, {"p": "IPS.08", "q": "¿Para qué sirve Service Watchdog?", "a": "Para vigilar Suricata y volver a arrancarlo si se cae", "w": ["Para actualizar las reglas cada 12 horas", "Para desbloquear IPs cada hora", "Para enviar las alertas a Wazuh"], "e": "Un IDS parado no avisa de nada."}, {"p": "IPS.09", "q": "¿Qué puerto usa WireGuard?", "a": "51820/UDP", "w": ["1194/UDP", "51820/TCP", "443/TCP"], "e": "Es el puerto estándar de WireGuard; se abre en la WAN con la regla WAN PASS RULE WIREGUARD."}, {"p": "IPS.09", "q": "¿Cómo autentica WireGuard a los clientes?", "a": "Con pares de claves pública y privada; el servidor solo acepta las claves públicas que conoce", "w": ["Con usuario y contraseña de AD", "Con certificados firmados por una CA", "Con RADIUS"], "e": "No hay usuarios, contraseñas ni CA, igual que con las claves de SSH."}, {"p": "IPS.09", "q": "¿Qué algoritmos de cifrado usa WireGuard?", "a": "ChaCha20 y Curve25519", "w": ["AES-256 y RSA", "3DES y SHA1", "AES-128 y Diffie-Hellman clásico"], "e": "Es criptografía moderna; OpenVPN e IPsec usan normalmente AES-256."}, {"p": "IPS.09", "q": "En el peer de pfSense, ¿por qué Allowed IPs es 10.100.0.10/32?", "a": "Para que el servidor solo acepte tráfico de ese cliente con esa IP concreta", "w": ["Para dar acceso a toda la red 10.100.0.0", "Porque /32 es la máscara de la red SIEM", "Para que el cliente salga a internet"], "e": "El /32 es una sola IP, no toda la red."}, {"p": "IPS.09", "q": "En el cliente, AllowedIPs = 10.100.0.0/24, 192.168.30.0/24. ¿Qué indica?", "a": "Las redes que van por el túnel (split tunnel)", "w": ["Las IPs bloqueadas", "Los servidores DNS", "Las IPs que pueden conectarse al cliente"], "e": "Solo el tráfico hacia el túnel y la red SIEM pasa por WireGuard."}, {"p": "IPS.09", "q": "¿Por qué se crea la regla SIEM TO WAN?", "a": "Porque sin reglas el SIEM no saldría a internet y lo necesita para instalar Wazuh", "w": ["Para que la WAN pueda entrar al SIEM", "Para publicar el panel de Wazuh", "Para que el SIEM llegue a la LAN"], "e": "Una interfaz nueva empieza sin reglas y lo bloquea todo."}, {"p": "IPS.09", "q": "¿Qué aporta la pre-shared key del peer?", "a": "Una capa extra de cifrado simétrico", "w": ["Sustituye a la clave privada", "Es la contraseña del usuario", "Define la IP del cliente"], "e": "Es opcional, pero añade seguridad además del par de claves."}, {"p": "IPS.09", "q": "Después de crear el túnel tun_wg0, ¿qué falta para que funcione?", "a": "Activar WireGuard en Settings, porque el servicio se enciende aparte", "w": ["Reiniciar el SIEM", "Crear un usuario local en pfSense", "Instalar una CA"], "e": "Crear el túnel no basta: hay que habilitar el servicio."}, {"p": "IPS.09", "q": "¿Por qué a la red SIEM solo se llega por VPN?", "a": "Porque el SIEM guarda los logs y alertas de toda la infraestructura y no se debe publicar", "w": ["Porque Wazuh no admite conexiones locales", "Porque la red SIEM no tiene IP", "Porque el puerto 443 está ocupado por pfSense"], "e": "Si alguien compromete el SIEM, ve todo lo que pasa en la red."}, {"p": "WZ.01", "q": "Un SIEM es la combinación de…", "a": "SIM (gestión de información) y SEM (gestión de eventos)", "w": ["IDS e IPS", "Firewall y proxy", "VPN y RADIUS"], "e": "SIM guarda y analiza logs a largo plazo; SEM vigila y correlaciona en tiempo real."}, {"p": "WZ.01", "q": "¿Qué hace la opción -a de wazuh-install.sh?", "a": "Instala todo en el mismo servidor: indexer, manager, Filebeat y dashboard", "w": ["Instala solo el agente", "Actualiza Wazuh a la última versión", "Activa la detección de vulnerabilidades"], "e": "Es all-in-one, lo indicado para un laboratorio; en producción se separan."}, {"p": "WZ.01", "q": "¿Qué componente envía las alertas del manager al indexer?", "a": "Filebeat", "w": ["El agente", "El dashboard", "authd"], "e": "El manager genera las alertas, Filebeat las envía y el indexer las guarda e indexa."}, {"p": "WZ.01", "q": "¿En qué está basado el indexer de Wazuh?", "a": "En Elasticsearch / OpenSearch", "w": ["En MariaDB", "En Suricata", "En Squid"], "e": "Guarda e indexa las alertas para poder buscarlas."}, {"p": "WZ.01", "q": "¿Por qué se comenta el repositorio en wazuh.list tras la instalación?", "a": "Para que un apt upgrade no actualice solo una parte de Wazuh y rompa la instalación", "w": ["Para que el SIEM no salga a internet", "Para desinstalar Filebeat", "Para activar el panel web"], "e": "Todos los componentes tienen que ir en la misma versión."}, {"p": "WZ.01", "q": "¿Cómo se activa la detección de vulnerabilidades?", "a": "vulnerability-detection.disable_scan_manager=0 en internal_options.conf y reiniciar wazuh-manager", "w": ["Instalando Suricata en el SIEM", "Con wazuh-install.sh -v", "Marcando una casilla en pfSense"], "e": "El escáner compara los paquetes instalados con bases de datos de CVE."}, {"p": "WZ.01", "q": "¿Dónde se guardan las contraseñas generadas en la instalación?", "a": "En wazuh-passwords.txt, dentro de wazuh-install-files.tar", "w": ["En /etc/shadow", "En internal_options.conf", "En el registro DNS del SIEM"], "e": "Sirve por si se olvida la contraseña del admin."}, {"p": "WZ.01", "q": "¿Qué puerto usan los agentes para enviar eventos al manager?", "a": "1514", "w": ["1515", "55000", "9200"], "e": "1515 es el registro de agentes, 55000 la API del manager y 9200 el indexer."}, {"p": "WZ.01", "q": "¿Cuál es la diferencia entre un IDS como Suricata y un SIEM como Wazuh?", "a": "El IDS analiza el tráfico de red; el SIEM centraliza y correlaciona los logs de todo, incluidas las alertas del IDS", "w": ["Son lo mismo", "El SIEM solo analiza tráfico web", "El IDS guarda los logs a largo plazo y el SIEM no"], "e": "El SIEM recoge eventos de firewalls, servidores, aplicaciones y endpoints."}]}, "names": {"t1": "IPS.01 – IPS.06", "t2": "IPS.07 – WZ.01"}, "pfx": ""}};
+var QUIZZES={"ev1": {"data": {"t1": [{"p": "LP.01", "q": "¿Qué ventaja aporta DDNS frente a un DNS estático?", "a": "El DHCP actualiza solo el registro DNS de cada equipo cada vez que le da una IP", "w": ["Asigna IPs fijas a todos los equipos", "Cifra las consultas DNS", "Sustituye al servidor DHCP"], "e": "Sin DDNS habría que cambiar los registros a mano cada vez que cambiara una IP. Con DDNS, el equipo siempre se encuentra por su nombre."}, {"p": "LP.01", "q": "¿Para qué sirve la clave TSIG en la práctica?", "a": "Para que BIND9 sepa que las actualizaciones dinámicas vienen de nuestro DHCP y no de un tercero", "w": ["Para cifrar las concesiones DHCP", "Para que los clientes Windows se unan al dominio", "Para firmar la zona con DNSSEC"], "e": "BIND9 y el DHCP comparten la misma clave; funciona como una contraseña compartida entre los dos servicios."}, {"p": "LP.01", "q": "¿Qué comando genera la clave TSIG DDNS_UPDATE?", "a": "ddns-confgen -k DDNS_UPDATE", "w": ["named-checkzone -k DDNS_UPDATE", "dhcpd -t DDNS_UPDATE", "rndc-confgen -a"], "e": "ddns-confgen devuelve el bloque key con el algoritmo y el secreto, que se guarda en ddns.key."}, {"p": "LP.01", "q": "¿Qué algoritmo usa la clave TSIG generada?", "a": "HMAC-SHA256", "w": ["AES-256", "RSA 2048", "MD5"], "e": "El bloque queda como key \"DDNS_UPDATE\" { algorithm hmac-sha256; secret \"...\"; };"}, {"p": "LP.01", "q": "¿Por qué se copia ddns.key a /etc/bind/ y también a /etc/dhcp/?", "a": "Porque los dos servicios necesitan exactamente la misma clave", "w": ["Para tener una copia de seguridad", "Porque BIND9 lee la clave de /etc/dhcp/", "Porque el DHCP genera la zona inversa"], "e": "Si las claves no coinciden, BIND9 rechaza las actualizaciones del DHCP."}, {"p": "LP.01", "q": "¿Qué permisos se dan a los ficheros ddns.key?", "a": "640: lee y escribe el propietario, lee el grupo y nadie más", "w": ["777: todos pueden leer y escribir", "600: solo el propietario", "644: todos pueden leerla"], "e": "La copia de BIND es root:bind (el grupo bind ejecuta named) y la del DHCP root:root."}, {"p": "LP.01", "q": "¿En qué fichero se declaran las zonas propias de BIND9?", "a": "/etc/bind/named.conf.local", "w": ["/etc/bind/named.conf.options", "/etc/dhcp/dhcpd.conf", "/etc/bind/db.empty"], "e": "named.conf.options tiene la configuración global; las zonas propias van en named.conf.local."}, {"p": "LP.01", "q": "¿Qué hace allow-update { key DDNS_UPDATE; } en las zonas?", "a": "Solo deja modificar la zona a quien tenga la clave DDNS_UPDATE", "w": ["Permite que cualquier equipo actualice la zona", "Envía notificaciones a servidores secundarios", "Bloquea todas las actualizaciones"], "e": "Así solo nuestro DHCP, que conoce la clave, puede añadir o cambiar registros."}, {"p": "LP.01", "q": "¿Cómo se llama la zona inversa de la red 172.16.0.0/16?", "a": "16.172.in-addr.arpa", "w": ["172.16.in-addr.arpa", "0.0.16.172.in-addr.arpa", "qian.local.arpa"], "e": "En la zona inversa los octetos de la red se escriben al revés, seguidos de in-addr.arpa."}, {"p": "LP.01", "q": "¿Qué registro de la zona inversa asocia 172.16.1.1 con server.qian.local?", "a": "PTR", "w": ["A", "MX", "CNAME"], "e": "PTR traduce IP → nombre. En la zona directa, el registro A hace lo contrario."}, {"p": "LP.01", "q": "¿Qué plantilla de BIND9 se copió para crear los ficheros de zona?", "a": "/etc/bind/db.empty", "w": ["/etc/bind/db.local", "/etc/bind/named.conf.default-zones", "/etc/bind/zones/db.template"], "e": "Se copia a /etc/bind/zones/db.qian.local y db.172.16, y luego se ajustan el SOA, el NS y los registros."}, {"p": "LP.01", "q": "¿Para qué se usa named-checkzone?", "a": "Para validar la sintaxis de una zona antes de ponerla en marcha", "w": ["Para reiniciar BIND9", "Para crear la zona inversa automáticamente", "Para ver las concesiones del DHCP"], "e": "Si todo está bien, devuelve OK."}, {"p": "LP.01", "q": "¿Por qué se crean enlaces simbólicos de las zonas en /var/cache/bind?", "a": "Porque BIND9 escribe allí las actualizaciones dinámicas, donde named tiene permiso de escritura", "w": ["Para hacer una copia de seguridad de las zonas", "Porque /etc/bind/zones se borra al reiniciar", "Para que el DHCP pueda leer las zonas"], "e": "named no escribe directamente en /etc/bind/zones; por eso se enlazan los ficheros con ln -s."}, {"p": "LP.01", "q": "¿Qué valor de ddns-update-style se usó en dhcpd.conf?", "a": "interim", "w": ["none", "ad-hoc", "static"], "e": "interim activa las actualizaciones dinámicas del DNS desde el DHCP."}, {"p": "LP.01", "q": "¿Qué indica ignore client-updates?", "a": "Que las actualizaciones del DNS las hace el servidor DHCP, no el cliente", "w": ["Que el cliente no recibe la IP", "Que se ignoran las concesiones estáticas", "Que el DHCP no responde a Windows"], "e": "El servidor controla el registro DNS de todos los equipos."}, {"p": "LP.01", "q": "¿Qué tiempos de concesión se configuraron?", "a": "600 s por defecto y 7200 s como máximo", "w": ["7200 s por defecto y 600 s como máximo", "1 hora y 1 día", "86400 s en los dos"], "e": "default-lease-time 600 y max-lease-time 7200."}, {"p": "LP.01", "q": "¿Qué hace la directiva authoritative en dhcpd.conf?", "a": "Hace que el servidor responda con autoridad sobre esta red", "w": ["Activa la zona inversa", "Limita el DHCP a la interfaz interna", "Obliga a usar la clave TSIG"], "e": "El servidor se declara el DHCP oficial de la red."}, {"p": "LP.01", "q": "¿Qué rango de IPs reparte el DHCP?", "a": "172.16.1.50 – 172.16.1.60", "w": ["172.16.1.1 – 172.16.1.50", "172.16.0.10 – 172.16.0.50", "192.168.10.10 – 192.168.10.50"], "e": "Dentro de la subred 172.16.0.0/255.255.0.0, con puerta de enlace 172.16.1.1."}, {"p": "LP.01", "q": "¿Para qué se pone INTERFACESv4=\"enp0s8\" en /etc/default/isc-dhcp-server?", "a": "Para que el DHCP solo atienda en la red interna y nunca en la interfaz de internet", "w": ["Para que el servidor reciba IP por DHCP", "Para activar el DDNS", "Para que enp0s8 salga a internet"], "e": "enp0s3 es la interfaz de NAT hacia internet; repartir IPs por ahí causaría problemas."}, {"p": "LP.01", "q": "¿Qué comando comprueba la sintaxis del DHCP antes de arrancarlo?", "a": "dhcpd -t", "w": ["named-checkzone", "systemctl test isc-dhcp-server", "dhclient -v"], "e": "Evita que un error de sintaxis impida arrancar el servicio."}, {"p": "LP.01", "q": "¿Qué IP fija tiene la interfaz interna del servidor?", "a": "172.16.1.1/16", "w": ["172.16.1.50/16", "192.168.1.1/24", "Ninguna, la recibe por DHCP"], "e": "Es la puerta de enlace, el DNS y el DHCP de toda la red interna; se configura en Netplan."}, {"p": "LP.01", "q": "¿Qué prueba demuestra que el DDNS registró al cliente Windows?", "a": "host W101 desde UD101 resuelve a la IP que le dio el DHCP", "w": ["ipconfig en W101 muestra una IP", "systemctl status bind9 está active", "named-checkzone devuelve OK"], "e": "El nombre W101 aparece en el DNS sin haberlo escrito nadie a mano. Al final, ping por nombre en los dos sentidos."}, {"p": "LP.02", "q": "¿Qué hace el SNAT?", "a": "Cambia la IP de origen de los paquetes que salen de la red privada por la IP pública del servidor", "w": ["Cambia la IP de destino de los paquetes que entran", "Asigna IPs a los clientes", "Resuelve nombres de dominio externos"], "e": "Así varios equipos comparten una IP pública; cuando vuelve la respuesta, se hace la traducción inversa."}, {"p": "LP.02", "q": "¿Qué diferencia hay entre masquerade y un SNAT normal?", "a": "masquerade toma automáticamente la IP que tenga en cada momento la interfaz de salida", "w": ["masquerade solo funciona con IPv6", "masquerade cambia la IP de destino", "No hay diferencia, son comandos distintos para lo mismo"], "e": "Por eso viene bien cuando esa IP puede cambiar, como enp0s3, que la recibe por DHCP."}, {"p": "LP.02", "q": "¿Qué framework sustituye a iptables en el kernel de Linux?", "a": "nftables", "w": ["ufw", "firewalld", "netplan"], "e": "Su herramienta de línea de comandos es nft."}, {"p": "LP.02", "q": "¿Cuál es la jerarquía de nftables?", "a": "Las reglas van dentro de cadenas y las cadenas dentro de tablas", "w": ["Las tablas van dentro de cadenas", "Las reglas van directamente en el kernel", "Las cadenas van dentro de reglas"], "e": "Primero se crea la tabla nat, luego la cadena postrouting y por último la regla."}, {"p": "LP.02", "q": "¿Qué valor tiene ip_forward por defecto en Ubuntu Server?", "a": "0, el reenvío está desactivado", "w": ["1, el reenvío está activado", "2, solo para IPv6", "No existe hasta instalar nftables"], "e": "Un equipo normal no necesita encaminar tráfico ajeno; un gateway sí."}, {"p": "LP.02", "q": "echo 1 > /proc/sys/net/ipv4/ip_forward activa el reenvío. ¿Cuál es su limitación?", "a": "No sobrevive a un reinicio", "w": ["Solo funciona para IPv6", "Desactiva el DNS", "Necesita reiniciar el servidor para aplicarse"], "e": "Para que sea permanente se pone net.ipv4.ip_forward=1 en /etc/sysctl.conf."}, {"p": "LP.02", "q": "¿Dónde se deja permanente el reenvío de paquetes?", "a": "En /etc/sysctl.conf con net.ipv4.ip_forward=1", "w": ["En /etc/nftables.conf", "En /etc/netplan/00-installer-config.yaml", "En /etc/default/isc-dhcp-server"], "e": "sysctl aplica ese valor en cada arranque."}, {"p": "LP.02", "q": "¿Qué comando crea la tabla para la traducción de direcciones?", "a": "nft add table nat", "w": ["nft create nat", "nft add chain nat", "iptables -t nat -A"], "e": "Se comprueba con nft list tables y se borra con nft delete table nat."}, {"p": "LP.02", "q": "¿En qué hook se engancha la cadena del SNAT?", "a": "postrouting", "w": ["prerouting", "input", "forward"], "e": "Es el punto justo antes de que el paquete salga por la interfaz, después de decidir el enrutamiento: el sitio correcto para cambiar la IP de origen."}, {"p": "LP.02", "q": "¿Qué prioridad se dio a la cadena postrouting?", "a": "100", "w": ["0", "-100", "1"], "e": "nft add chain nat postrouting { type nat hook postrouting priority 100 \\; }"}, {"p": "LP.02", "q": "En la regla de SNAT, ¿qué indica oifname \"enp0s3\"?", "a": "Que solo se enmascara lo que sale por la interfaz de internet", "w": ["Que solo se enmascara lo que entra por la red interna", "La interfaz donde escucha el DHCP", "La interfaz donde escucha el DNS"], "e": "Junto con ip saddr 172.16.0.0/16: lo que viene de la red interna y sale hacia internet."}, {"p": "LP.02", "q": "¿Para qué sirve counter en la regla masquerade?", "a": "Cuenta paquetes y bytes para comprobar que la regla se aplica", "w": ["Limita el número de conexiones", "Cuenta los clientes DHCP", "Registra el tráfico en un log"], "e": "El contador se ve con nft list table nat."}, {"p": "LP.02", "q": "Los clientes ya tenían internet, pero nslookup google.es daba SERVFAIL. ¿Por qué?", "a": "BIND9 era autoritativo solo para qian.local y no sabía resolver dominios de fuera", "w": ["Porque el SNAT bloqueaba el puerto 53", "Porque el DHCP no daba DNS", "Porque faltaba la clave TSIG"], "e": "No tenía forwarders configurados, así que no podía reenviar las consultas que no conocía."}, {"p": "LP.02", "q": "¿Cómo se arregló el SERVFAIL?", "a": "Con forwarders 8.8.8.8 y 1.1.1.1 en named.conf.options", "w": ["Añadiendo google.es a la zona qian.local", "Desactivando nftables", "Cambiando el DNS de los clientes a 127.0.0.1"], "e": "Lo que BIND9 no gestiona, lo reenvía a los DNS públicos de Google y Cloudflare."}, {"p": "LP.02", "q": "¿Qué problema tienen las reglas creadas con nft add?", "a": "Solo existen en memoria y se pierden al reiniciar", "w": ["No se aplican hasta reiniciar", "Solo funcionan con IPv6", "Borran las reglas anteriores"], "e": "Hay que volcarlas al fichero que carga el servicio nftables al arrancar."}, {"p": "LP.02", "q": "¿Qué comando guarda las reglas de forma persistente?", "a": "nft list ruleset > /etc/nftables.conf", "w": ["nft save nat", "nft list tables > /etc/sysctl.conf", "systemctl save nftables"], "e": "Sustituye la tabla inet filter de ejemplo que trae el fichero por defecto por la configuración real."}, {"p": "LP.02", "q": "¿Qué hace nft list ruleset?", "a": "Muestra todo lo cargado en el kernel: tablas, cadenas y reglas", "w": ["Muestra solo la tabla nat", "Borra todas las reglas", "Muestra las IPs de los clientes"], "e": "Equivale a listar todas las tablas a la vez."}, {"p": "LP.02", "q": "¿Qué falta para que las reglas se carguen solas en cada arranque?", "a": "systemctl enable nftables", "w": ["systemctl enable bind9", "netplan apply", "echo 1 > ip_forward"], "e": "El servicio nftables lee /etc/nftables.conf al arrancar."}], "t2": [{"p": "LP.03", "q": "¿Qué papel tiene Postfix en la práctica?", "a": "Es el MTA: envía y recibe el correo por SMTP", "w": ["Da acceso a los buzones por IMAP", "Es el webmail", "Es el cliente de escritorio"], "e": "Dovecot da el acceso a los buzones, Roundcube es el webmail y Thunderbird el cliente de escritorio."}, {"p": "LP.03", "q": "¿Qué tipo de configuración se eligió al instalar Postfix?", "a": "Sitio de Internet", "w": ["Solo local", "Sin configuración", "Satélite"], "e": "El correo se envía y recibe directamente por SMTP. El System mail name es qian.local."}, {"p": "LP.03", "q": "¿Dónde queda guardado el nombre del dominio de correo?", "a": "/etc/mailname", "w": ["/etc/hostname", "/etc/postfix/master.cf", "/etc/dovecot/dovecot.conf"], "e": "Si se cambia, hay que reiniciar Postfix."}, {"p": "LP.03", "q": "¿Por qué se añade 172.16.0.0/16 a mynetworks en main.cf?", "a": "Para que Postfix confíe en los clientes de la red local y les deje hacer relay", "w": ["Para que Postfix escuche en IPv6", "Para bloquear la red interna", "Para que Dovecot use Maildir"], "e": "Sin eso, Postfix no dejaría enviar correo a los equipos de la red."}, {"p": "LP.03", "q": "¿Para qué se descomenta auth_allow_cleartext = yes en 10-auth.conf?", "a": "Para permitir autenticarse en texto plano dentro de la red local", "w": ["Para obligar a usar TLS", "Para desactivar la autenticación", "Para usar el formato Maildir"], "e": "Es necesario para Roundcube y Thunderbird sin cifrado."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre mbox y Maildir?", "a": "mbox guarda todo el buzón en un fichero; Maildir guarda cada correo en un fichero aparte", "w": ["mbox es para IMAP y Maildir para POP3", "Maildir cifra los correos", "No hay diferencia"], "e": "Se pasa a mail_driver = maildir y mail_path = ~/Maildir. Los correos nuevos quedan en ~/Maildir/new/."}, {"p": "LP.03", "q": "¿Qué diferencia hay entre POP3 e IMAP?", "a": "POP3 descarga el correo al cliente; IMAP lo deja en el servidor y sincroniza todos los clientes", "w": ["POP3 envía correo e IMAP lo recibe", "IMAP es más antiguo que POP3", "POP3 es cifrado e IMAP no"], "e": "Por eso lo que se ve en Roundcube también aparece en Thunderbird."}, {"p": "LP.03", "q": "¿Qué indica el registro MX de la zona qian.local?", "a": "Qué servidor recibe el correo del dominio", "w": ["El alias del webmail", "La IP del cliente Thunderbird", "El servidor DHCP"], "e": "Apunta a server.qian.local. Se comprueba con dig -t MX qian.local."}, {"p": "LP.03", "q": "¿Qué alias (CNAME) se crearon en la zona DNS?", "a": "pop3, imap, mail y smtp", "w": ["www, ftp y ns1", "correo y web", "mx1 y mx2"], "e": "Todos apuntan a server.qian.local. Gracias a ellos Thunderbird detecta solo los servidores."}, {"p": "LP.03", "q": "¿Por qué se instaló MySQL para Roundcube?", "a": "Roundcube necesita una base de datos para guardar su configuración", "w": ["Para guardar los correos", "Porque Postfix lo necesita", "Para el DNS"], "e": "El asistente de dbconfig-common crea la base de datos automáticamente."}, {"p": "LP.03", "q": "En round.conf, ¿para qué sirve el bloque <Directory /var/lib/roundcube> con Require all granted?", "a": "Para dar permiso de acceso al directorio y evitar el error 403", "w": ["Para activar HTTPS", "Para cambiar el puerto a 8080", "Para limitar el acceso a la red local"], "e": "El virtual host tiene ServerName correo.qian.local y DocumentRoot /var/lib/roundcube, y se activa con a2ensite."}, {"p": "LP.03", "q": "¿Qué valores se ponen en config.inc.php de Roundcube?", "a": "imap_host = 'localhost:143' y smtp_host = 'localhost:25'", "w": ["imap_host = 'localhost:110' y smtp_host = 'localhost:587'", "imap_host = '172.16.1.50' y smtp_host = '172.16.1.60'", "imap_host = 'mail.qian.local:993' y smtp_host = 'mail.qian.local:465'"], "e": "Roundcube corre en el mismo servidor que Dovecot y Postfix, así que apunta a localhost."}, {"p": "LP.04", "q": "¿Qué protocolo usa Ejabberd?", "a": "XMPP (Jabber)", "w": ["SIP", "IRC", "SMTP"], "e": "Es un protocolo abierto de mensajería instantánea."}, {"p": "LP.04", "q": "¿Cómo se instaló Ejabberd 23.01?", "a": "Descargando el .deb oficial de GitHub con wget e instalándolo con dpkg -i", "w": ["Con apt install ejabberd desde los repositorios de Ubuntu", "Con pip install ejabberd", "Compilándolo desde el código fuente"], "e": "wget del release 23.01 de processone/ejabberd y dpkg -i ejabberd*.deb."}, {"p": "LP.04", "q": "¿Dónde está el fichero principal de configuración de Ejabberd?", "a": "/opt/ejabberd/conf/ejabberd.yml", "w": ["/etc/ejabberd/ejabberd.conf", "/etc/default/ejabberd", "/var/lib/ejabberd/config.yml"], "e": "Ahí se configuran mod_muc y la acl del administrador."}, {"p": "LP.04", "q": "¿Para qué sirve mod_muc con host: muc.qian.local?", "a": "Para gestionar las salas de chat multiusuario en ese subdominio", "w": ["Para el panel web de administración", "Para cifrar los mensajes", "Para registrar usuarios"], "e": "MUC = multi-user chat (salas de conferencia)."}, {"p": "LP.04", "q": "¿Qué se define en el bloque acl de ejabberd.yml?", "a": "Al usuario admin como administrador del servidor", "w": ["La lista de puertos abiertos", "Los amigos de cada usuario", "La contraseña de todos los usuarios"], "e": "admin: user: \"admin\" le da privilegios de administración."}, {"p": "LP.04", "q": "¿Qué hace ejabberdctl register admin qian.local Cursos1?", "a": "Crea el usuario admin@qian.local con esa contraseña", "w": ["Reinicia el servidor", "Borra el usuario admin", "Muestra los usuarios conectados"], "e": "Sin ese usuario no se podría entrar al panel web."}, {"p": "LP.04", "q": "¿En qué puerto está el panel Ejabberd Web Admin?", "a": "5280", "w": ["5222", "8000", "1935"], "e": "Se entra en http://172.16.1.1:5280/admin."}, {"p": "LP.04", "q": "¿Qué puerto usan los clientes XMPP como Pidgin?", "a": "5222", "w": ["5280", "25", "143"], "e": "Se indica en la pestaña Avanzadas de la cuenta."}, {"p": "LP.04", "q": "¿Por qué en Pidgin se puso el servidor 172.16.1.1 en Avanzadas?", "a": "Porque el cliente Windows no resolvía el dominio por DNS", "w": ["Porque Pidgin no admite nombres", "Para usar el puerto 5280", "Para conectarse al panel web"], "e": "Sin eso, Pidgin no encontraba el servidor de qian.local."}, {"p": "LP.04", "q": "¿Qué hay que hacer para que cristina y daniel se vean conectados en Pidgin?", "a": "Añadirse como amigos y que el otro autorice la solicitud, en los dos sentidos", "w": ["Nada, se ven automáticamente", "Crear una sala con mod_muc", "Reiniciar Ejabberd"], "e": "Amigos → Añadir un amigo con el JID del otro usuario (daniel@qian.local)."}, {"p": "LP.05", "q": "¿Qué hace Icecast2?", "a": "Recibe una fuente de audio y la reparte en streaming a todos los oyentes", "w": ["Descarga canciones de YouTube", "Convierte el audio a Ogg", "Reproduce el audio en el servidor"], "e": "La fuente aquí es ffmpeg; los oyentes, el navegador, VLC o Audacious."}, {"p": "LP.05", "q": "¿En qué puerto escucha Icecast2 en la práctica?", "a": "8000", "w": ["1935", "8080", "5222"], "e": "Se configura en el bloque <listen-socket> de icecast.xml, junto con la dirección 172.16.1.1."}, {"p": "LP.05", "q": "¿Por qué se pone ENABLE=true en /etc/default/icecast2?", "a": "Porque en Ubuntu el servicio viene deshabilitado por defecto", "w": ["Para activar el modo administrador", "Para abrir el puerto en el firewall", "Para habilitar el formato Ogg"], "e": "Después se arranca con systemctl enable --now icecast2."}, {"p": "LP.05", "q": "¿Qué hace systemctl enable --now icecast2?", "a": "Lo habilita en el arranque y lo inicia en el mismo comando", "w": ["Solo lo inicia una vez", "Solo lo habilita para el próximo arranque", "Lo reinicia"], "e": "--now une enable y start."}, {"p": "LP.05", "q": "¿Qué contraseñas se configuran en icecast.xml?", "a": "Las de fuente (source), relay y administrador", "w": ["Las de los oyentes", "La del usuario root", "La de yt-dlp"], "e": "La de fuente es la que usa ffmpeg para emitir."}, {"p": "LP.05", "q": "¿Qué hace la opción -x de yt-dlp?", "a": "Extrae solo el audio del vídeo", "w": ["Descarga en máxima calidad de vídeo", "Borra el fichero original", "Emite el audio al servidor"], "e": "Con --audio-format vorbis se convierte a Ogg Vorbis y se genera cancion.ogg."}, {"p": "LP.05", "q": "En ffmpeg, ¿qué hace la opción -re?", "a": "Lee el fichero a su velocidad real, como una emisión en directo", "w": ["Recodifica el audio", "Repite el fichero en bucle", "Reduce la calidad"], "e": "Sin -re, ffmpeg enviaría el fichero entero lo más rápido posible."}, {"p": "LP.05", "q": "En icecast://source:Cursos1@172.16.1.1:8000/stream.ogg, ¿qué es /stream.ogg?", "a": "El mountpoint: la ruta del stream dentro del servidor", "w": ["El nombre del fichero en el disco del cliente", "El usuario de Icecast", "El puerto"], "e": "Los clientes lo escuchan en http://172.16.1.1:8000/stream.ogg."}, {"p": "LP.05", "q": "¿Dónde se ve en el navegador el mountpoint disponible?", "a": "En http://172.16.1.1:8000/status.xsl", "w": ["En http://172.16.1.1:5280/admin", "En http://172.16.1.1/roundcube", "En rtmp://172.16.1.1/live/stream"], "e": "Desde esa página se puede escuchar el stream con el reproductor integrado."}, {"p": "LP.06", "q": "¿Qué protocolo y puerto usa el servidor de vídeo?", "a": "RTMP en el puerto 1935", "w": ["HTTP en el puerto 8000", "XMPP en el puerto 5222", "RTMP en el puerto 8080"], "e": "Los clientes se conectan a rtmp://172.16.1.1/live/stream."}, {"p": "LP.06", "q": "¿Qué paquete añade a NGINX la función de streaming RTMP?", "a": "libnginx-mod-rtmp", "w": ["icecast2", "nginx-extras-video", "ffmpeg"], "e": "Se instala con apt install nginx libnginx-mod-rtmp."}, {"p": "LP.06", "q": "¿Dónde va el bloque rtmp en nginx.conf?", "a": "Al final del fichero, fuera del bloque http", "w": ["Dentro del bloque http", "En sites-available/default", "En /etc/default/nginx"], "e": "rtmp { server { listen 1935; application live { live on; } } }. Es un servicio distinto de la web."}, {"p": "LP.06", "q": "¿Qué comando comprueba la sintaxis de NGINX antes de reiniciarlo?", "a": "nginx -t", "w": ["nginx -V", "systemctl check nginx", "named-checkzone"], "e": "Responde syntax is ok / test is successful."}, {"p": "LP.06", "q": "¿Por qué se movió el sitio web por defecto de NGINX al puerto 8080?", "a": "Para evitar conflictos con el puerto 80", "w": ["Porque RTMP usa el 80", "Porque Icecast usa el 8080", "Porque VLC solo lee el 8080"], "e": "Se cambia en /etc/nginx/sites-available/default."}, {"p": "LP.06", "q": "En rtmp://172.16.1.1/live/stream, ¿qué es live?", "a": "La aplicación definida en nginx.conf donde se publica el directo", "w": ["El nombre del fichero de vídeo", "El usuario de NGINX", "El códec de vídeo"], "e": "La URL es rtmp://IP/aplicación/nombre_del_stream."}, {"p": "LP.06", "q": "¿Por qué yt-dlp descarga el vídeo en avc1 (H.264) y el audio en mp4a (AAC)?", "a": "Porque son códecs que admite FLV/RTMP y así se puede emitir sin recodificar", "w": ["Porque son los únicos que tiene YouTube", "Porque Icecast solo admite esos", "Porque así ocupa menos que en Ogg"], "e": "Con -c copy, ffmpeg envía el vídeo tal cual, sin volver a codificarlo."}, {"p": "LP.06", "q": "¿Qué hace -f flv en ffmpeg -re -i laquinta.mp4 -c copy -f flv rtmp://...?", "a": "Empaqueta la salida en formato FLV, el que se usa para enviar por RTMP", "w": ["Convierte el vídeo a Flash para el navegador", "Baja la calidad del vídeo", "Guarda una copia en el servidor"], "e": "-re envía al ritmo real y -c copy no recodifica."}, {"p": "LP.06", "q": "¿Qué se comprobó al conectar a la vez Ubuntu Desktop y Windows 11 a la misma URL?", "a": "Que el servidor admite varios clientes simultáneos", "w": ["Que RTMP solo admite un cliente", "Que hace falta un stream por cliente", "Que Windows no reproduce RTMP"], "e": "NGINX-RTMP reparte el mismo directo a todos los clientes conectados."}]}, "names": {"t1": "Semana 1 · LP.01 – LP.02", "t2": "Semana 2 · LP.03 – LP.06"}, "pfx": "srv_"}, "ev2": {"data": {"t1": [{"p": "IPS.01", "q": "¿En qué sistema operativo se basa pfSense?", "a": "FreeBSD", "w": ["Debian", "OpenBSD", "Ubuntu Server"], "e": "pfSense es FreeBSD con el filtro pf; lo desarrolla Netgate"}, {"p": "IPS.01", "q": "¿Qué adaptadores de VirtualBox se asignan a pfSense en la práctica 01?", "a": "WAN en adaptador puente y LAN en red interna", "w": ["WAN en red interna y LAN en adaptador puente", "WAN y LAN en NAT", "WAN en NAT y LAN en solo-anfitrión"], "e": "WAN en puente para estar en la red del router; LAN en red interna aislada"}, {"p": "IPS.01", "q": "¿Qué esquema de particionado se usa en la instalación?", "a": "ZFS stripe automático", "w": ["UFS manual", "ZFS mirror", "LVM con ext4"], "e": "Instalación automática ZFS stripe: un solo disco, sin redundancia"}, {"p": "IPS.01", "q": "¿Por qué se cambia la IP de LAN a 192.168.10.1/24?", "a": "Porque la LAN por defecto coincidía con la red del router (192.168.1.0/24) y WAN y LAN no pueden estar en la misma red", "w": ["Porque Kea DHCP solo admite esa red", "Porque así la LAN queda dentro de la DMZ", "Porque OpenVPN lo exige"], "e": "Con WAN y LAN en la misma red no se puede enrutar ni entrar al panel"}, {"p": "IPS.01", "q": "¿Qué hace el comando pfctl -d?", "a": "Desactiva temporalmente el filtro de paquetes pf", "w": ["Borra todas las reglas de forma permanente", "Reinicia el servicio web de pfSense", "Activa el filtro de paquetes"], "e": "-d desactiva pf (todo pasa); -e lo vuelve a activar"}, {"p": "IPS.01", "q": "¿Cuáles son las credenciales por defecto del panel web?", "a": "admin / pfsense", "w": ["admin / admin", "root / pfsense", "pfsense / admin"], "e": "admin / pfsense; por eso luego se deshabilita admin"}, {"p": "IPS.01", "q": "¿Por qué se desmarca “Block RFC1918 private networks” en la WAN del laboratorio?", "a": "Porque la WAN usa una red privada (192.168.1.x) y, si no, se descartaría el tráfico del equipo anfitrión", "w": ["Porque mejora el rendimiento del firewall", "Porque lo exige el servidor DHCP", "Porque así se habilita IPv6"], "e": "La WAN del lab es privada; con RFC1918 marcado se descarta el tráfico del anfitrión"}, {"p": "IPS.01", "q": "¿Cómo es la regla creada en Firewall > Rules > WAN para entrar al panel?", "a": "Origen red WAN, destino IP de pfSense, puerto 443", "w": ["Origen any, destino LAN net, puerto 80", "Origen WAN address, destino any, puerto 22", "Origen LAN net, destino WAN, puerto 443"], "e": "Red WAN → IP de pfSense, TCP 443 (HTTPS del WebGUI)"}, {"p": "IPS.01", "q": "Una vez creada la regla de acceso, ¿qué se ejecuta en la consola?", "a": "pfctl -e, para volver a activar el filtro", "w": ["reboot", "pfctl -F all", "Nada, el filtro se activa solo"], "e": "pfctl -e reactiva el filtro y la regla 443 mantiene el acceso"}, {"p": "IPS.01", "q": "Antes de crear la regla ICMP, ¿qué ocurre al hacer ping a pfSense?", "a": "No responde, porque no hay ninguna regla que lo permita", "w": ["Responde siempre", "Responde solo con IPv6", "Da un error de DNS"], "e": "La WAN deniega por defecto todo lo que no tiene regla, ICMP incluido"}, {"p": "IPS.01", "q": "¿Por qué se crea el usuario clockworker y se deshabilita admin?", "a": "Porque admin/pfsense es conocido por todos y deshabilitarlo reduce la superficie de ataque", "w": ["Porque lo obliga la licencia de pfSense", "Porque admin no tiene permisos suficientes", "Porque OpenVPN no acepta el usuario admin"], "e": "Usuario conocido = menos superficie de ataque si se deshabilita"}, {"p": "IPS.02", "q": "¿Qué IP tiene pfSense en la interfaz DMZ?", "a": "192.168.20.1/24", "w": ["192.168.2.1/24", "192.168.10.254/24", "10.0.20.1/16"], "e": "DMZ 192.168.20.1/24, distinta de la LAN 192.168.10.0/24"}, {"p": "IPS.02", "q": "¿Por qué se cambia de ISC DHCP a Kea DHCP?", "a": "Porque pfSense avisa de que ISC DHCP está obsoleto", "w": ["Porque Kea solo funciona con IPv6", "Porque Kea es obligatorio para la DMZ", "Porque ISC no permite reservas"], "e": "ISC DHCP está obsoleto; Kea es su sustituto"}, {"p": "IPS.02", "q": "¿Qué IP y hostname se reservan para Windows Server 2025?", "a": "192.168.10.2 / dc01", "w": ["192.168.20.2 / dc01", "192.168.10.100 / ws01", "192.168.10.1 / pfsense"], "e": "WS = 192.168.10.2, hostname dc01"}, {"p": "IPS.02", "q": "¿Qué IP se reserva para el servidor Linux de la DMZ?", "a": "192.168.20.2", "w": ["192.168.20.1", "192.168.10.3", "192.168.2.10"], "e": "Linux DMZ = 192.168.20.2, destino de todos los DNAT"}, {"p": "IPS.02", "q": "¿Por qué se usan reservas estáticas por MAC?", "a": "Para que la IP no cambie al reiniciar y no se rompan las reglas de firewall y NAT", "w": ["Para ahorrar direcciones del pool", "Para cifrar el tráfico DHCP", "Para que el servidor no necesite gateway"], "e": "Las reglas apuntan a IPs fijas; si cambian, se rompen"}, {"p": "IPS.02", "q": "¿Por qué la IP fija se elige fuera del pool dinámico?", "a": "Para que el DHCP no entregue esa misma IP a otro equipo", "w": ["Porque el pool no admite IPs bajas", "Porque Kea lo exige", "Para que el DNS pueda resolverla"], "e": "Evita conflicto: el DHCP no la dará a otro equipo"}, {"p": "IPS.02", "q": "¿Qué comandos se ejecutan en Windows para que tome la IP reservada?", "a": "ipconfig /release e ipconfig /renew", "w": ["ipconfig /flushdns e ipconfig /registerdns", "ipconfig /all", "netsh int ip reset"], "e": "/release suelta la IP y /renew pide la nueva (la reservada)"}, {"p": "IPS.02", "q": "¿Qué nombre de dominio se crea al promover el controlador de dominio?", "a": "clockwork.lan", "w": ["clockwork.local", "clockworker.lan", "pfsense.lan"], "e": "Dominio clockwork.lan"}, {"p": "IPS.02", "q": "¿Por qué se añade el registro A pfsense.clockwork.lan → 192.168.10.1?", "a": "Porque el DC pasa a usarse a sí mismo (127.0.0.1) como DNS y sin ese registro no resuelve el nombre del firewall", "w": ["Para que el DHCP funcione", "Para que arranque OpenVPN", "Para activar el SNAT"], "e": "El DC se consulta a sí mismo (127.0.0.1) y reenvía a pfSense; necesita el registro A"}, {"p": "IPS.02", "q": "¿Con qué se comprueba que WS resuelve pfsense.clockwork.lan?", "a": "ping y nslookup", "w": ["netstat -an", "arp -a", "route print"], "e": "ping y nslookup comprueban la resolución del nombre"}, {"p": "IPS.03", "q": "Con SNAT, ¿qué IP de origen ven los servidores de internet cuando sale un equipo de la LAN o DMZ?", "a": "192.168.1.235, la IP WAN de pfSense", "w": ["192.168.1.1", "192.168.10.1", "192.168.20.2"], "e": "SNAT sustituye el origen privado por la IP WAN 192.168.1.235"}, {"p": "IPS.03", "q": "¿Cómo se publica SSH desde la WAN?", "a": "WAN 2222 → 192.168.20.2:22", "w": ["WAN 22 → 192.168.20.2:22", "WAN 2222 → 192.168.10.2:22", "WAN 8022 → 192.168.20.2:2222"], "e": "WAN 2222 → 192.168.20.2:22"}, {"p": "IPS.03", "q": "¿Por qué se usa el puerto 2222 en la WAN para SSH?", "a": "Para no chocar con un SSH de gestión del firewall y reducir los escaneos automáticos al 22", "w": ["Porque el 22 está reservado para DHCP", "Porque SSH no funciona en el 22 detrás de NAT", "Porque el 2222 cifra mejor"], "e": "Evita choque con gestión SSH y escaneos triviales al 22"}, {"p": "IPS.03", "q": "¿Cómo se publica HTTP?", "a": "WAN 8080 → 192.168.20.2:80", "w": ["WAN 80 → 192.168.20.2:8080", "WAN 443 → 192.168.20.2:80", "WAN 8080 → 192.168.10.2:80"], "e": "WAN 8080 → 192.168.20.2:80"}, {"p": "IPS.03", "q": "¿Por qué HTTP se publica en el 8080 y no en el 80?", "a": "Porque el 80/443 de la WAN lo usa el panel web de pfSense", "w": ["Porque el 8080 es más seguro", "Porque Apache solo escucha en 8080", "Porque lo obliga Squid"], "e": "El 80/443 de la WAN pertenecen al WebGUI de pfSense"}, {"p": "IPS.03", "q": "¿Qué comando se usa para conectar por SSH desde la WAN?", "a": "ssh clockworker@IP_WAN -p 2222", "w": ["ssh clockworker@IP_WAN:2222", "ssh -P 2222 IP_WAN", "ssh -port 2222 clockworker"], "e": "En ssh el puerto va con -p minúscula"}, {"p": "IPS.03", "q": "¿Cómo se conecta por FTP en la práctica?", "a": "ftp y después open IP_WAN 2121", "w": ["ftp IP_WAN:21", "ftp -p 2121 IP_WAN", "sftp IP_WAN 2121"], "e": "ftp → open IP 2121"}, {"p": "IPS.03", "q": "¿Por qué FTP es el servicio más delicado de publicar tras NAT?", "a": "Porque además del canal de control (21) abre canales de datos (20 en activo o puertos altos en pasivo)", "w": ["Porque funciona sobre UDP", "Porque no admite contraseñas", "Porque solo funciona con IPv6"], "e": "Control en 21 y datos en 20 (activo) o puertos altos (pasivo)"}, {"p": "IPS.03", "q": "¿Qué puertos usan SMB y MySQL?", "a": "445 y 3306", "w": ["139 y 1433", "445 y 5432", "137 y 3306"], "e": "SMB 445 y MySQL 3306"}, {"p": "IPS.03", "q": "¿Por qué se elimina la regla de ejemplo RDP 3389 hacia Windows Server?", "a": "Porque WS está en la LAN y no debe ser accesible desde la WAN", "w": ["Porque RDP no funciona detrás de NAT", "Porque choca con Squid", "Porque RDP usa UDP"], "e": "Un equipo de la LAN expuesto a WAN rompe la segmentación"}, {"p": "IPS.03", "q": "¿Por qué hace falta una regla de paso/salida en la interfaz DMZ?", "a": "Porque una interfaz nueva no trae reglas y lo bloquea todo: sin ella mysqlsh perdía la conexión y la DMZ no salía a internet", "w": ["Para que funcione el DHCP", "Para que arranque OpenVPN", "Para que la WAN acceda al panel"], "e": "Las interfaces OPT nacen sin reglas = todo bloqueado"}, {"p": "IPS.03", "q": "¿Dónde se coloca la regla que bloquea DMZ → LAN?", "a": "En la interfaz DMZ, por encima de la regla de permiso general", "w": ["En la interfaz LAN, al final de la lista", "En la interfaz WAN", "En NAT Outbound"], "e": "Las reglas se ponen en la interfaz de entrada y gana la primera que coincide"}, {"p": "IPS.03", "q": "¿Qué resultado se espera al terminar la práctica 03?", "a": "LAN → DMZ sí, DMZ → internet sí, DMZ → LAN no", "w": ["LAN → DMZ no, DMZ → LAN sí", "Todo bloqueado salvo WAN", "Todo permitido entre zonas"], "e": "LAN → DMZ sí, DMZ → WAN sí, DMZ → LAN no"}, {"p": "IPS.04", "q": "¿Qué certificados de autoridad se crean antes de instalar Squid?", "a": "Una CA raíz autofirmada (CA_Proxy) y una CA intermedia (CA_Firma_Proxy) firmada por la raíz", "w": ["Dos certificados de servidor sin CA", "Una petición CSR y una lista CRL", "Un certificado de Let’s Encrypt"], "e": "CA_Proxy (raíz autofirmada) firma a CA_Firma_Proxy (intermedia)"}, {"p": "IPS.04", "q": "¿Para qué sirve la CA intermedia?", "a": "Para firmar los certificados que genera Squid sin exponer la clave privada de la raíz, y poder revocarla sin tocar la raíz", "w": ["Para que el proxy vaya más rápido", "Porque pfSense no permite usar una CA raíz", "Para la VPN de la práctica 06"], "e": "Protege la clave de la raíz y permite revocar solo la intermedia"}, {"p": "IPS.04", "q": "¿Por qué no se habilita la caché local de Squid?", "a": "Porque con fibra hay ancho de banda de sobra y no es necesaria en el laboratorio", "w": ["Porque Squid no tiene caché", "Porque rompe SSL Bump", "Porque consume la memoria de Kea"], "e": "Con fibra no hace falta cachear en el lab"}, {"p": "IPS.04", "q": "¿Qué se elige en “Proxy interface”?", "a": "LAN y loopback", "w": ["WAN", "DMZ", "OpenVPN"], "e": "LAN y loopback, porque las redirecciones van a 127.0.0.1"}, {"p": "IPS.04", "q": "¿Qué redirecciones de puerto se crean en la LAN?", "a": "80 → 3128 y 443 → 3129", "w": ["80 → 3129 y 443 → 3128", "80 → 8080 y 443 → 8443", "80 y 443 → 3128"], "e": "80 → 3128 (HTTP) y 443 → 3129 (HTTPS/SSL)"}, {"p": "IPS.04", "q": "¿A qué IP apuntan esas redirecciones?", "a": "127.0.0.1, porque Squid escucha en el propio pfSense", "w": ["192.168.1.235", "192.168.10.2", "8.8.8.8"], "e": "Squid escucha en el propio pfSense"}, {"p": "IPS.04", "q": "¿Qué regla de la LAN se deshabilita y por qué?", "a": "La regla por defecto “allow LAN to any”, para que HTTP y HTTPS tengan que pasar por el proxy", "w": ["La anti-lockout, para que nadie entre al panel", "La de bloqueo RFC1918", "La regla ICMP de la WAN"], "e": "Sin quitar “allow LAN to any”, el tráfico podría salir sin pasar por el proxy"}, {"p": "IPS.04", "q": "Tras deshabilitar esa regla, ¿qué regla hay que añadir para que la navegación funcione?", "a": "Una para DNS (53) desde la LAN hacia pfSense", "w": ["Una para RDP 3389", "Una para UDP 1194", "Una para SMB 445"], "e": "Sin DNS (53) no se resuelven nombres y no se navega"}, {"p": "IPS.04", "q": "En modo Splice All, ¿qué aparece en el Access log al entrar en Google?", "a": "TCP_TUNNEL/200", "w": ["TCP_DENIED/403", "TCP_MISS/200", "TCP_HIT/200"], "e": "TCP_TUNNEL/200 = Squid solo hace de túnel, no descifra"}, {"p": "IPS.04", "q": "En modo Splice All, ¿qué certificado ve el navegador?", "a": "El original del sitio web, porque el handshake se hace directamente con la web", "w": ["Uno emitido por CA_Firma_Proxy", "Uno autofirmado por pfSense", "Ninguno, la web va sin cifrar"], "e": "En splice el handshake es directo cliente–web"}, {"p": "IPS.04", "q": "Antes de pasar a Bump, ¿qué se añade a la whitelist y por qué?", "a": "pfsense.clockwork.lan y clockwork.lan, para no perder el acceso al panel desde la LAN (entrando por nombre)", "w": ["google.com, para las pruebas", "netflix.com, para bloquearlo después", "127.0.0.1, para que Squid arranque"], "e": "Con Bump el panel por IP desde la LAN deja de funcionar; se entra por FQDN en whitelist"}, {"p": "IPS.04", "q": "¿En qué almacén de Windows se importa la CA descargada de pfSense?", "a": "Entidades de certificación raíz de confianza", "w": ["Personal", "Entidades de certificación intermedias", "Editores de confianza"], "e": "Raíz de confianza, porque es una CA autofirmada"}, {"p": "IPS.04", "q": "Si tras activar Bump no puedes entrar al panel desde la LAN, ¿qué haces?", "a": "Entrar desde la WAN (equipo anfitrión) por IP, donde no pasa por el proxy", "w": ["Reinstalar pfSense", "Entrar desde la DMZ", "No tiene solución"], "e": "Desde la WAN no hay proxy y sigue la regla 443"}, {"p": "IPS.05", "q": "¿De dónde se descarga la blacklist?", "a": "Universidad de Toulouse Capitole (dsi.ut-capitole.fr)", "w": ["Shallalist", "Google Safe Browsing", "Netgate"], "e": "Blacklist de la Universidad de Toulouse Capitole"}, {"p": "IPS.05", "q": "¿Cuántas categorías trae la blacklist descargada en el vídeo?", "a": "66", "w": ["12", "36", "120"], "e": "66 categorías"}, {"p": "IPS.05", "q": "¿Por qué se cambia el Default access de la Common ACL de deny a allow?", "a": "Porque con deny global sin excepciones se bloquea todo el tráfico de la LAN, incluido el panel", "w": ["Porque allow es más seguro", "Porque es obligatorio para descargar la lista", "Para que funcione OpenVPN"], "e": "Deny global sin excepciones corta todo el tráfico web de la LAN"}, {"p": "IPS.05", "q": "¿Qué categoría se pone en deny para bloquear redes sociales?", "a": "social_networks", "w": ["forums", "chat", "blog"], "e": "social_networks"}, {"p": "IPS.05", "q": "Según el PDF de la práctica, ¿qué otra categoría hay que bloquear además de redes sociales?", "a": "shortener (acortadores de URL)", "w": ["games", "ads", "malware"], "e": "La entrega pide shortener y socialnetworks"}, {"p": "IPS.05", "q": "¿Por qué hay que esperar y borrar la caché del navegador tras aplicar los cambios?", "a": "Porque los servicios se reinician en segundo plano y el navegador puede mostrar una página guardada", "w": ["Para renovar la IP por DHCP", "Para descargar la CA", "Para borrar la blacklist"], "e": "Reinicio en segundo plano + caché del navegador = falso “no funciona”"}, {"p": "IPS.05", "q": "¿Qué puerto nuevo abre SquidGuard?", "a": "Ninguno: reutiliza el flujo de Squid (3128/3129)", "w": ["3130", "8080", "3131"], "e": "SquidGuard va dentro de Squid; no tiene puerto propio"}, {"p": "IPS.06", "q": "¿Por qué se usa una VPN en vez de un port forward al 3389?", "a": "Porque RDP expuesto en la WAN es inseguro; el túnel cifra y autentica antes de llegar a la LAN", "w": ["Porque RDP no funciona detrás de NAT", "Porque la VPN es más rápida", "Porque Windows lo exige"], "e": "RDP expuesto es inseguro; la VPN cifra y autentica antes"}, {"p": "IPS.06", "q": "¿Qué modo de servidor OpenVPN se configura?", "a": "Remote Access (SSL/TLS + User Auth)", "w": ["Peer to Peer (Shared Key)", "Remote Access (User Auth) sin certificados", "Site to Site"], "e": "SSL/TLS + User Auth = certificado + usuario y contraseña"}, {"p": "IPS.06", "q": "¿En qué protocolo y puerto escucha el servidor OpenVPN?", "a": "UDP 1194", "w": ["TCP 443", "UDP 500", "TCP 1723"], "e": "UDP 1194, puerto oficial de OpenVPN"}, {"p": "IPS.06", "q": "¿Qué Tunnel network se configura?", "a": "11.1.0.0/24", "w": ["192.168.10.0/24", "10.8.0.0/24", "192.168.20.0/24"], "e": "11.1.0.0/24; no debe solaparse con LAN, DMZ ni la red del cliente"}, {"p": "IPS.06", "q": "¿Qué Local network se configura y qué significa?", "a": "192.168.10.0/24: la LAN a la que el cliente podrá llegar por el túnel", "w": ["192.168.20.0/24: la DMZ", "11.1.0.0/24: la red del túnel", "0.0.0.0/0: todo internet"], "e": "Local network = ruta hacia la LAN que se empuja al cliente"}, {"p": "IPS.06", "q": "¿Qué servidor DNS se empuja al cliente VPN?", "a": "192.168.10.2", "w": ["192.168.10.1", "8.8.8.8", "11.1.0.1"], "e": "El DC 192.168.10.2 resuelve clockwork.lan"}, {"p": "IPS.06", "q": "¿Qué reglas de firewall hacen falta para la VPN?", "a": "Una en WAN (UDP → WAN address:1194) y otra en la interfaz OpenVPN hacia la LAN", "w": ["Solo una en WAN", "Solo una en LAN", "Un port forward del 1194 al DC"], "e": "WAN deja llegar al servidor VPN; la pestaña OpenVPN deja pasar el tráfico del túnel a la LAN"}, {"p": "IPS.06", "q": "¿Qué paquete se instala para descargar el perfil del cliente?", "a": "openvpn-client-export", "w": ["pfBlockerNG", "squidGuard", "ntopng"], "e": "openvpn-client-export genera el perfil con CA y certificado incluidos"}, {"p": "IPS.06", "q": "¿Por qué no se añade bob al grupo de administradores?", "a": "Por el principio de mínimo privilegio", "w": ["Porque bob no puede tener certificado", "Porque los administradores no pueden usar la VPN", "Porque lo exige OpenVPN Connect"], "e": "Mínimo privilegio: usa la VPN, no administra pfSense"}, {"p": "IPS.06", "q": "¿Cómo se accede a RDP en esta práctica?", "a": "TCP 3389, solo por dentro del túnel VPN hacia 192.168.10.2", "w": ["UDP 3389 expuesto en la WAN", "TCP 5900 por el túnel", "TCP 3389 con un port forward en la WAN"], "e": "TCP 3389 solo por el túnel, nunca expuesto en WAN"}, {"p": "Teoría", "q": "¿Qué tipo de firewall sigue el estado de las conexiones activas para decidir si un paquete pertenece a una conexión autorizada?", "a": "Inspección con estado (stateful)", "w": ["Filtrado de paquetes", "Capa de aplicación", "Proxy inverso"], "e": "Stateful sigue la tabla de estados de las conexiones"}, {"p": "Teoría", "q": "¿En qué capa del modelo OSI trabaja un firewall de filtrado de paquetes?", "a": "Capa de red", "w": ["Capa de aplicación", "Capa física", "Capa de presentación"], "e": "Analiza cabeceras IP, puerto y protocolo (capa de red)"}, {"p": "Teoría", "q": "¿Qué significan las siglas DORA del proceso DHCP?", "a": "Discover, Offer, Request, Acknowledge", "w": ["Deliver, Order, Reply, Accept", "Detect, Obtain, Release, Assign", "Discover, Open, Route, Ack"], "e": "Discover, Offer, Request, Acknowledge"}, {"p": "Teoría", "q": "¿Qué puertos usa DHCP?", "a": "UDP 67 en el servidor y UDP 68 en el cliente", "w": ["TCP 67 y TCP 68", "UDP 68 en el servidor y UDP 67 en el cliente", "UDP 53 y UDP 54"], "e": "Servidor UDP 67, cliente UDP 68"}, {"p": "Teoría", "q": "¿Cuándo usa DNS el protocolo TCP 53 en lugar de UDP 53?", "a": "En respuestas grandes y transferencias de zona", "w": ["Nunca", "Siempre", "Solo con IPv6"], "e": "Respuestas grandes y transferencias de zona"}, {"p": "Teoría", "q": "¿Cuáles son los rangos privados definidos en RFC1918?", "a": "10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16", "w": ["10.0.0.0/16, 172.16.0.0/16 y 192.168.0.0/24", "100.64.0.0/10, 169.254.0.0/16 y 192.0.2.0/24", "11.0.0.0/8, 172.0.0.0/8 y 192.0.0.0/8"], "e": "10/8, 172.16/12, 192.168/16; ojo: la 11.1.0.0 del túnel no es privada, solo vale en el lab"}, {"p": "Teoría", "q": "¿Cuál es la diferencia entre SNAT y DNAT?", "a": "SNAT cambia el origen de los paquetes salientes y DNAT el destino de los entrantes", "w": ["SNAT cambia el destino de los paquetes entrantes y DNAT el origen de los salientes", "Los dos solo cambian el puerto", "SNAT solo existe en IPv6"], "e": "SNAT = origen (salida); DNAT = destino (entrada / port forward)"}, {"p": "Teoría", "q": "¿Qué arquitectura de DMZ ofrece más seguridad a la LAN?", "a": "Doble firewall: uno entre WAN y DMZ y otro entre DMZ y LAN", "w": ["DMZ virtual con VLAN", "Un único firewall con tres interfaces", "Un router doméstico con “host DMZ”"], "e": "Hay que comprometer los dos firewalls para llegar a la LAN"}, {"p": "Teoría", "q": "En SSL Bump, ¿qué diferencia hay entre splice y bump?", "a": "Splice deja pasar la conexión cifrada sin descifrarla; bump la descifra para inspeccionarla", "w": ["Splice descifra y bump deja pasar", "Los dos descifran, pero splice no registra nada", "Bump solo funciona con HTTP"], "e": "Splice = pasa cifrado; bump = descifra (MITM)"}, {"p": "Teoría", "q": "¿Qué dato del Client Hello lee Squid para conocer el dominio sin descifrar el tráfico?", "a": "SNI (Server Name Indication)", "w": ["User-Agent", "Cookie", "ETag"], "e": "El SNI va en claro en el Client Hello"}, {"p": "Teoría", "q": "¿Cómo funciona SquidGuard respecto a Squid?", "a": "Como redirector: Squid le pasa cada URL y SquidGuard decide si permitirla, denegarla o redirigirla", "w": ["Como servidor DNS independiente", "Como servicio de red independiente con su propio puerto", "Como firewall de capa 3"], "e": "SquidGuard es un redirector de Squid"}, {"p": "Teoría", "q": "¿Qué es un split tunnel en una VPN?", "a": "Solo el tráfico hacia la red privada va por el túnel; el resto sale directamente", "w": ["Todo el tráfico del cliente pasa por la VPN", "Un túnel sin cifrado", "Un túnel que solo admite TCP"], "e": "Split = solo lo de la red privada; full = todo"}, {"p": "Teoría", "q": "¿Qué protocolo VPN moderno, ligero y de alto rendimiento usa por defecto UDP 51820?", "a": "WireGuard", "w": ["L2TP", "PPTP", "IPsec"], "e": "WireGuard, UDP 51820"}, {"p": "Teoría", "q": "¿Qué algoritmo de cifrado simétrico se usa habitualmente en las VPN?", "a": "AES-256", "w": ["MD5", "DES", "SHA-1"], "e": "AES-256 (MD5 y SHA-1 son hash; DES está obsoleto)"}, {"p": "Teoría", "q": "¿Qué paquetes ofrecen IDS/IPS en pfSense?", "a": "Snort y Suricata", "w": ["Squid y SquidGuard", "Kea y Unbound", "ntopng y pfBlockerNG"], "e": "Snort y Suricata"}, {"p": "Teoría", "q": "¿Cómo evalúa pfSense las reglas de firewall de una interfaz?", "a": "De arriba abajo; se aplica la primera que coincide y lo que no coincide con ninguna se bloquea", "w": ["De abajo arriba; se aplica la última que coincide", "Todas a la vez; gana la más restrictiva", "Solo evalúa las reglas NAT"], "e": "Arriba abajo, primera coincidencia; lo demás se deniega por defecto"}], "t2": [{"p": "IPS.07", "q": "¿Qué significan las siglas AAA de RADIUS?", "a": "Autenticación, autorización y contabilización (accounting)", "w": ["Acceso, auditoría y administración", "Autenticación, auditoría y alertas", "Acceso, autorización y antivirus"], "e": "Quién eres, qué puedes hacer y qué has hecho (duración, tráfico)."}, {"p": "IPS.07", "q": "¿Qué es NPS?", "a": "La implementación de RADIUS de Windows Server", "w": ["Un cliente VPN de Microsoft", "El servidor DNS de Active Directory", "Un paquete de pfSense para gestionar usuarios"], "e": "Network Policy Server comprueba las credenciales contra AD y aplica directivas (grupo, hora, tipo de conexión)."}, {"p": "IPS.07", "q": "En la práctica, ¿quién es el cliente RADIUS?", "a": "pfSense", "w": ["NPS en el DC", "El usuario alice", "OpenVPN Connect"], "e": "El cliente RADIUS es quien pregunta (pfSense); el servidor RADIUS es quien responde (NPS en el DC)."}, {"p": "IPS.07", "q": "¿Qué puerto usa RADIUS para la autenticación?", "a": "1812/UDP", "w": ["1813/UDP", "1195/UDP", "389/TCP"], "e": "1812 es autenticación y 1813 es accounting."}, {"p": "IPS.07", "q": "¿Para qué sirve el secreto compartido Cursos123456?", "a": "Autentica a pfSense frente a NPS y tiene que ser igual en los dos lados", "w": ["Es la contraseña de alice", "Cifra el túnel OpenVPN", "Es la clave para exportar el .ovpn"], "e": "NPS solo acepta preguntas de clientes RADIUS dados de alta y con el secreto correcto."}, {"p": "IPS.07", "q": "¿Por qué el OpenVPN con RADIUS usa el puerto 1195 y el túnel 1.1.2.0/24?", "a": "Para no coincidir con el servidor de IPS.06, porque los dos funcionan a la vez", "w": ["Porque RADIUS solo admite el 1195", "Porque 1194 es exclusivo de WireGuard", "Porque NPS lo exige"], "e": "El servidor OpenVPN de IPS.06 usa 1194 y 11.1.0.0/24."}, {"p": "IPS.07", "q": "bob intenta conectarse a la VPN pero no es del grupo VPNUsers. ¿Qué evento aparece en el Visor de eventos?", "a": "6273, acceso denegado", "w": ["6272, acceso concedido", "4624, inicio de sesión correcto", "1194, conexión VPN"], "e": "6272 = acceso concedido (alice) y 6273 = acceso denegado (bob)."}, {"p": "IPS.07", "q": "¿Qué es el NAS IP que se configura en el servidor RADIUS de pfSense?", "a": "La IP con la que pfSense se presenta a NPS; debe coincidir con el cliente RADIUS dado de alta", "w": ["La IP del servidor NPS", "La IP que recibe el cliente VPN", "La IP pública de la WAN"], "e": "Se puso la LAN 192.168.10.1, que es la que NPS tiene registrada como cliente."}, {"p": "IPS.07", "q": "¿Por qué no se usa PAP como método de autenticación?", "a": "Porque manda la contraseña sin cifrar", "w": ["Porque pfSense no lo admite", "Porque solo funciona con certificados", "Porque es exclusivo de WireGuard"], "e": "Se usa MS-CHAPv2 / EAP-MSCHAP v2, que es lo que habla pfSense."}, {"p": "IPS.07", "q": "¿Para qué se usa Diagnostics → Authentication antes de montar la VPN?", "a": "Para probar alice contra RADIUS y separar los problemas de RADIUS de los de OpenVPN", "w": ["Para generar el certificado del usuario", "Para exportar el perfil .ovpn", "Para ver los eventos 6272 y 6273"], "e": "Si la prueba da OK, cualquier fallo posterior estará en OpenVPN y no en RADIUS."}, {"p": "IPS.08", "q": "¿En qué modo funciona Suricata en la práctica?", "a": "IDS: solo genera alertas", "w": ["IPS: bloquea el tráfico malicioso", "PCAP: analiza capturas guardadas", "Proxy: intercepta la navegación"], "e": "Como IDS no corta nada legítimo, pero tampoco para el ataque."}, {"p": "IPS.08", "q": "¿Cuál es la diferencia principal entre un IDS y un IPS?", "a": "El IDS solo avisa; el IPS además bloquea el tráfico malicioso", "w": ["El IDS bloquea y el IPS solo avisa", "El IDS analiza logs y el IPS analiza tráfico", "No hay diferencia"], "e": "Un IPS para el ataque, pero un falso positivo puede cortar tráfico legítimo."}, {"p": "IPS.08", "q": "¿Por qué se desactiva el offloading de la tarjeta de red?", "a": "Porque la tarjeta junta o modifica paquetes antes de que Suricata los vea y la detección falla", "w": ["Porque consume demasiada memoria", "Porque bloquea el puerto 1194", "Porque impide descargar las reglas ETOpen"], "e": "Se desactivan checksum, TCP segmentation y large receive offload, y hay que reiniciar pfSense."}, {"p": "IPS.08", "q": "¿Por qué se deja desactivado Block Offenders?", "a": "Porque bloquear automáticamente puede cortar tráfico legítimo por falsos positivos", "w": ["Porque no funciona en la WAN", "Porque llena el disco", "Porque solo funciona con reglas de Snort"], "e": "Primero se revisan las alertas a mano."}, {"p": "IPS.08", "q": "En una regla de Suricata, ¿qué indica itype:8?", "a": "ICMP Echo Request, es decir, el ping", "w": ["ICMP Echo Reply", "Destino inalcanzable", "TTL agotado (traceroute)"], "e": "0 = respuesta, 3 = destino inalcanzable, 11 = TTL agotado."}, {"p": "IPS.08", "q": "¿Qué detecta la opción flags:S en la regla del escaneo Nmap?", "a": "Paquetes SYN, los que envía nmap -sS", "w": ["Paquetes con el contenido «SSH-»", "Paquetes ICMP", "Conexiones ya establecidas"], "e": "La regla avisa a partir de 5 SYN en 10 segundos."}, {"p": "IPS.08", "q": "¿Qué hace threshold: type limit, track by_src, count 1, seconds 10?", "a": "Genera como mucho una alerta cada 10 segundos por IP de origen", "w": ["Bloquea la IP durante 10 segundos", "Solo avisa a partir de 10 coincidencias", "Avisa una vez cada 10 IPs distintas"], "e": "Sirve para no llenar el log con alertas repetidas."}, {"p": "IPS.08", "q": "¿Qué sid deben tener las reglas propias?", "a": "Por encima de 100000", "w": ["Por debajo de 1000", "Exactamente 1", "El mismo que la regla de ETOpen que sustituyen"], "e": "Así no chocan con los identificadores de las reglas descargadas."}, {"p": "IPS.08", "q": "¿Para qué sirve flow:to_server,established?", "a": "Para que solo coincidan conexiones ya establecidas hacia el servidor y evitar falsos positivos", "w": ["Para bloquear la conexión", "Para detectar solo paquetes SYN", "Para analizar el tráfico de salida"], "e": "Evita alertas con paquetes sueltos. El enunciado recomienda añadirlo también a la regla de MySQL."}, {"p": "IPS.08", "q": "¿Qué es el Oinkcode?", "a": "La clave para descargar las reglas Snort Subscriber", "w": ["El sid de una regla propia", "Un tipo de alerta de Suricata", "El nombre del fichero de log de alertas"], "e": "Hace falta registrarse en snort.org e indicar también el fichero snortrules-snapshot-29200.tar.gz."}, {"p": "IPS.08", "q": "¿Qué hace la supresión de una alerta (el + en Alerts)?", "a": "Ignora esa alerta para esa IP sin desactivar la regla", "w": ["Borra la regla", "Bloquea la IP de origen", "Sube la prioridad de la alerta"], "e": "Sirve para quitar falsos positivos. La lista no se puede borrar mientras esté asignada a una interfaz."}, {"p": "IPS.08", "q": "¿Para qué sirve Service Watchdog?", "a": "Para vigilar Suricata y volver a arrancarlo si se cae", "w": ["Para actualizar las reglas cada 12 horas", "Para desbloquear IPs cada hora", "Para enviar las alertas a Wazuh"], "e": "Un IDS parado no avisa de nada."}, {"p": "IPS.09", "q": "¿Qué puerto usa WireGuard?", "a": "51820/UDP", "w": ["1194/UDP", "51820/TCP", "443/TCP"], "e": "Es el puerto estándar de WireGuard; se abre en la WAN con la regla WAN PASS RULE WIREGUARD."}, {"p": "IPS.09", "q": "¿Cómo autentica WireGuard a los clientes?", "a": "Con pares de claves pública y privada; el servidor solo acepta las claves públicas que conoce", "w": ["Con usuario y contraseña de AD", "Con certificados firmados por una CA", "Con RADIUS"], "e": "No hay usuarios, contraseñas ni CA, igual que con las claves de SSH."}, {"p": "IPS.09", "q": "¿Qué algoritmos de cifrado usa WireGuard?", "a": "ChaCha20 y Curve25519", "w": ["AES-256 y RSA", "3DES y SHA1", "AES-128 y Diffie-Hellman clásico"], "e": "Es criptografía moderna; OpenVPN e IPsec usan normalmente AES-256."}, {"p": "IPS.09", "q": "En el peer de pfSense, ¿por qué Allowed IPs es 10.100.0.10/32?", "a": "Para que el servidor solo acepte tráfico de ese cliente con esa IP concreta", "w": ["Para dar acceso a toda la red 10.100.0.0", "Porque /32 es la máscara de la red SIEM", "Para que el cliente salga a internet"], "e": "El /32 es una sola IP, no toda la red."}, {"p": "IPS.09", "q": "En el cliente, AllowedIPs = 10.100.0.0/24, 192.168.30.0/24. ¿Qué indica?", "a": "Las redes que van por el túnel (split tunnel)", "w": ["Las IPs bloqueadas", "Los servidores DNS", "Las IPs que pueden conectarse al cliente"], "e": "Solo el tráfico hacia el túnel y la red SIEM pasa por WireGuard."}, {"p": "IPS.09", "q": "¿Por qué se crea la regla SIEM TO WAN?", "a": "Porque sin reglas el SIEM no saldría a internet y lo necesita para instalar Wazuh", "w": ["Para que la WAN pueda entrar al SIEM", "Para publicar el panel de Wazuh", "Para que el SIEM llegue a la LAN"], "e": "Una interfaz nueva empieza sin reglas y lo bloquea todo."}, {"p": "IPS.09", "q": "¿Qué aporta la pre-shared key del peer?", "a": "Una capa extra de cifrado simétrico", "w": ["Sustituye a la clave privada", "Es la contraseña del usuario", "Define la IP del cliente"], "e": "Es opcional, pero añade seguridad además del par de claves."}, {"p": "IPS.09", "q": "Después de crear el túnel tun_wg0, ¿qué falta para que funcione?", "a": "Activar WireGuard en Settings, porque el servicio se enciende aparte", "w": ["Reiniciar el SIEM", "Crear un usuario local en pfSense", "Instalar una CA"], "e": "Crear el túnel no basta: hay que habilitar el servicio."}, {"p": "IPS.09", "q": "¿Por qué a la red SIEM solo se llega por VPN?", "a": "Porque el SIEM guarda los logs y alertas de toda la infraestructura y no se debe publicar", "w": ["Porque Wazuh no admite conexiones locales", "Porque la red SIEM no tiene IP", "Porque el puerto 443 está ocupado por pfSense"], "e": "Si alguien compromete el SIEM, ve todo lo que pasa en la red."}, {"p": "WZ.01", "q": "Un SIEM es la combinación de…", "a": "SIM (gestión de información) y SEM (gestión de eventos)", "w": ["IDS e IPS", "Firewall y proxy", "VPN y RADIUS"], "e": "SIM guarda y analiza logs a largo plazo; SEM vigila y correlaciona en tiempo real."}, {"p": "WZ.01", "q": "¿Qué hace la opción -a de wazuh-install.sh?", "a": "Instala todo en el mismo servidor: indexer, manager, Filebeat y dashboard", "w": ["Instala solo el agente", "Actualiza Wazuh a la última versión", "Activa la detección de vulnerabilidades"], "e": "Es all-in-one, lo indicado para un laboratorio; en producción se separan."}, {"p": "WZ.01", "q": "¿Qué componente envía las alertas del manager al indexer?", "a": "Filebeat", "w": ["El agente", "El dashboard", "authd"], "e": "El manager genera las alertas, Filebeat las envía y el indexer las guarda e indexa."}, {"p": "WZ.01", "q": "¿En qué está basado el indexer de Wazuh?", "a": "En Elasticsearch / OpenSearch", "w": ["En MariaDB", "En Suricata", "En Squid"], "e": "Guarda e indexa las alertas para poder buscarlas."}, {"p": "WZ.01", "q": "¿Por qué se comenta el repositorio en wazuh.list tras la instalación?", "a": "Para que un apt upgrade no actualice solo una parte de Wazuh y rompa la instalación", "w": ["Para que el SIEM no salga a internet", "Para desinstalar Filebeat", "Para activar el panel web"], "e": "Todos los componentes tienen que ir en la misma versión."}, {"p": "WZ.01", "q": "¿Cómo se activa la detección de vulnerabilidades?", "a": "vulnerability-detection.disable_scan_manager=0 en internal_options.conf y reiniciar wazuh-manager", "w": ["Instalando Suricata en el SIEM", "Con wazuh-install.sh -v", "Marcando una casilla en pfSense"], "e": "El escáner compara los paquetes instalados con bases de datos de CVE."}, {"p": "WZ.01", "q": "¿Dónde se guardan las contraseñas generadas en la instalación?", "a": "En wazuh-passwords.txt, dentro de wazuh-install-files.tar", "w": ["En /etc/shadow", "En internal_options.conf", "En el registro DNS del SIEM"], "e": "Sirve por si se olvida la contraseña del admin."}, {"p": "WZ.01", "q": "¿Qué puerto usan los agentes para enviar eventos al manager?", "a": "1514", "w": ["1515", "55000", "9200"], "e": "1515 es el registro de agentes, 55000 la API del manager y 9200 el indexer."}, {"p": "WZ.01", "q": "¿Cuál es la diferencia entre un IDS como Suricata y un SIEM como Wazuh?", "a": "El IDS analiza el tráfico de red; el SIEM centraliza y correlaciona los logs de todo, incluidas las alertas del IDS", "w": ["Son lo mismo", "El SIEM solo analiza tráfico web", "El IDS guarda los logs a largo plazo y el SIEM no"], "e": "El SIEM recoge eventos de firewalls, servidores, aplicaciones y endpoints."}]}, "names": {"t1": "IPS.01 – IPS.06", "t2": "IPS.07 – WZ.01"}, "pfx": "ips2_"}};
 
 /* letras del título en 3D, igual que el portfolio */
 document.querySelectorAll(".hero h1 .ln").forEach(function(ln){
